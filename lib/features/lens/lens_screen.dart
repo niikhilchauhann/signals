@@ -31,10 +31,10 @@ class _LensScreenState extends State<LensScreen> {
     'Writing insights',
   ];
 
-  Future<void> _pickImage() async {
+  Future<void> _pickImage([ImageSource source = ImageSource.gallery]) async {
     try {
       final picked = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
+        source: source,
         imageQuality: 80,
         maxWidth: 1200,
       );
@@ -45,7 +45,11 @@ class _LensScreenState extends State<LensScreen> {
         _error = null;
       });
     } catch (_) {
-      _snack('Could not open the image picker.');
+      _snack(
+        source == ImageSource.camera
+            ? 'Could not open the camera.'
+            : 'Could not open the image picker.',
+      );
     }
   }
 
@@ -96,76 +100,87 @@ class _LensScreenState extends State<LensScreen> {
       body: AppBackground(
         child: SafeArea(
           bottom: false,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenPadding,
-              8,
-              AppSpacing.screenPadding,
-              AppSpacing.navClearance,
-            ),
+          child: Column(
             children: [
-              Text('Chart Lens', style: t.display).entrance(context),
-              const SizedBox(height: 4),
-              Text(
-                'Upload a chart screenshot for an instant AI read',
-                style: t.dim(t.body),
-              ).entrance(context, index: 1),
-              const SizedBox(height: AppSpacing.sectionGap),
-              _ImageStage(
-                image: _image,
-                scanning: _loading,
-                onPick: _pickImage,
-              ).entrance(context, index: 2),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: SoftButton(
-                      label: _image == null ? 'Choose chart' : 'Change',
-                      icon: Icons.photo_library_rounded,
-                      onPressed: _loading ? null : _pickImage,
-                    ),
+              const PageHeader(
+                title: 'Chart Lens',
+                subtitle: 'Snap or upload a chart for an AI read',
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screenPadding,
+                    8,
+                    AppSpacing.screenPadding,
+                    40,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: GradientButton(
-                      label: _loading ? 'Analysing' : 'Analyse',
+                  children: [
+                    _ImageStage(
+                      image: _image,
+                      scanning: _loading,
+                      onPick: _pickImage,
+                    ).entrance(context, index: 2),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SoftButton(
+                            label: _image == null ? 'Gallery' : 'Change',
+                            icon: Icons.photo_library_rounded,
+                            onPressed: _loading ? null : _pickImage,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: SoftButton(
+                            label: 'Camera',
+                            icon: Icons.photo_camera_rounded,
+                            onPressed: _loading
+                                ? null
+                                : () => _pickImage(ImageSource.camera),
+                          ),
+                        ),
+                      ],
+                    ).entrance(context, index: 3),
+                    const SizedBox(height: 12),
+                    GradientButton(
+                      label: _loading ? 'Analysing' : 'Analyse chart',
                       icon: Icons.auto_awesome_rounded,
                       loading: _loading,
                       onPressed: _image == null ? null : _analyze,
+                    ).entrance(context, index: 4),
+                    const SizedBox(height: AppSpacing.sectionGap),
+                    AnimatedSwitcher(
+                      duration: Motion.of(context, Motion.slow),
+                      switchInCurve: Motion.emphasized,
+                      child: _loading
+                          ? _Progress(
+                              key: const ValueKey('progress'),
+                              step: _step,
+                              steps: _steps,
+                            )
+                          : _error != null
+                          ? ErrorStateView(
+                              key: const ValueKey('error'),
+                              error: _error!,
+                              compact: true,
+                              onRetry: _analyze,
+                            )
+                          : _result?.parsed != null
+                          ? _ResultCard(
+                              key: const ValueKey('result'),
+                              data: _result!.parsed!,
+                              onReset: _reset,
+                            )
+                          : _result?.rawText != null
+                          ? AppCard(
+                              key: const ValueKey('raw'),
+                              child: Text(_result!.rawText!, style: t.body),
+                            )
+                          : const _HowItWorks(key: ValueKey('how')),
                     ),
-                  ),
-                ],
-              ).entrance(context, index: 3),
-              const SizedBox(height: AppSpacing.sectionGap),
-              AnimatedSwitcher(
-                duration: Motion.of(context, Motion.slow),
-                switchInCurve: Motion.emphasized,
-                child: _loading
-                    ? _Progress(
-                        key: const ValueKey('progress'),
-                        step: _step,
-                        steps: _steps,
-                      )
-                    : _error != null
-                    ? ErrorStateView(
-                        key: const ValueKey('error'),
-                        error: _error!,
-                        compact: true,
-                        onRetry: _analyze,
-                      )
-                    : _result?.parsed != null
-                    ? _ResultCard(
-                        key: const ValueKey('result'),
-                        data: _result!.parsed!,
-                        onReset: _reset,
-                      )
-                    : _result?.rawText != null
-                    ? AppCard(
-                        key: const ValueKey('raw'),
-                        child: Text(_result!.rawText!, style: t.body),
-                      )
-                    : const _HowItWorks(key: ValueKey('how')),
+                  ],
+                ),
               ),
             ],
           ),

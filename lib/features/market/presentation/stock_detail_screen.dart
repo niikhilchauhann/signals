@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '/core/ui/ui.dart';
+import '/features/alerts/presentation/alerts_screen.dart';
+import '/features/portfolio/domain/paper_trading.dart';
+import '/features/portfolio/portfolio_providers.dart';
+import '/features/portfolio/presentation/order_ticket.dart';
+import '/features/portfolio/presentation/portfolio_screen.dart'
+    show signedRupees;
 import '/features/watchlist/domain/repository/watchlist_provider.dart';
 import '../domain/market_hours.dart';
 import '../domain/market_models.dart';
@@ -59,6 +65,9 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
         : q?.changePercent;
 
     return Scaffold(
+      bottomNavigationBar: info.isIndex || q?.price == null
+          ? null
+          : _TradeBar(info: info, price: q!.price!),
       body: AppBackground(
         child: SafeArea(
           child: Column(
@@ -219,6 +228,8 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
                         style: t.dim(t.caption),
                       ),
                       const SizedBox(height: AppSpacing.sectionGap),
+                      if (q?.price != null && !info.isIndex)
+                        _YourPosition(info: info, price: q!.price!),
                       if (q != null) _Stats(quote: q, index: info.isIndex),
                       if (!info.isIndex) ...[
                         const SizedBox(height: AppSpacing.sectionGap),
@@ -374,6 +385,120 @@ class _Stats extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Bottom bar on a stock page: set an alert, or paper sell / buy.
+class _TradeBar extends StatelessWidget {
+  final SymbolInfo info;
+  final double price;
+
+  const _TradeBar({required this.info, required this.price});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = context.type;
+    Widget action(String label, Color color, Side side) => Expanded(
+      child: Semantics(
+        button: true,
+        label: '$label ${info.ticker} (paper trade)',
+        excludeSemantics: true,
+        child: PressableScale(
+          onTap: () =>
+              showOrderTicket(context, info: info, price: price, side: side),
+          child: Container(
+            height: 50,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(AppRadius.button),
+            ),
+            child: Text(label, style: t.title.copyWith(color: p.bg)),
+          ),
+        ),
+      ),
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: p.surface,
+        border: Border(top: BorderSide(color: p.border)),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            CircleIconButton(
+              icon: Icons.notifications_active_outlined,
+              tooltip: 'Set a price alert',
+              onPressed: () =>
+                  showAlertSheet(context, info: info, price: price),
+            ),
+            const SizedBox(width: 10),
+            action('Sell', p.loss, Side.sell),
+            const SizedBox(width: 10),
+            action('Buy', p.gain, Side.buy),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The user's paper position in this stock, if any.
+class _YourPosition extends ConsumerWidget {
+  final SymbolInfo info;
+  final double price;
+
+  const _YourPosition({required this.info, required this.price});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final t = context.type;
+    final positions = ref
+        .watch(paperAccountProvider)
+        .positions
+        .values
+        .where((x) => x.symbol == info.symbol)
+        .toList();
+    if (positions.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sectionGap),
+      child: AppCard(
+        gradientBorder: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Your paper position', style: t.titleSmall),
+            const SizedBox(height: 8),
+            for (final x in positions)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${x.isLong ? 'Long' : 'Short'} ${x.quantity.abs()} @ '
+                        '${Fmt.price(x.avgPrice)} · ${x.product.label}',
+                        style: t.dim(t.bodySmall),
+                      ),
+                    ),
+                    Text(
+                      signedRupees(x.unrealized(price)),
+                      style: t.num.copyWith(
+                        color: p.changeColor(x.unrealized(price)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

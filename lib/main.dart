@@ -9,6 +9,7 @@ import 'package:hive_flutter/adapters.dart';
 import 'config/api/network_provider.dart';
 import 'config/theme/app_theme.dart';
 import 'core/app_entry.dart';
+import 'core/diagnostics.dart';
 import 'core/errors/retry_policy.dart';
 import 'core/settings/app_settings.dart';
 import 'features/cache_service/data/repository/cache_service.dart';
@@ -30,6 +31,7 @@ void main() async {
   await Hive.openBox<List>('watchlist_box');
   await CacheService.init();
   final settings = await AppSettings.open();
+  CrashLog(settings).install();
 
   runApp(
     ProviderScope(

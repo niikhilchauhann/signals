@@ -52,6 +52,23 @@ class AppSettings {
 
   Future<void> setLearnProgress(Map value) => _box.put(_learnKey, value);
 
+  /// Any feature's saved JSON value (paper account, alerts, profile…).
+  Object? json(String key) => _box.get('json:$key');
+
+  /// Saves a plain JSON value (maps, lists, strings, numbers, bools).
+  Future<void> setJson(String key, Object? value) =>
+      _box.put('json:$key', value);
+
+  Future<void> setExperience(String value) => _box.put(_experienceKey, value);
+
+  /// Everything stored in settings, for "Export my data".
+  Map<String, Object?> exportAll() => {
+    for (final k in _box.keys) k.toString(): _box.get(k),
+  };
+
+  /// Erases all settings and saved data.
+  Future<void> clearAll() => _box.clear();
+
   Future<void> completeOnboarding({
     required String experience,
     required List<String> interests,

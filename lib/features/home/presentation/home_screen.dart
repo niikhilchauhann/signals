@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '/core/app_structure.dart' show showAppInfoSheet;
 import '/core/ui/ui.dart';
+import '/features/settings/settings_screen.dart';
 import '../../algorithm_engine/data/providers/other_assets_provider.dart';
 import '../providers/home_screen_providers.dart';
 import '/features/market/presentation/search_screen.dart';
 import '/features/market/market_providers.dart';
 import '/features/market/presentation/widgets/home_market_sections.dart';
+import 'widgets/home_tools.dart';
 import 'widgets/indices_widget.dart';
 import 'widgets/ipos_widget.dart';
 import 'widgets/top_stocks_widget.dart';
@@ -44,6 +45,8 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 const SizedBox(height: 8),
                 const _HomeHeader().entrance(context),
+                const SizedBox(height: AppSpacing.sectionGap),
+                const HomeTools(),
                 const SizedBox(height: AppSpacing.sectionGap),
                 const IndexStrip(),
                 const SizedBox(height: AppSpacing.sectionGap + 4),
@@ -121,10 +124,15 @@ class _HomeHeader extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 8),
+          const AlertsBell(),
+          const SizedBox(width: 8),
           CircleIconButton(
-            icon: Icons.tune_rounded,
-            tooltip: 'Appearance and about',
-            onPressed: () => showAppInfoSheet(context),
+            icon: Icons.settings_outlined,
+            tooltip: 'Settings',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
           ),
         ],
       ),

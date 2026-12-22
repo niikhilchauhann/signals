@@ -66,7 +66,9 @@ class ChangePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final v = percent;
+    // Round first so a tiny move shows as a neutral 0.00%, not "−0.00%".
+    final raw = percent;
+    final v = raw == null ? null : (raw * 100).round() / 100;
     final color = p.changeColor(v);
     final arrow = v == null || v == 0 ? '' : (v > 0 ? '▲ ' : '▼ ');
     final semantic = v == null

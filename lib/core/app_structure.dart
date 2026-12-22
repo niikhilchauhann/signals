@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/discover/discover_screen.dart';
 import '../features/home/presentation/home_screen.dart';
-import '../features/lens/lens_screen.dart';
+import '../features/portfolio/portfolio_providers.dart';
+import '../features/portfolio/presentation/portfolio_screen.dart';
 import '../features/market/presentation/signals_hub_screen.dart';
 import '../features/watchlist/watchlist_screen.dart';
 import 'navigation.dart';
@@ -23,9 +24,9 @@ const _tabs = [
   _Tab('Learn', Icons.explore_outlined, Icons.explore_rounded),
   _Tab('Signals', Icons.bolt_rounded, Icons.bolt_rounded), // centre button
   _Tab(
-    'Lens',
-    Icons.center_focus_weak_rounded,
-    Icons.center_focus_strong_rounded,
+    'Portfolio',
+    Icons.account_balance_wallet_outlined,
+    Icons.account_balance_wallet_rounded,
   ),
   _Tab('Watchlist', Icons.bookmark_border_rounded, Icons.bookmark_rounded),
 ];
@@ -45,7 +46,7 @@ class _AppStructureState extends ConsumerState<AppStructure> {
   static Widget _buildTab(int index) => switch (index) {
     0 => const HomeScreen(),
     1 => const DiscoverScreen(),
-    3 => const LensScreen(),
+    3 => const PortfolioScreen(),
     4 => const WatchlistScreen(),
     _ => const SignalsHubScreen(),
   };
@@ -59,6 +60,16 @@ class _AppStructureState extends ConsumerState<AppStructure> {
   @override
   Widget build(BuildContext context) {
     final index = ref.watch(currentTabProvider);
+    // Fills paper orders, fires price alerts and squares off intraday
+    // positions while the app runs.
+    ref.watch(marketMonitorProvider);
+    ref.listen(monitorEventProvider, (_, e) {
+      if (e == null || !mounted) return;
+      Haptics.success();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('${e.title}\n${e.body}')));
+    });
     _visited.add(index);
     return Scaffold(
       extendBody: true,

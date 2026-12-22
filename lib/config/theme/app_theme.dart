@@ -145,8 +145,14 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: p.surfaceHi,
         selectedColor: p.primary,
+        checkmarkColor: p.onPrimary,
         side: BorderSide(color: p.border),
-        labelStyle: type.label,
+        // White on the violet selection, normal text otherwise (WCAG AA).
+        labelStyle: type.label.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? p.onPrimary : p.text,
+          ),
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.pill),
         ),

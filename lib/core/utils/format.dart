@@ -37,6 +37,16 @@ abstract final class Fmt {
     return v.toStringAsFixed(0);
   }
 
+  /// "just now", "5 min ago", "3 h ago", "2 days ago" or a date.
+  static String relative(DateTime t, {DateTime? now}) {
+    final d = (now ?? DateTime.now()).difference(t);
+    if (d.inMinutes < 1) return 'just now';
+    if (d.inHours < 1) return '${d.inMinutes} min ago';
+    if (d.inDays < 1) return '${d.inHours} h ago';
+    if (d.inDays < 7) return '${d.inDays} day${d.inDays == 1 ? '' : 's'} ago';
+    return DateFormat('d MMM yyyy').format(t);
+  }
+
   /// Parses API strings like "1,234.50", "+2.3%", "₹ 99" into a number.
   static double? parse(String? s) {
     if (s == null) return null;
