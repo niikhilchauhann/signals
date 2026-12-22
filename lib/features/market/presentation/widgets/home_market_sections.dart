@@ -85,7 +85,14 @@ class IndexStrip extends ConsumerWidget {
                         ChangePill(q.changePercent, compact: true),
                         const Spacer(),
                         if (closes.length > 2)
-                          Sparkline(closes, height: 22, strokeWidth: 1.5),
+                          // Colour by the day's change, so a stock that is down
+                          // never shows a green line.
+                          Sparkline(
+                            closes,
+                            height: 22,
+                            strokeWidth: 1.5,
+                            color: context.palette.changeColor(q.changePercent),
+                          ),
                       ],
                     ),
                   ).entrance(context, index: i, offset: 0.1),
