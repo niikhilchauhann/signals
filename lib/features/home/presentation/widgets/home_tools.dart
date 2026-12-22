@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '/core/ui/ui.dart';
 import '/features/alerts/presentation/alerts_screen.dart';
+import '/features/copilot/copilot_screen.dart';
 import '/features/learn/presentation/replay_screen.dart';
 import '/features/lens/lens_screen.dart';
 import '/features/market/presentation/screener_screen.dart';
@@ -69,6 +70,12 @@ class HomeTools extends StatelessWidget {
         Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
     final tools = [
       (
+        Icons.auto_awesome_rounded,
+        'Ask AI',
+        p.warn,
+        () => go(const CopilotScreen()),
+      ),
+      (
         Icons.center_focus_strong_rounded,
         'Chart Lens',
         p.primaryText,
@@ -79,12 +86,6 @@ class HomeTools extends StatelessWidget {
         'Screener',
         p.accent,
         () => go(const ScreenerScreen()),
-      ),
-      (
-        Icons.notifications_active_rounded,
-        'Alerts',
-        p.warn,
-        () => go(const AlertsScreen()),
       ),
       (Icons.history_rounded, 'Replay', p.gain, () => go(const ReplayScreen())),
     ];

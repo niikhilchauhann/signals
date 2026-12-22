@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '/core/ui/ui.dart';
+import '/features/copilot/copilot_screen.dart';
 import '../domain/market_hours.dart';
 import '../domain/technical_analysis.dart';
 import '../domain/universe.dart';
@@ -61,6 +62,12 @@ class SignalsHubScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      CircleIconButton(
+                        icon: Icons.auto_awesome_rounded,
+                        tooltip: 'Ask Signals',
+                        onPressed: () => openCopilot(context),
+                      ),
+                      const SizedBox(width: 8),
                       CircleIconButton(
                         icon: Icons.tune_rounded,
                         tooltip: 'Open screener',

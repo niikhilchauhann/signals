@@ -112,7 +112,7 @@ class _PulseCard extends StatelessWidget {
             children: [
               Expanded(
                 child: StatTile(
-                  label: 'Buy above',
+                  label: 'Upper level',
                   value: Fmt.whole(m.buyAbove),
                   icon: Icons.trending_up_rounded,
                   color: p.gain,
@@ -121,7 +121,7 @@ class _PulseCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: StatTile(
-                  label: 'Sell below',
+                  label: 'Lower level',
                   value: Fmt.whole(m.sellBelow),
                   icon: Icons.trending_down_rounded,
                   color: p.loss,

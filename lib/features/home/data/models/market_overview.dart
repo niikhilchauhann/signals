@@ -44,6 +44,9 @@ class MarketOverview {
     required List<double> lows,
     required List<double> closes,
     double? previousClose,
+
+    /// The official last price; the last 5-minute close can lag it.
+    double? price,
   }) {
     if (opens.isEmpty || highs.isEmpty || lows.isEmpty || closes.isEmpty) {
       return MarketOverview(
@@ -58,7 +61,7 @@ class MarketOverview {
     }
 
     final open = opens.first;
-    final last = closes.last;
+    final last = price ?? closes.last;
     final high = highs.reduce((a, b) => a > b ? a : b);
     final low = lows.reduce((a, b) => a < b ? a : b);
 
@@ -77,12 +80,14 @@ class MarketOverview {
 
     final note = switch (bias) {
       'Bullish' =>
-        'Bullish bias. Buy only above ${buyAbove.toStringAsFixed(0)}. Avoid shorts.',
+        'Nifty is above its open: buyers have the upper hand. Holding above '
+            '${buyAbove.toStringAsFixed(0)} would confirm strength.',
       'Bearish' =>
-        'Bearish bias. Sell only below ${sellBelow.toStringAsFixed(0)}. Avoid longs.',
+        'Nifty is below its open: sellers have the upper hand. A move below '
+            '${sellBelow.toStringAsFixed(0)} would confirm weakness.',
       _ =>
-        'Range-bound market. Trade only breakout above ${buyAbove.toStringAsFixed(0)} '
-            'or breakdown below ${sellBelow.toStringAsFixed(0)}.',
+        'Nifty is near its open. Watch ${buyAbove.toStringAsFixed(0)} above '
+            'and ${sellBelow.toStringAsFixed(0)} below for a breakout.',
     };
 
     return MarketOverview(

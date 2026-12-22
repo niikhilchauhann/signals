@@ -4,6 +4,9 @@ import 'package:intl/intl.dart';
 
 import '/core/ui/ui.dart';
 import '/features/settings/settings_screen.dart';
+import '/features/news/news_providers.dart';
+import '/features/news/presentation/brief_screen.dart';
+import '/features/news/presentation/news_widgets.dart';
 import '../../algorithm_engine/data/providers/other_assets_provider.dart';
 import '../providers/home_screen_providers.dart';
 import '/features/market/presentation/search_screen.dart';
@@ -25,6 +28,7 @@ class HomeScreen extends ConsumerWidget {
     ref.invalidate(sectorQuotesProvider);
     ref.invalidate(globalQuotesProvider);
     ref.invalidate(universeProvider);
+    ref.invalidate(marketNewsProvider);
     try {
       await ref.read(marketOverviewProvider.future);
     } catch (_) {
@@ -48,6 +52,8 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.sectionGap),
                 const HomeTools(),
                 const SizedBox(height: AppSpacing.sectionGap),
+                const BriefCardEntry(),
+                const SizedBox(height: AppSpacing.sectionGap),
                 const IndexStrip(),
                 const SizedBox(height: AppSpacing.sectionGap + 4),
                 const Padding(
@@ -67,6 +73,8 @@ class HomeScreen extends ConsumerWidget {
                 const LargeCapMovers(),
                 const SizedBox(height: AppSpacing.sectionGap + 8),
                 const GlobalCues(),
+                const SizedBox(height: AppSpacing.sectionGap + 8),
+                const MarketNewsSection(),
                 const SizedBox(height: AppSpacing.sectionGap + 8),
                 const TopIPOsSection(),
                 const SizedBox(height: AppSpacing.sectionGap),

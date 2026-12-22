@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '/core/ui/ui.dart';
 import '/features/alerts/presentation/alerts_screen.dart';
+import '/features/copilot/copilot_screen.dart';
+import '/features/news/presentation/news_widgets.dart';
 import '/features/portfolio/domain/paper_trading.dart';
 import '/features/portfolio/portfolio_providers.dart';
 import '/features/portfolio/presentation/order_ticket.dart';
@@ -255,6 +257,19 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
                                 summary: TechnicalSummary.of(s),
                               ),
                             ),
+                      ],
+                      if (!info.isIndex) ...[
+                        const SizedBox(height: 12),
+                        SoftButton(
+                          label: 'Ask why ${info.ticker} is moving',
+                          icon: Icons.auto_awesome_rounded,
+                          onPressed: () => openCopilot(
+                            context,
+                            question: 'Why is ${info.name} moving today?',
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sectionGap),
+                        CompanyNewsSection(name: info.name),
                       ],
                       if (info.sector != null || info.industry != null) ...[
                         const SizedBox(height: AppSpacing.sectionGap),

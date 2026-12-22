@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '/core/ui/ui.dart';
+import 'ipo_allotment.dart';
 import '/features/algorithm_engine/data/models/ipo_model.dart';
 import '/features/home/presentation/ipo_screen.dart';
 import '../../../algorithm_engine/data/providers/other_assets_provider.dart';
@@ -33,7 +34,14 @@ class TopIPOsSection extends ConsumerWidget {
             onAction: () => _openAll(context),
           ),
         ),
-        const SizedBox(height: AppSpacing.itemGap),
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: TextButton.icon(
+            onPressed: () => showAllotmentChecker(context),
+            icon: const Icon(Icons.fact_check_outlined, size: 18),
+            label: const Text('Check your IPO allotment'),
+          ),
+        ),
         ipos.when(
           loading: () => SizedBox(
             height: 212,
