@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import 'learn_content.dart';
+
 enum TrendDirection { bullish, bearish, neutral }
 
 class PatternModel {
@@ -708,6 +710,11 @@ class ArticleRepository {
         .toList();
   }
 
+  /// Every article, keyed by id. Built once.
+  late final Map<String, ArticleModel> byId = {
+    for (final a in _getAllArticles()) a.id: a,
+  };
+
   List<ArticleModel> getFeaturedArticles() {
     return [
       _getAllArticles().firstWhere((a) => a.id == 'bg1'),
@@ -744,6 +751,16 @@ class ArticleRepository {
             heading: 'Key Participants',
             body:
                 'Retail traders, institutional investors, mutual funds, hedge funds, and market makers all participate. Each has different strategies, time horizons, and impacts on price.',
+          ),
+          ArticleSection(
+            heading: 'Shares and India\'s markets',
+            body:
+                'A share is a small slice of ownership in a company. As a shareholder you gain when the company grows, through a rising share price and dividends, and you bear the loss when it struggles. Unlike a fixed deposit or a bond, there is no promised return.',
+          ),
+          ArticleSection(
+            heading: 'Where trading happens',
+            body:
+                'India\'s two main stock exchanges are the NSE (National Stock Exchange) and the BSE (Bombay Stock Exchange); the Nifty 50 and the Sensex are their headline indices. SEBI, the Securities and Exchange Board of India, regulates exchanges, brokers and listed companies to protect investors. To trade you need a demat account and a trading account with a SEBI-registered broker.',
           ),
         ],
       ),
@@ -792,6 +809,11 @@ class ArticleRepository {
             body:
                 'Volume shows how many shares were traded. High volume suggests strong interest and conviction. Low volume may indicate indecision.',
           ),
+          ArticleSection(
+            heading: 'Key numbers',
+            body:
+                'The previous close is yesterday\'s final price, and today\'s change is measured against it: change % = (current price − previous close) ÷ previous close × 100, so a move from ₹200 to ₹210 is +5%. The 52-week high and low are the highest and lowest prices of the past year and show where the stock sits in its yearly range.',
+          ),
         ],
       ),
 
@@ -814,6 +836,16 @@ class ArticleRepository {
             heading: 'Price Action',
             body:
                 'Price action is the movement of a security\'s price over time. Traders study candlestick patterns, support/resistance levels, and trend lines to make decisions.',
+          ),
+          ArticleSection(
+            heading: 'Trends',
+            body:
+                'An uptrend is a series of higher highs and higher lows; a downtrend is a series of lower highs and lower lows. Most strategies trade in the direction of the trend, because moves with the trend tend to go further than moves against it.',
+          ),
+          ArticleSection(
+            heading: 'Probabilities, not certainties',
+            body:
+                'No chart signal is guaranteed. Technical analysis tilts the odds in your favour; risk management, meaning stop losses and sensible position sizes, protects you when a signal fails.',
           ),
         ],
       ),
@@ -851,6 +883,16 @@ class ArticleRepository {
             heading: 'Reading Candles',
             body:
                 'Each candlestick shows open, high, low, and close. Green/white candles indicate closing higher than opening (bullish), while red/black indicate closing lower (bearish).',
+          ),
+          ArticleSection(
+            heading: 'Bodies and wicks',
+            body:
+                'The thick part of a candle is the body, between the open and the close. The thin lines above and below are the wicks, also called shadows, and mark the high and low of the period. A long upper wick means sellers pushed price down from the high; a long lower wick means buyers pushed it up from the low.',
+          ),
+          ArticleSection(
+            heading: 'Candles to know',
+            body:
+                'A doji has an open and close that are almost equal, signalling indecision: neither buyers nor sellers won. A hammer has a small body and a long lower wick after a fall and hints at a bounce. A marubozu has no wicks at all: one side controlled the whole session. The pattern library shows each of these.',
           ),
         ],
       ),
@@ -896,6 +938,16 @@ class ArticleRepository {
             body:
                 'A trailing stop moves with the price in your favor, locking in profits. When price reverses by the trailing amount, the position is closed.',
           ),
+          ArticleSection(
+            heading: 'Where to place it',
+            body:
+                'Put a long trade\'s stop just below a support level or the recent swing low: if price breaks it, the reason for the trade is gone. Decide the stop first, then size the position from the distance to it.',
+          ),
+          ArticleSection(
+            heading: 'The golden rule',
+            body:
+                'Never move a stop loss further away to avoid being stopped out. It turns a small, planned loss into a large, unplanned one. Moving a stop closer to lock in profit is fine.',
+          ),
         ],
       ),
 
@@ -919,6 +971,11 @@ class ArticleRepository {
             body:
                 'Follow your trading plan religiously. Write down your rules and review trades weekly. Consistency beats brilliance.',
           ),
+          ArticleSection(
+            heading: 'Common emotional traps',
+            body:
+                'Revenge trading means rushing into new trades, often with bigger size, to win back a loss. FOMO, the fear of missing out, makes you chase a stock after a big move, often buying near a short-term top. Both come from reacting to the market instead of following a plan, and a written plan with clear rules is the best defence.',
+          ),
         ],
       ),
       ArticleModel(
@@ -934,6 +991,16 @@ class ArticleRepository {
             heading: 'What to Log',
             body:
                 'Record: entry/exit prices, reasons for the trade, emotions during the trade, what went well, and what to improve.',
+          ),
+          ArticleSection(
+            heading: 'Review every week',
+            body:
+                'Once a week, read back through your trades. Sort them by setup and ask which ones make money and which keep losing. Look for repeated mistakes: entering late, skipping the stop loss, trading out of boredom. One fixed habit is worth more than any new indicator.',
+          ),
+          ArticleSection(
+            heading: 'Practise without risk',
+            body:
+                'Market replay in the Learn tab lets you trade a real past day with virtual money. Treat each replay like a real trade: write down your plan before you enter, then compare it with what happened.',
           ),
         ],
       ),
@@ -1215,10 +1282,9 @@ class ArticleRepository {
         icon: icon,
         category: category,
         sections: [
-          ArticleSection(
-            heading: 'Overview',
-            body: 'This article covers ${item.$1.toLowerCase()}. ${item.$2}',
-          ),
+          for (final (heading, body)
+              in learnContent[item.$1] ?? [('Overview', item.$2)])
+            ArticleSection(heading: heading, body: body),
         ],
       );
     }).toList();

@@ -12,6 +12,7 @@ class AppSettings {
   static const _interestsKey = 'interests';
   static const _riskKey = 'risk';
   static const _recentKey = 'recentSearches';
+  static const _learnKey = 'learnProgress';
 
   final Box _box;
 
@@ -45,6 +46,11 @@ class AppSettings {
 
   Future<void> setRecentSearches(List<Map> items) =>
       _box.put(_recentKey, items);
+
+  /// Learning progress (lessons, XP, streak, game scores) as a JSON map.
+  Map get learnProgress => (_box.get(_learnKey) as Map?) ?? const {};
+
+  Future<void> setLearnProgress(Map value) => _box.put(_learnKey, value);
 
   Future<void> completeOnboarding({
     required String experience,

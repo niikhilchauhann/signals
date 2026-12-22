@@ -35,6 +35,13 @@ class CandleChart extends StatefulWidget {
   final ValueChanged<Candle?>? onSelect;
   final double height;
 
+  /// Reserve room for at least this many candles, so the chart does not
+  /// stretch while candles are revealed one at a time (market replay).
+  final int minSlots;
+
+  /// Whether new data plays the left-to-right draw-in animation.
+  final bool animate;
+
   const CandleChart({
     super.key,
     required this.candles,
@@ -44,6 +51,8 @@ class CandleChart extends StatefulWidget {
     this.intraday = false,
     this.onSelect,
     this.height = 300,
+    this.minSlots = 0,
+    this.animate = true,
   });
 
   @override
@@ -109,7 +118,9 @@ class _CandleChartState extends State<CandleChart> {
     final n = widget.candles.length;
     if (n == 0) return;
     const rightAxis = _ChartPainter.axisWidth;
-    final i = ((local.dx / (width - rightAxis)) * n).floor().clamp(0, n - 1);
+    final i = ((local.dx / (width - rightAxis)) * math.max(n, widget.minSlots))
+        .floor()
+        .clamp(0, n - 1);
     if (i != _selected) {
       Haptics.tap();
       setState(() => _selected = i);
@@ -153,7 +164,10 @@ class _CandleChartState extends State<CandleChart> {
               }),
           child: TweenAnimationBuilder<double>(
             key: ValueKey(identityHashCode(widget.candles)),
-            tween: Tween(begin: context.reduceMotion ? 1 : 0, end: 1),
+            tween: Tween(
+              begin: context.reduceMotion || !widget.animate ? 1 : 0,
+              end: 1,
+            ),
             duration: Motion.of(context, const Duration(milliseconds: 700)),
             curve: Motion.emphasized,
             builder: (context, progress, _) => CustomPaint(
@@ -165,6 +179,7 @@ class _CandleChartState extends State<CandleChart> {
                 overlays: widget.overlays,
                 lowerPane: widget.lowerPane,
                 intraday: widget.intraday,
+                minSlots: widget.minSlots,
                 selected: _selected,
                 progress: progress,
                 palette: p,
@@ -189,6 +204,7 @@ class _ChartPainter extends CustomPainter {
   final Set<ChartOverlay> overlays;
   final LowerPane lowerPane;
   final bool intraday;
+  final int minSlots;
   final int? selected;
   final double progress;
   final AppPalette palette;
@@ -202,6 +218,7 @@ class _ChartPainter extends CustomPainter {
     required this.overlays,
     required this.lowerPane,
     required this.intraday,
+    required this.minSlots,
     required this.selected,
     required this.progress,
     required this.palette,
@@ -237,7 +254,7 @@ class _ChartPainter extends CustomPainter {
     final plotW = size.width - axisWidth;
     final lowerH = lowerPane == LowerPane.none ? 0.0 : size.height * 0.24;
     final mainH = size.height - lowerH - timeAxisHeight - (lowerH > 0 ? 8 : 0);
-    final slot = plotW / n;
+    final slot = plotW / math.max(n, minSlots);
     double x(int i) => slot * (i + 0.5);
 
     // Price range including visible overlays.
@@ -429,9 +446,13 @@ class _ChartPainter extends CustomPainter {
     final fmt = intraday
         ? DateFormat('d MMM HH:mm')
         : DateFormat(spanDays > 370 ? 'MMM yyyy' : 'd MMM');
-    for (final i in [0, n ~/ 2, n - 1]) {
+    var lastX = -double.infinity;
+    for (final i in {0, n ~/ 2, n - 1}) {
       final label = fmt.format(MarketHours.toIst(candles[i].time));
       final tx = (x(i) - 30).clamp(0.0, plotW - 60);
+      // Skip labels that would overlap, e.g. while few candles are shown.
+      if (tx - lastX < 76) continue;
+      lastX = tx;
       _text(
         canvas,
         label,

@@ -352,6 +352,21 @@ Each phase is self-contained and ends in a shippable, tested build. The **prompt
 - **Replay mode:** replay a historical trading day candle by candle and paper trade it.
 - Optional, moderated **community ideas** (post a chart idea; others can follow it in paper mode). Ship only after the moderation and compliance review.
 
+**Status (23 Dec 2026, branch `phase-5-learning`):**
+
+- **Done:**
+  - Real content for all 32 placeholder guides, and extra sections for the 7 thin original guides. A test now fails if any guide has fewer than 2 sections or 50 words.
+  - Learning paths (Beginner, Intermediate, Advanced; 7 lessons each) in `assets/learning_paths.json`. Each lesson is a guide plus a 3-question quiz with explanations. Passing (2 of 3) unlocks the next lesson.
+  - XP (levels every 200 XP; retakes only earn XP for improvement), a daily streak, and 10 badges. Progress is saved locally in the settings box.
+  - Pattern of the day on the Learn tab.
+  - "Spot the pattern": 10 rounds over the 30 library patterns. Decoys are drawn from the same kind (chart or candlestick), and lines stay a neutral color until you answer, so the color doesn't give the answer away.
+  - Market replay: a random large-cap stock and a random full session from the last 60 days (Yahoo 5-minute data), revealed candle by candle at 1×, 2× or 4×. Paper long or short with ₹1,00,000, and auto square-off at the close with a day summary.
+- **Built differently from the plan:**
+  - The spot-the-pattern game uses the pattern library's drawn shapes, not historical candles: no reliable pattern detector exists yet to label real charts.
+  - Lessons don't yet open a live chart of the pattern on a real stock.
+  - Paths load from the bundled JSON; fetching them from a backend waits for Phase 3.
+- **Not done:** community ideas, which need moderation and a compliance review.
+
 > **Prompt (Phase 5):**
 > "Read docs/DEVELOPMENT_PLAN.md. Do Phase 5 of Signals: learning paths with lessons, quizzes, XP, streaks and badges (content in JSON, so it can be updated from the backend); pattern of the day; a 'spot the pattern' game on historical candles; and a market replay mode that plays a past session candle by candle with paper trading. Use the Phase 1 design system and animations. Add tests and verify on the Pixel_8_API36 emulator."
 

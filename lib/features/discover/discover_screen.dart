@@ -5,6 +5,7 @@ import '/core/ui/ui.dart';
 import 'article_detail_screen.dart';
 import 'discover_repository.dart';
 import 'learn_charts_screen.dart';
+import '/features/learn/presentation/learn_hub.dart';
 
 /// Learn tab: pattern library, featured guides, topics and search.
 class DiscoverScreen extends ConsumerStatefulWidget {
@@ -124,6 +125,13 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     ),
                   ),
               ] else ...[
+                const SliverPadding(
+                  padding: pad,
+                  sliver: SliverToBoxAdapter(child: LearnHub()),
+                ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppSpacing.itemGap),
+                ),
                 SliverPadding(
                   padding: pad,
                   sliver: SliverToBoxAdapter(

@@ -8,7 +8,10 @@ import 'discover_screen.dart' show DifficultyBadge, ReadingTime;
 class ArticleDetailScreen extends StatefulWidget {
   final ArticleModel article;
 
-  const ArticleDetailScreen({super.key, required this.article});
+  /// Shown after the article, e.g. the lesson's "Take the quiz" button.
+  final Widget? footer;
+
+  const ArticleDetailScreen({super.key, required this.article, this.footer});
 
   @override
   State<ArticleDetailScreen> createState() => _ArticleDetailScreenState();
@@ -164,6 +167,10 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
                         ],
                       ),
                     ),
+                    if (widget.footer != null) ...[
+                      const SizedBox(height: 20),
+                      widget.footer!,
+                    ],
                   ],
                 ),
               ),

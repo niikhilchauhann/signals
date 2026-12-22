@@ -125,14 +125,17 @@ SignalKind _kindOf(TrendDirection d) => switch (d) {
   TrendDirection.neutral => SignalKind.neutral,
 };
 
-class _PatternVisual extends StatelessWidget {
+/// A pattern drawn as a line or as candles. Lines are colored by direction
+/// unless [lineColor] is given (the pattern game hides the direction).
+class PatternVisual extends StatelessWidget {
   final PatternModel pattern;
+  final Color? lineColor;
 
-  const _PatternVisual({required this.pattern});
+  const PatternVisual({super.key, required this.pattern, this.lineColor});
 
   @override
   Widget build(BuildContext context) {
-    final color = directionColor(context, pattern.direction);
+    final color = lineColor ?? directionColor(context, pattern.direction);
     if (pattern.chartPoints != null) {
       return PatternLineVisual(points: pattern.chartPoints!, color: color);
     }
@@ -167,7 +170,7 @@ class _PatternCard extends StatelessWidget {
                 color: p.surfaceHi,
                 borderRadius: BorderRadius.circular(AppRadius.chip),
               ),
-              child: _PatternVisual(pattern: pattern),
+              child: PatternVisual(pattern: pattern),
             ),
           ),
           const SizedBox(height: 10),
@@ -237,7 +240,7 @@ class _PatternDetail extends StatelessWidget {
             color: p.surfaceHi,
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: _PatternVisual(pattern: pattern),
+          child: PatternVisual(pattern: pattern),
         ),
         if (pattern.successProbability != null) ...[
           const SizedBox(height: 16),

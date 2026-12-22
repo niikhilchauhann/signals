@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "paths": [
+    {
+      "id": "beginner",
+      "title": "Beginner",
+      "subtitle": "How the market works, from zero",
+      "lessons": [
+        {
+          "article": "bg1",
+          "quiz": [
+            {"q": "What do you own when you buy a share?", "options": ["A loan to the company", "A small part of the company", "A promise of fixed interest", "A government bond"], "answer": 1, "explain": "A share is part-ownership of a company, so you share in its gains and losses."},
+            {"q": "Which two exchanges handle most Indian stock trading?", "options": ["NYSE and Nasdaq", "NSE and BSE", "MCX and NCDEX", "RBI and SEBI"], "answer": 1, "explain": "NSE and BSE are India's main stock exchanges. SEBI regulates them; RBI is the central bank."},
+            {"q": "Who regulates India's securities markets?", "options": ["RBI", "SEBI", "NSE", "Finance Ministry directly"], "answer": 1, "explain": "The Securities and Exchange Board of India (SEBI) regulates exchanges, brokers and listed companies."}
+          ]
+        },
+        {
+          "article": "bg2",
+          "quiz": [
+            {"q": "A limit order to buy at ₹100 will fill…", "options": ["At any price", "Only at ₹100 or lower", "Only at ₹100 or higher", "At the day's close"], "answer": 1, "explain": "A buy limit order only executes at your price or better, which for a buy means lower."},
+            {"q": "Which order executes immediately at the best available price?", "options": ["Limit", "Market", "Stop-loss", "GTT"], "answer": 1, "explain": "A market order prioritises speed over price."},
+            {"q": "What is a stop-loss order for?", "options": ["Increasing profit", "Limiting a loss if price moves against you", "Buying at the open", "Avoiding brokerage"], "answer": 1, "explain": "It triggers a sale (or buy, for shorts) when price hits a level you set, capping the loss."}
+          ]
+        },
+        {
+          "article": "bg3",
+          "quiz": [
+            {"q": "What does 'volume' show in a stock quote?", "options": ["The share price", "How many shares traded", "The company's revenue", "The number of shareholders"], "answer": 1, "explain": "Volume is the number of shares traded in the period, a measure of activity and conviction."},
+            {"q": "The 52-week high is…", "options": ["The highest price in the last year", "The target price", "The IPO price", "The highest price ever"], "answer": 0, "explain": "It is the highest price the stock traded at over the past 52 weeks."},
+            {"q": "If a stock's previous close was ₹200 and it now trades at ₹210, the change is…", "options": ["+10%", "+5%", "+2%", "−5%"], "answer": 1, "explain": "(210 − 200) ÷ 200 = 5%."}
+          ]
+        },
+        {
+          "article": "market_terminology_0",
+          "quiz": [
+            {"q": "Going 'long' means you…", "options": ["Profit if the price rises", "Profit if the price falls", "Hold for over a year", "Borrow shares"], "answer": 0, "explain": "A long position is a purchase that gains when the price rises."},
+            {"q": "Indian equity settlement is…", "options": ["T+0", "T+1", "T+3", "T+5"], "answer": 1, "explain": "India moved to T+1 settlement: shares and money settle the next working day."},
+            {"q": "A circuit limit is…", "options": ["The broker's daily fee", "The maximum price move allowed in a day", "The minimum lot size", "A tax"], "answer": 1, "explain": "Exchanges set price bands that limit how far a stock can move in one session."}
+          ]
+        },
+        {
+          "article": "ta3",
+          "quiz": [
+            {"q": "A green (bullish) candle means the price…", "options": ["Closed above where it opened", "Closed below where it opened", "Didn't move", "Hit a 52-week high"], "answer": 0, "explain": "A candle is bullish when the close is above the open."},
+            {"q": "The thin lines above and below a candle body are called…", "options": ["Bands", "Wicks or shadows", "Gaps", "Channels"], "answer": 1, "explain": "Wicks (shadows) show the high and low reached during the period."},
+            {"q": "A doji candle signals…", "options": ["Strong buying", "Strong selling", "Indecision", "A stock split"], "answer": 2, "explain": "Open and close are almost equal: neither buyers nor sellers won the session."}
+          ]
+        },
+        {
+          "article": "common_mistakes_0",
+          "quiz": [
+            {"q": "Which is the most common reason beginners lose money?", "options": ["Picking the wrong sector", "Poor risk management", "Trading too few stocks", "Using limit orders"], "answer": 1, "explain": "Risking too much and skipping stop losses cause most beginner losses."},
+            {"q": "Averaging down on a losing trade usually…", "options": ["Reduces risk", "Increases exposure to a trade that's already wrong", "Is required by SEBI", "Guarantees a profit"], "answer": 1, "explain": "Adding to losers concentrates risk in a position the market is telling you is wrong."},
+            {"q": "Why keep a trading journal?", "options": ["SEBI requires it", "To spot and fix repeated mistakes", "To get lower brokerage", "It isn't useful"], "answer": 1, "explain": "Writing down trades and reasons reveals patterns you can improve."}
+          ]
+        },
+        {
+          "article": "investing_1",
+          "quiz": [
+            {"q": "A SIP invests…", "options": ["A lump sum once", "A fixed amount at regular intervals", "Only in gold", "Only when markets fall"], "answer": 1, "explain": "A Systematic Investment Plan invests a fixed amount regularly, usually monthly."},
+            {"q": "Rupee cost averaging means you buy…", "options": ["More units when prices are low", "The same number of units each time", "Only at highs", "Nothing during falls"], "answer": 0, "explain": "A fixed amount buys more units at lower prices, smoothing your average cost."},
+            {"q": "What matters most for compounding?", "options": ["Picking the perfect fund", "Time invested", "Checking prices daily", "Avoiding all risk"], "answer": 1, "explain": "Returns earn returns, so years invested have the biggest effect."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intermediate",
+      "title": "Intermediate",
+      "subtitle": "Read charts and manage risk",
+      "lessons": [
+        {
+          "article": "ta1",
+          "quiz": [
+            {"q": "Technical analysis mainly studies…", "options": ["Company accounts", "Price and volume behaviour", "Management interviews", "Tax rules"], "answer": 1, "explain": "It uses price and volume history to judge probabilities, not company financials."},
+            {"q": "An uptrend is a series of…", "options": ["Lower highs and lower lows", "Higher highs and higher lows", "Equal highs", "Gaps"], "answer": 1, "explain": "Rising peaks and rising troughs define an uptrend."},
+            {"q": "Technical signals are best treated as…", "options": ["Guarantees", "Probabilities that need risk control", "Tips", "Useless"], "answer": 1, "explain": "No signal is certain; always define your risk."}
+          ]
+        },
+        {
+          "article": "support_&_resistance_0",
+          "quiz": [
+            {"q": "Support is a price area where…", "options": ["Selling has stopped rises", "Buying has stopped falls", "Trading is halted", "Dividends are paid"], "answer": 1, "explain": "Support is where buyers have repeatedly stepped in."},
+            {"q": "When resistance breaks convincingly, it often becomes…", "options": ["Irrelevant", "Support", "A circuit limit", "Stronger resistance"], "answer": 1, "explain": "This 'role reversal' is a common retest area."},
+            {"q": "Levels on which chart usually matter most?", "options": ["1-minute", "5-minute", "Daily and weekly", "Tick"], "answer": 2, "explain": "Higher-timeframe levels are watched by more participants."}
+          ]
+        },
+        {
+          "article": "moving_averages_0",
+          "quiz": [
+            {"q": "Compared with an SMA, an EMA…", "options": ["Reacts faster to recent prices", "Ignores recent prices", "Uses volume", "Is always higher"], "answer": 0, "explain": "An EMA weights recent prices more, so it turns sooner."},
+            {"q": "Price above a rising 200-day average suggests…", "options": ["A long-term uptrend", "A long-term downtrend", "No trend", "An imminent crash"], "answer": 0, "explain": "The 200-day average is a common long-term trend filter."},
+            {"q": "Moving averages are best used to…", "options": ["Predict exact turning points", "Stay on the right side of the trend", "Replace stop losses", "Value a company"], "answer": 1, "explain": "They lag by design: use them to follow the trend, not to call tops and bottoms."}
+          ]
+        },
+        {
+          "article": "rsi_&_macd_0",
+          "quiz": [
+            {"q": "RSI below 30 is called…", "options": ["Overbought", "Oversold", "Neutral", "Bearish divergence"], "answer": 1, "explain": "Readings under 30 are traditionally called oversold."},
+            {"q": "In a strong uptrend, RSI above 70 means you should…", "options": ["Always sell", "Not treat it as an automatic sell", "Short immediately", "Ignore the trend"], "answer": 1, "explain": "RSI can stay overbought for weeks in strong trends."},
+            {"q": "Price makes a new high but RSI makes a lower high. This is…", "options": ["Bullish confirmation", "Bearish divergence", "A golden cross", "Meaningless"], "answer": 1, "explain": "Divergence warns that momentum is fading."}
+          ]
+        },
+        {
+          "article": "rm1",
+          "quiz": [
+            {"q": "Many traders risk what share of capital per trade?", "options": ["About 1–2%", "About 25%", "About 50%", "Everything"], "answer": 0, "explain": "Small fixed risk lets you survive long losing streaks."},
+            {"q": "Capital ₹1,00,000, risk 1%, entry ₹500, stop ₹490. Position size?", "options": ["10 shares", "100 shares", "200 shares", "1,000 shares"], "answer": 1, "explain": "Risk ₹1,000 ÷ ₹10 risk per share = 100 shares."},
+            {"q": "Position size should be decided…", "options": ["After the trade moves", "Before entering, from the stop distance", "By a tip", "Randomly"], "answer": 1, "explain": "Size comes from how much you're willing to lose and where your stop is."}
+          ]
+        },
+        {
+          "article": "rm2",
+          "quiz": [
+            {"q": "A sensible place for a long trade's stop is…", "options": ["Just below a support or swing low", "At a round number above price", "Nowhere", "At the 52-week high"], "answer": 0, "explain": "If support breaks, the trade idea is invalid."},
+            {"q": "A trailing stop…", "options": ["Moves up as price rises, locking in gains", "Stays fixed forever", "Only works for shorts", "Is a type of IPO"], "answer": 0, "explain": "It follows the price to protect profits."},
+            {"q": "Moving a stop further away to avoid being stopped out is…", "options": ["Good practice", "A common, costly mistake", "Required", "Neutral"], "answer": 1, "explain": "It turns small, planned losses into large unplanned ones."}
+          ]
+        },
+        {
+          "article": "volume_analysis_0",
+          "quiz": [
+            {"q": "In a healthy uptrend, volume tends to…", "options": ["Rise on up days, fall on pullbacks", "Fall on up days", "Stay at zero", "Ignore price"], "answer": 0, "explain": "Buyers are more active on up days in strong trends."},
+            {"q": "A breakout on twice the average volume is…", "options": ["Less reliable", "More reliable", "Illegal", "Impossible"], "answer": 1, "explain": "High volume shows conviction behind the move."},
+            {"q": "Very high volume after a long trend can signal…", "options": ["Exhaustion (a climax)", "A dividend", "A merger", "Nothing"], "answer": 0, "explain": "Climax volume often marks panic lows or euphoric highs."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "title": "Advanced",
+      "subtitle": "Strategies, options and psychology",
+      "lessons": [
+        {
+          "article": "chart_reading_1",
+          "quiz": [
+            {"q": "In top-down analysis you start with…", "options": ["The lowest timeframe", "The highest timeframe", "Any random one", "Only intraday"], "answer": 1, "explain": "Find the trend on the higher timeframe first."},
+            {"q": "The best setups usually…", "options": ["Conflict across timeframes", "Align across timeframes", "Ignore the weekly chart", "Use one candle"], "answer": 1, "explain": "Alignment increases the odds and clarity of a trade."},
+            {"q": "A common swing-trading combination is…", "options": ["Weekly, daily, hourly", "Tick, 1-min, 5-min", "Yearly only", "Monthly and tick"], "answer": 0, "explain": "Trend on weekly, setup on daily, entry on hourly."}
+          ]
+        },
+        {
+          "article": "fibonacci_0",
+          "quiz": [
+            {"q": "Which retracement zone is most watched?", "options": ["0–10%", "38.2–61.8%", "90–100%", "150%"], "answer": 1, "explain": "Pullbacks often end in the 38.2–61.8% zone."},
+            {"q": "In an uptrend, draw retracements from…", "options": ["Swing high to swing low", "Swing low to swing high", "Any two candles", "Open to close"], "answer": 1, "explain": "Measure the up-move from its low to its high."},
+            {"q": "A Fibonacci level is most useful when it…", "options": ["Stands alone", "Lines up with support or an average", "Is above the price", "Is on a 1-minute chart"], "answer": 1, "explain": "Confluence with other levels makes it meaningful."}
+          ]
+        },
+        {
+          "article": "trading_strategies_0",
+          "quiz": [
+            {"q": "Breakout traders buy when price…", "options": ["Closes above resistance", "Falls to support", "Gaps down", "Is flat"], "answer": 0, "explain": "The idea is that a break above resistance starts a new move."},
+            {"q": "Why can breakout trading work with a low win rate?", "options": ["Winners run much further than losers", "SEBI refunds losses", "It never loses", "Charges are zero"], "answer": 0, "explain": "Small losses and occasional large wins can still add up."},
+            {"q": "Where does the stop usually go?", "options": ["Back below the breakout level", "Far above price", "Nowhere", "At the IPO price"], "answer": 0, "explain": "If price falls back inside the range, the breakout failed."}
+          ]
+        },
+        {
+          "article": "trading_strategies_1",
+          "quiz": [
+            {"q": "Mean reversion assumes stretched prices…", "options": ["Keep stretching forever", "Tend to return towards their average", "Never move", "Follow the news"], "answer": 1, "explain": "The strategy bets on a snap-back to normal."},
+            {"q": "Mean reversion works best in…", "options": ["Strong one-way trends", "Range-bound markets", "IPOs only", "Circuit-locked stocks"], "answer": 1, "explain": "In strong trends, stretched prices can stretch much further."},
+            {"q": "A classic mean-reversion signal is…", "options": ["Close below the lower Bollinger Band with RSI under 30", "A golden cross", "A 52-week high", "A dividend announcement"], "answer": 0, "explain": "Both indicate a sharp short-term stretch to the downside."}
+          ]
+        },
+        {
+          "article": "options_basics_0",
+          "quiz": [
+            {"q": "A call option gains when the underlying…", "options": ["Rises", "Falls", "Stays flat", "Is delisted"], "answer": 0, "explain": "A call is the right to buy at the strike, valuable when prices rise."},
+            {"q": "An option buyer's maximum loss is…", "options": ["Unlimited", "The premium paid", "The strike price", "Twice the premium"], "answer": 1, "explain": "Buyers can lose only what they paid for the option."},
+            {"q": "Option sellers face…", "options": ["No risk", "Potentially large losses", "Guaranteed profits", "No margin"], "answer": 1, "explain": "Selling options can lose far more than the premium collected."}
+          ]
+        },
+        {
+          "article": "options_basics_1",
+          "quiz": [
+            {"q": "Theta measures…", "options": ["Time decay", "Price sensitivity", "Volatility sensitivity", "Volume"], "answer": 0, "explain": "Theta is how much value an option loses each day from time passing."},
+            {"q": "Delta of 0.5 means the option moves about…", "options": ["₹0.50 per ₹1 move in the underlying", "₹5 per ₹1", "Nothing", "₹50 per ₹1"], "answer": 0, "explain": "Delta is the option's sensitivity to the underlying price."},
+            {"q": "'IV crush' after results hurts…", "options": ["Option buyers", "Option sellers", "Nobody", "Only index funds"], "answer": 0, "explain": "Implied volatility collapses after the event, cutting option prices."}
+          ]
+        },
+        {
+          "article": "ps1",
+          "quiz": [
+            {"q": "Revenge trading is…", "options": ["Rushing into trades to win back a loss", "A SEBI rule", "A chart pattern", "Hedging"], "answer": 0, "explain": "It often turns one loss into many."},
+            {"q": "A good defence against emotional trading is…", "options": ["A written plan with rules", "Bigger positions", "More tips", "Trading more often"], "answer": 0, "explain": "Rules decided in advance reduce impulsive decisions."},
+            {"q": "Fear of missing out (FOMO) usually leads to…", "options": ["Chasing prices late", "Better entries", "Lower risk", "Nothing"], "answer": 0, "explain": "Chasing after a big move often means buying near a short-term top."}
+          ]
+        }
+      ]
+    }
+  ]
+}
