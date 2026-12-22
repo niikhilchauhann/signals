@@ -19,9 +19,28 @@ class TopTradesSection extends ConsumerWidget {
     return tradesAsync.when(
       loading: () => Center(child: const CircularProgressIndicator()).py(32),
 
-      error: (ob, st) {
-        debugPrint("Top Trade Fetch Error - $ob\n$st");
-        return const SizedBox.shrink();
+      error: (error, st) {
+        debugPrint('Top trades fetch error: $error');
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenPadding,
+            0,
+            AppSpacing.screenPadding,
+            AppSpacing.sectionGap,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Top Trade Setups', style: AppTextTheme.size20Bold),
+              const SizedBox(height: AppSpacing.itemGap),
+              ErrorStateView(
+                error: error,
+                compact: true,
+                onRetry: () => ref.invalidate(topTradesProvider),
+              ),
+            ],
+          ),
+        );
       },
 
       data: (data) {

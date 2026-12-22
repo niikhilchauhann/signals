@@ -184,7 +184,6 @@ class _PatternExpandableCardState extends State<_PatternExpandableCard> {
   @override
   Widget build(BuildContext context) {
     final p = widget.pattern;
-    final dirColor = _directionColor(p.direction);
 
     return ValueListenableBuilder<bool>(
       valueListenable: _expanded,

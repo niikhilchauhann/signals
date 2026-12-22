@@ -66,7 +66,10 @@ class IpoScreen extends ConsumerWidget {
                   },
                   loading: () =>
                       const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => Center(child: Text(e.toString())),
+                  error: (e, _) => ErrorStateView(
+                    error: e,
+                    onRetry: () => ref.invalidate(ipoProvider),
+                  ),
                 ),
               ),
             ],

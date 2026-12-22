@@ -246,14 +246,31 @@ class IpoAIAnalysis {
     required this.confidence,
   });
 
-  factory IpoAIAnalysis.fromJson(Map<String, dynamic> json) {
-    return IpoAIAnalysis(
-      gmp: (json['gmp'] == null || json['gmp'] == 'Not available')
-          ? '—'
-          : json['gmp'],
+  /// Shown when no source states a GMP. The app never estimates one.
+  static const gmpUnavailable = '—';
 
-      sentiment: json['sentiment'] ?? 'Neutral',
-      confidence: json['confidence'] ?? 'Low',
+  factory IpoAIAnalysis.unavailable() => IpoAIAnalysis(
+    gmp: gmpUnavailable,
+    sentiment: 'Neutral',
+    confidence: 'Low',
+  );
+
+  factory IpoAIAnalysis.fromJson(Map<String, dynamic> json) {
+    final raw = json['gmp']?.toString().trim() ?? '';
+    const missing = {
+      '',
+      'null',
+      'n/a',
+      'na',
+      'not available',
+      'unknown',
+      '-',
+      '—',
+    };
+    return IpoAIAnalysis(
+      gmp: missing.contains(raw.toLowerCase()) ? gmpUnavailable : raw,
+      sentiment: json['sentiment']?.toString() ?? 'Neutral',
+      confidence: json['confidence']?.toString() ?? 'Low',
     );
   }
 }

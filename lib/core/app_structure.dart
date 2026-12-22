@@ -16,13 +16,17 @@ class AppStructure extends StatefulWidget {
 class _AppStructureState extends State<AppStructure> {
   final ValueNotifier<int> _currentIndex = ValueNotifier(0);
 
-  List<Widget> screens = [
-    HomeScreen(),
-    DiscoverScreen(),
-    SizedBox(), // placeholder — center button opens modal
-    LensScreen(),
-    WatchlistScreen(),
-  ];
+  /// Tabs are built the first time they are opened (so their network calls
+  /// don't all fire at launch), then kept alive by the IndexedStack.
+  final Set<int> _visited = {0};
+
+  static Widget _buildTab(int index) => switch (index) {
+    0 => const HomeScreen(),
+    1 => const DiscoverScreen(),
+    3 => const LensScreen(),
+    4 => const WatchlistScreen(),
+    _ => const SizedBox.shrink(), // 2: centre button opens a sheet instead
+  };
 
   @override
   void dispose() {
@@ -44,7 +48,13 @@ class _AppStructureState extends State<AppStructure> {
     return ValueListenableBuilder(
       valueListenable: _currentIndex,
       builder: (context, value, child) => Scaffold(
-        body: IndexedStack(index: _currentIndex.value, children: screens),
+        body: IndexedStack(
+          index: value,
+          children: [
+            for (var i = 0; i < 5; i++)
+              _visited.contains(i) ? _buildTab(i) : const SizedBox.shrink(),
+          ],
+        ),
         bottomNavigationBar: SizedBox(
           height: 75,
           child: CustomNavigationBar(
@@ -53,6 +63,7 @@ class _AppStructureState extends State<AppStructure> {
               if (index == 2) {
                 _showAppInfoModal(context);
               } else {
+                _visited.add(index);
                 _currentIndex.value = index;
               }
             },

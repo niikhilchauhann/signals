@@ -1,123 +1,67 @@
 import 'dart:convert';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 import 'package:google_generative_ai/google_generative_ai.dart';
-// import 'package:http/http.dart' as http;
+
+import '/config/api/gemini_config.dart';
+import '/core/errors/app_exception.dart';
 import '../../../algorithm_engine/data/models/ipo_model.dart';
 
-// final String openAIApiKey = dotenv.env['OPENAI_API'] ?? '';
-// class OpenAIRepository {
-//   Future<IpoAIAnalysis> analyzeIpoGmp({
-//     required String ipoName,
-//     required String newsText,
-//   }) async {
-//     final url = Uri.parse('https://api.openai.com/v1/chat/completions');
-
-//     final response = await http.post(
-//       url,
-//       headers: {
-//         'Authorization': 'Bearer $openAIApiKey',
-//         'Content-Type': 'application/json',
-//       },
-//       body: jsonEncode({
-//         "model": "gpt-4.1-mini",
-//         "temperature": 0.2,
-//         "messages": [
-//           {
-//             "role": "system",
-//             "content":
-//                 "You are a financial analyst. Respond only in strict JSON.",
-//           },
-//           {
-//             "role": "user",
-//             "content":
-//                 """
-// IPO: $ipoName
-
-// Based on the following news text, extract:
-// 1. Grey Market Premium (GMP) if mentioned
-// 2. Overall sentiment (Positive / Neutral / Negative)
-// 3. Confidence level (High / Medium / Low)
-
-// News:
-// $newsText
-
-// Return JSON ONLY in this format:
-// {
-//   "gmp": "+₹120",
-//   "sentiment": "Positive",
-//   "confidence": "High"
-// }
-// """,
-//           },
-//         ],
-//       }),
-//     );
-
-//     final json = jsonDecode(response.body);
-//     final content = json['choices'][0]['message']['content'];
-
-//     return IpoAIAnalysis.fromJson(jsonDecode(content));
-//   }
-// }
-
-final String geminiApiKey = dotenv.env['GEMINI_API'] ?? '';
-
 class GeminiRepository {
-  final GenerativeModel _model;
+  GenerativeModel _model() => GenerativeModel(
+    model: GeminiConfig.model,
+    apiKey: GeminiConfig.requireApiKey(),
+    generationConfig: GenerationConfig(
+      temperature: 0.2,
+      responseMimeType: 'application/json',
+    ),
+  );
 
-  GeminiRepository()
-    : _model = GenerativeModel(
-        model: 'gemini-2.5-flash',
-        apiKey: geminiApiKey,
-        generationConfig: GenerationConfig(
-          temperature: 0.2,
-          responseMimeType: 'application/json',
-        ),
-      );
-
+  /// Extracts GMP, sentiment and confidence for [ipoName] from [newsText].
+  ///
+  /// GMP is only ever taken from the news text. When the news does not state
+  /// one, the result's GMP is unavailable ('—'), never an estimate.
   Future<IpoAIAnalysis> analyzeIpoGmp({
     required String ipoName,
     required String newsText,
   }) async {
-    final response = await _model.generateContent([
-      Content.text(_buildPrompt(ipoName, newsText)),
-    ]);
+    if (newsText.trim().isEmpty) return IpoAIAnalysis.unavailable();
 
-    final raw = response.text ?? '';
-
-    // 🔥 CLEANUP STEP
-    final cleaned = raw.replaceAll('```json', '').replaceAll('```', '').trim();
-
-    if (cleaned.isEmpty) {
-      throw Exception('Empty Gemini response');
+    try {
+      final response = await _model().generateContent([
+        Content.text(buildIpoPrompt(ipoName, newsText)),
+      ]);
+      final cleaned = GeminiConfig.stripCodeFence(response.text ?? '');
+      if (cleaned.isEmpty) {
+        throw const AppException(
+          AppErrorKind.badData,
+          source: GeminiConfig.source,
+          detail: 'empty response',
+        );
+      }
+      return IpoAIAnalysis.fromJson(
+        jsonDecode(cleaned) as Map<String, dynamic>,
+      );
+    } catch (e) {
+      throw AppException.from(e, source: GeminiConfig.source);
     }
-
-    final decoded = jsonDecode(cleaned) as Map<String, dynamic>;
-
-    return IpoAIAnalysis.fromJson(decoded);
   }
 
-  String _buildPrompt(String ipoName, String newsText) =>
+  static String buildIpoPrompt(String ipoName, String newsText) =>
       '''
-You are a financial data extractor.
+You are a financial data extractor. Read ONLY the news text below.
 
-ONLY respond with valid minified JSON.
-NO markdown.
-NO explanations.
-NO extra text.
+Respond with valid minified JSON and nothing else: no markdown, no explanations.
 
-If multiple GMP values exist, return the MOST RECENT one.
-If GMP is not explicitly stated, predict it by your own internet search and return in same format:
+Rules:
+- "gmp": the Grey Market Premium exactly as stated in the news (e.g. "+₹11.5").
+  If several values appear, use the most recent one.
+  If the news does not explicitly state a GMP, set "gmp" to null.
+  Never estimate, predict or invent a GMP.
+- "sentiment": overall tone of the news about this IPO.
+- "confidence": how clearly the news supports your answer.
 
 JSON schema:
-{"gmp":"string","sentiment":"Positive|Neutral|Negative","confidence":"High|Medium|Low"}
-
-e.g.
-   {
-     "gmp": "+₹11.5",
-     "sentiment": "Positive",
-     "confidence": "High"
-   }
+{"gmp":"string or null","sentiment":"Positive|Neutral|Negative","confidence":"High|Medium|Low"}
 
 IPO: $ipoName
 

@@ -1,9 +1,8 @@
-import 'dart:convert';
 import 'dart:io';
 import '/core/export.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:http/http.dart' as http;
+import 'data/chart_lens_repository.dart';
 
 class LensScreen extends StatefulWidget {
   const LensScreen({super.key});
@@ -51,13 +50,7 @@ class _LensState {
 class _LensScreenState extends State<LensScreen> {
   final ValueNotifier<_LensState> _state = ValueNotifier(_LensState());
 
-  static const String geminiApiKey = String.fromEnvironment('GEMINI_API');
-
-  static const _loadingSteps = [
-    'Uploading image...',
-    'Analyzing chart patterns...',
-    'Generating insights...',
-  ];
+  final _repository = ChartLensRepository();
 
   @override
   void dispose() {
@@ -99,68 +92,25 @@ class _LensScreenState extends State<LensScreen> {
 
     try {
       final bytes = await currentState.image!.readAsBytes();
-      final base64Image = base64Encode(bytes);
-
       _state.value = _state.value.copyWith(loadingStep: 1);
 
-      final response = await http.post(
-        Uri.parse(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=$geminiApiKey",
-        ),
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({
-          "contents": [
-            {
-              "parts": [
-                {
-                  "text":
-                      'Analyze this trading chart. Return ONLY valid JSON with no markdown formatting:\n'
-                      '{"trend":"Bullish/Bearish/Sideways",'
-                      '"signal":"Buy/Sell/Wait",'
-                      '"confidence":75,'
-                      '"summary":"One concise line about the setup",'
-                      '"risks":["risk1","risk2"],'
-                      '"action":"Specific actionable recommendation"}',
-                },
-                {
-                  "inlineData": {"mimeType": "image/png", "data": base64Image},
-                },
-              ],
-            },
-          ],
-        }),
+      final result = await _repository.analyze(
+        bytes,
+        fileName: currentState.image!.path,
       );
+      if (!mounted) return;
 
-      _state.value = _state.value.copyWith(loadingStep: 2);
-
-      final data = jsonDecode(response.body);
-      final text =
-          data["candidates"]?[0]?["content"]?["parts"]?[0]?["text"] ?? '';
-
-      // Try to parse JSON from the response
-      try {
-        // Remove any markdown code block wrapping
-        String cleaned = text.trim();
-        if (cleaned.startsWith('```')) {
-          cleaned = cleaned.replaceAll(RegExp(r'^```\w*\n?'), '');
-          cleaned = cleaned.replaceAll(RegExp(r'\n?```$'), '');
-          cleaned = cleaned.trim();
-        }
-        final parsed = jsonDecode(cleaned) as Map<String, dynamic>;
-        _state.value = _state.value.copyWith(
-          parsedResult: parsed,
-          loading: false,
-        );
-      } catch (_) {
-        // Fallback: show raw text if JSON parsing fails
-        _state.value = _state.value.copyWith(
-          rawFallback: text.replaceAll("**", ""),
-          loading: false,
-        );
-      }
+      _state.value = _state.value.copyWith(
+        loadingStep: 2,
+        parsedResult: result.parsed,
+        rawFallback: result.rawText,
+        loading: false,
+      );
     } catch (e) {
+      if (!mounted) return;
       _state.value = _state.value.copyWith(loading: false);
-      _showError("Analysis failed. Please try again.");
+      final (title, message) = describeError(e);
+      _showError('$title. $message');
     }
   }
 

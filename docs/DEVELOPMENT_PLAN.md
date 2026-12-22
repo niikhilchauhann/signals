@@ -232,6 +232,15 @@ Each phase is self-contained and ends in a shippable, tested build. The **prompt
 - Lazy-load tabs instead of building every tab in `IndexedStack`. Run Yahoo requests in parallel with a concurrency limit of 4, or better, move scoring to the backend.
 - Add `flutter analyze` and `flutter test` with a first unit-test suite for indicators, models and cache. Add GitHub Actions CI.
 
+**Status (22 Dec 2026, branch `phase-0-stabilize`):**
+
+- **Done:** B1 to B3; F1 to F7; lazy tabs; at most 4 Yahoo requests at once; typed errors (`AppException`) with an `ErrorStateView` and retry; an app-wide Riverpod retry policy (no retries for missing or invalid keys); 52 unit and widget tests; CI in `.github/workflows/ci.yml`. Watchlist prices now come from Yahoo, so they work without an IndianAPI key.
+- **Not done, needs the owner:** rotating the committed keys (S2), and the backend proxy (S1, S3, S4), which needs a Firebase project and billing decisions. Until then, `.env` still ships inside the APK.
+- **Found during Phase 0:**
+  - Gemini 2.5 Flash is deprecated, so the model is now configurable (`GEMINI_MODEL` in `.env`, default `gemini-3.5-flash-lite`).
+  - Flutter 3.47+ marks `package:flutter/material.dart` as deprecated in favour of `material_ui`. Migrate in Phase 1.
+  - Gradle and Kotlin daemons can exhaust RAM on 8 GB machines. Run `gradlew --stop` after builds if the emulator becomes unstable.
+
 > **Prompt (Phase 0):**
 > "Work in e:\signals (Flutter, Riverpod, Hive). Read docs/DEVELOPMENT_PLAN.md sections 2.1 to 2.4. Do Phase 0. (1) Make the project build on the installed Flutter: fix the pubspec SDK constraint mismatch, make the Android release signing config conditional on android/key.properties existing, and add .env.example. (2) Fix bugs F1 to F7 from the plan. For RSI, write a pure `Indicators` class (Wilder RSI, EMA, SMA, ATR, VWAP) with unit tests, including the all-gains case (RSI = 100). Remove the 'predict GMP' instruction and show 'GMP unavailable' instead. Fix Lens to use the current Gemini model, the correct mime type, and a header-based key. (3) Replace IndexedStack eager loading with lazy tab loading, and limit Yahoo fetches to 4 concurrent requests. (4) Replace silent `catch (_) {}` with typed error states shown in the UI. (5) Add a test/ folder and a GitHub Actions workflow running flutter analyze and flutter test. Run the app on the Pixel_8_API36 emulator, test every tab, and report what you verified. Don't add new features."
 

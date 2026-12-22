@@ -18,9 +18,13 @@ class TopIPOsSection extends ConsumerWidget {
 
     return ipos.when(
       loading: () => Center(child: const CircularProgressIndicator()).py(32),
-      error: (ob, st) {
-        debugPrint("IPO Fetch Error - $ob - $st");
-        return const SizedBox.shrink();
+      error: (error, st) {
+        debugPrint('IPO fetch error: $error');
+        return _SectionError(
+          title: 'Top IPOs',
+          error: error,
+          onRetry: () => ref.invalidate(ipoProvider),
+        );
       },
       data: (data) {
         if (data.isEmpty) return const SizedBox.shrink();
@@ -221,6 +225,39 @@ class _SeeAllButton extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Section title plus a compact error card, used when IPOs fail to load.
+class _SectionError extends StatelessWidget {
+  final String title;
+  final Object error;
+  final VoidCallback onRetry;
+
+  const _SectionError({
+    required this.title,
+    required this.error,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenPadding,
+        0,
+        AppSpacing.screenPadding,
+        AppSpacing.sectionGap,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: AppTextTheme.size20Bold),
+          const SizedBox(height: AppSpacing.itemGap),
+          ErrorStateView(error: error, compact: true, onRetry: onRetry),
+        ],
       ),
     );
   }

@@ -199,16 +199,9 @@ class _AllTradesScreenState extends ConsumerState<AllTradesScreen> {
                     child: tradesAsync.when(
                       loading: () =>
                           const Center(child: CircularProgressIndicator()),
-                      error: (e, _) => Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            'Failed to load trade setups',
-                            style: AppTextTheme.size16Bold.copyWith(
-                              color: AppColors.darkGrey,
-                            ),
-                          ),
-                        ),
+                      error: (e, _) => ErrorStateView(
+                        error: e,
+                        onRetry: () => ref.invalidate(topTradesProvider),
                       ),
                       data: (data) {
                         final filtered = _applyFilters(data, state);

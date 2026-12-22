@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/adapters.dart';
 
 import 'config/api/network_provider.dart';
+import 'core/errors/retry_policy.dart';
 import 'core/export.dart';
 import 'features/cache_service/data/repository/cache_service.dart';
 
@@ -29,7 +30,7 @@ void main() async {
   //   persistenceEnabled: true,
   //   cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
   // );
-  runApp(ProviderScope(child: MyApp()));
+  runApp(ProviderScope(retry: appRetryPolicy, child: MyApp()));
 }
 
 class MyApp extends ConsumerWidget {

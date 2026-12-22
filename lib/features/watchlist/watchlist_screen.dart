@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '/core/export.dart';
+import '../algorithm_engine/data/models/stock_lists_model.dart';
 import '../algorithm_engine/data/models/uni_stock_model.dart';
 import '../algorithm_engine/data/providers/stock_lists_provider.dart';
 import 'domain/repository/watchlist_provider.dart';
@@ -47,184 +48,110 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
         return 'Price Shockers';
     }
   }
-  // inside _WatchlistScreenState:
 
+  /// Re-fetches the selected list, bypassing the cache. Errors are not lost:
+  /// the provider is always invalidated, so a failure shows as an error state.
   Future<void> _refreshVisibleSource() async {
     final repo = ref.read(stockRepositoryProvider);
     try {
       switch (_selected.value) {
         case ChipSource.trending:
           await repo.fetchTrendingStocks(forceRefresh: true);
-          ref.invalidate(trendingStockProvider);
-          break;
         case ChipSource.nseActive:
           await repo.fetchNseMostActiveStocks(forceRefresh: true);
-          ref.invalidate(nseMostActiveProvider);
-          break;
         case ChipSource.bseActive:
           await repo.fetchBseMostActiveStocks(forceRefresh: true);
-          ref.invalidate(bseMostActiveProvider);
-          break;
         case ChipSource.week52:
           await repo.fetchWeek52Data(forceRefresh: true);
-          ref.invalidate(week52Provider);
-          break;
         case ChipSource.priceShockers:
           await repo.fetchPriceShockers(forceRefresh: true);
-          ref.invalidate(priceShockerProvider);
-          break;
         case ChipSource.watchlist:
-          // watchlist is local box data; nothing to refresh remotely
-          break;
+          break; // Quotes come from Yahoo; invalidating below re-fetches them.
       }
-    } catch (e) {
-      // swallow (UI can show toast/snackbar)
+    } catch (_) {
+      // Reported by the provider below, which re-runs and fails the same way.
+    } finally {
+      switch (_selected.value) {
+        case ChipSource.trending:
+          ref.invalidate(trendingStockProvider);
+        case ChipSource.nseActive:
+          ref.invalidate(nseMostActiveProvider);
+        case ChipSource.bseActive:
+          ref.invalidate(bseMostActiveProvider);
+        case ChipSource.week52:
+          ref.invalidate(week52Provider);
+        case ChipSource.priceShockers:
+          ref.invalidate(priceShockerProvider);
+        case ChipSource.watchlist:
+          ref.invalidate(watchlistQuotesProvider);
+      }
     }
   }
 
-  // unify a StockModel list from all providers (some providers return wrapper types)
-  List<StockModel> _extractFromTrending(AsyncValue trending) {
-    if (trending is AsyncData) {
-      final value = trending.value as dynamic;
-      // TrendingStockResponse -> TrendingStocks (topGainers/topLosers)
-      try {
-        final trendingStocks = value.trendingStocks;
-        final List<StockModel> gainers = List<StockModel>.from(
-          trendingStocks.topGainers.map((x) => x as StockModel),
-        );
-        final List<StockModel> losers = List<StockModel>.from(
-          trendingStocks.topLosers.map((x) => x as StockModel),
-        );
-        return [...gainers, ...losers];
-      } catch (_) {
-        return [];
-      }
-    } else {
-      return [];
+  /// Rows for symbols with no quote yet (unknown to Yahoo, or still loading).
+  static StockModel _placeholderRow(String symbol) => StockModel(
+    tickerId: symbol,
+    companyName: symbol,
+    price: '',
+    percentChange: '',
+    netChange: '',
+    bid: '',
+    ask: '',
+    high: '',
+    low: '',
+    open: '',
+    lowCircuitLimit: '',
+    upCircuitLimit: '',
+    volume: '',
+    close: '',
+    overallRating: '',
+    shortTermTrends: '',
+    longTermTrends: '',
+    yearLow: '',
+    yearHigh: '',
+  );
+
+  /// Flattens 52-week highs and lows (BSE then NSE) into display rows.
+  static List<StockModel> _week52Rows(Week52Response data) {
+    StockModel row(
+      String ticker,
+      String company,
+      double price, {
+      double? high,
+      double? low,
+    }) {
+      final base = _placeholderRow(ticker);
+      return StockModel(
+        tickerId: ticker,
+        companyName: company,
+        price: price.toString(),
+        percentChange: base.percentChange,
+        netChange: base.netChange,
+        bid: base.bid,
+        ask: base.ask,
+        high: high?.toString() ?? '',
+        low: low?.toString() ?? '',
+        open: base.open,
+        lowCircuitLimit: base.lowCircuitLimit,
+        upCircuitLimit: base.upCircuitLimit,
+        volume: base.volume,
+        close: base.close,
+        overallRating: base.overallRating,
+        shortTermTrends: base.shortTermTrends,
+        longTermTrends: base.longTermTrends,
+        yearLow: low?.toString() ?? '',
+        yearHigh: high?.toString() ?? '',
+      );
     }
-  }
 
-  // When Week52 is selected, we map Week52High/Low into StockModel-like rows for display.
-  List<StockModel> _extractFromWeek52(AsyncValue week52Val) {
-    if (week52Val is AsyncData) {
-      final value = week52Val.value as dynamic; // Week52Response
-      try {
-        final List<StockModel> items = [];
-        final bse = value.bse;
-        final nse = value.nse;
-
-        // map high52Week list
-        for (final e in bse.high52Week) {
-          items.add(
-            StockModel(
-              tickerId: e.ticker ?? '',
-              companyName: e.company ?? '',
-              price: e.price.toString(),
-              percentChange: '',
-              netChange: '',
-              bid: '',
-              ask: '',
-              high: e.high52Week.toString(),
-              low: '',
-              open: '',
-              lowCircuitLimit: '',
-              upCircuitLimit: '',
-              volume: '',
-              close: '',
-              overallRating: '',
-              shortTermTrends: '',
-              longTermTrends: '',
-              yearLow: '',
-              yearHigh: e.high52Week.toString(),
-            ),
-          );
-        }
-
-        for (final e in bse.low52Week) {
-          items.add(
-            StockModel(
-              tickerId: e.ticker ?? '',
-              companyName: e.company ?? '',
-              price: e.price.toString(),
-              percentChange: '',
-              netChange: '',
-              bid: '',
-              ask: '',
-              high: '',
-              low: e.low52Week.toString(),
-              open: '',
-              lowCircuitLimit: '',
-              upCircuitLimit: '',
-              volume: '',
-              close: '',
-              overallRating: '',
-              shortTermTrends: '',
-              longTermTrends: '',
-              yearLow: e.low52Week.toString(),
-              yearHigh: '',
-            ),
-          );
-        }
-
-        // same for NSE lists
-        for (final e in nse.high52Week) {
-          items.add(
-            StockModel(
-              tickerId: e.ticker ?? '',
-              companyName: e.company ?? '',
-              price: e.price.toString(),
-              percentChange: '',
-              netChange: '',
-              bid: '',
-              ask: '',
-              high: e.high52Week.toString(),
-              low: '',
-              open: '',
-              lowCircuitLimit: '',
-              upCircuitLimit: '',
-              volume: '',
-              close: '',
-              overallRating: '',
-              shortTermTrends: '',
-              longTermTrends: '',
-              yearLow: '',
-              yearHigh: e.high52Week.toString(),
-            ),
-          );
-        }
-        for (final e in nse.low52Week) {
-          items.add(
-            StockModel(
-              tickerId: e.ticker ?? '',
-              companyName: e.company ?? '',
-              price: e.price.toString(),
-              percentChange: '',
-              netChange: '',
-              bid: '',
-              ask: '',
-              high: '',
-              low: e.low52Week.toString(),
-              open: '',
-              lowCircuitLimit: '',
-              upCircuitLimit: '',
-              volume: '',
-              close: '',
-              overallRating: '',
-              shortTermTrends: '',
-              longTermTrends: '',
-              yearLow: e.low52Week.toString(),
-              yearHigh: '',
-            ),
-          );
-        }
-
-        return items;
-      } catch (_) {
-        return [];
-      }
-    } else {
-      return [];
-    }
+    return [
+      for (final exchange in [data.bse, data.nse]) ...[
+        for (final e in exchange.high52Week)
+          row(e.ticker, e.company, e.price, high: e.high52Week),
+        for (final e in exchange.low52Week)
+          row(e.ticker, e.company, e.price, low: e.low52Week),
+      ],
+    ];
   }
 
   // generic filter by search text
@@ -257,133 +184,47 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
           valueListenable: _search,
           builder: (context, searchValue, _) {
             final watchlist = ref.watch(watchlistProvider);
-            final trending = ref.watch(trendingStockProvider);
-            final nseActive = ref.watch(nseMostActiveProvider);
-            final bseActive = ref.watch(bseMostActiveProvider);
-            final week52 = ref.watch(week52Provider);
-            final priceShockers = ref.watch(priceShockerProvider);
 
-            // build the visible item list based on selected chip
-            List<StockModel> visible = [];
+            // Watch only the selected source, so each chip makes one request.
+            final AsyncValue<List<StockModel>> source = switch (selectedValue) {
+              ChipSource.watchlist =>
+                ref
+                    .watch(watchlistQuotesProvider)
+                    .whenData(
+                      (quotes) => [
+                        for (final symbol in watchlist)
+                          quotes[symbol] ?? _placeholderRow(symbol),
+                      ],
+                    ),
+              ChipSource.trending =>
+                ref
+                    .watch(trendingStockProvider)
+                    .whenData(
+                      (d) => [
+                        ...d.trendingStocks.topGainers,
+                        ...d.trendingStocks.topLosers,
+                      ],
+                    ),
+              ChipSource.nseActive => ref.watch(nseMostActiveProvider),
+              ChipSource.bseActive => ref.watch(bseMostActiveProvider),
+              ChipSource.week52 =>
+                ref.watch(week52Provider).whenData(_week52Rows),
+              ChipSource.priceShockers =>
+                ref
+                    .watch(priceShockerProvider)
+                    .whenData(
+                      (d) => d.stocks.map((s) => s.toStockModel()).toList(),
+                    ),
+            };
 
-            switch (selectedValue) {
-              case ChipSource.watchlist:
-                // for watchlist, fetch details by symbol from NSE/NSE active providers if available,
-                // otherwise create minimal rows with symbol only.
-                List<StockModel> mapped = [];
-
-                // try matching against nseActive and bseActive results
-                final nseList = nseActive.when(
-                  data: (d) => d,
-                  loading: () => [],
-                  error: (e, s) => [],
-                );
-                final bseList = bseActive.when(
-                  data: (d) => d,
-                  loading: () => [],
-                  error: (e, s) => [],
-                );
-
-                for (final symbol in watchlist) {
-                  StockModel match;
-
-                  try {
-                    match = nseList.firstWhere((x) => x.tickerId == symbol);
-                  } catch (_) {
-                    try {
-                      match = bseList.firstWhere((x) => x.tickerId == symbol);
-                    } catch (_) {
-                      match = StockModel(
-                        tickerId: symbol,
-                        companyName: symbol,
-                        price: '',
-                        percentChange: '',
-                        netChange: '',
-                        bid: '',
-                        ask: '',
-                        high: '',
-                        low: '',
-                        open: '',
-                        lowCircuitLimit: '',
-                        upCircuitLimit: '',
-                        volume: '',
-                        close: '',
-                        overallRating: '',
-                        shortTermTrends: '',
-                        longTermTrends: '',
-                        yearLow: '',
-                        yearHigh: '',
-                      );
-                    }
-                  }
-
-                  mapped.add(match);
-                }
-                visible = mapped;
-                break;
-
-              case ChipSource.trending:
-                visible = _extractFromTrending(trending);
-                break;
-
-              case ChipSource.nseActive:
-                visible = nseActive.when(
-                  data: (d) => d,
-                  loading: () => [],
-                  error: (e, s) => [],
-                );
-                break;
-
-              case ChipSource.bseActive:
-                visible = bseActive.when(
-                  data: (d) => d,
-                  loading: () => [],
-                  error: (e, s) => [],
-                );
-                break;
-
-              case ChipSource.week52:
-                visible = _extractFromWeek52(week52);
-                break;
-
-              case ChipSource.priceShockers:
-                visible = priceShockers.when(
-                  data: (d) {
-                    // PriceShockerResponse -> parse a list; if your PriceShockerResponse
-                    // provides a list field replace this accordingly.
-                    try {
-                      final list = d.stocks as List<StockModel>;
-                      return list;
-                    } catch (_) {
-                      return <StockModel>[];
-                    }
-                  },
-                  loading: () => [],
-                  error: (e, s) => [],
-                );
-                break;
-            }
-
-            // apply search filter
-            final filtered = _applySearch(visible, searchValue);
-
-            // track loading state per source to avoid showing empty UI while fetching
-            final bool isLoading = () {
-              switch (selectedValue) {
-                case ChipSource.trending:
-                  return trending.isLoading;
-                case ChipSource.nseActive:
-                  return nseActive.isLoading;
-                case ChipSource.bseActive:
-                  return bseActive.isLoading;
-                case ChipSource.week52:
-                  return week52.isLoading;
-                case ChipSource.priceShockers:
-                  return priceShockers.isLoading;
-                case ChipSource.watchlist:
-                  return false;
-              }
-            }();
+            final filtered = _applySearch(
+              source.value ?? const [],
+              searchValue,
+            );
+            final isLoading = source.isLoading && !source.hasValue;
+            final Object? error = source.hasError && !source.hasValue
+                ? source.error
+                : null;
 
             return Scaffold(
               body: Container(
@@ -416,11 +257,20 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                             ? const Center(child: CircularProgressIndicator())
                             : RefreshIndicator(
                                 onRefresh: _refreshVisibleSource,
-                                child: filtered.isEmpty
-                                    ? _EmptyState(
-                                        isWatchlist:
-                                            selectedValue ==
-                                            ChipSource.watchlist,
+                                child: error != null
+                                    ? _FillScrollable(
+                                        child: ErrorStateView(
+                                          error: error,
+                                          onRetry: _refreshVisibleSource,
+                                        ),
+                                      )
+                                    : filtered.isEmpty
+                                    ? _FillScrollable(
+                                        child: _EmptyState(
+                                          isWatchlist:
+                                              selectedValue ==
+                                              ChipSource.watchlist,
+                                        ),
                                       )
                                     : ListView.separated(
                                         padding: const EdgeInsets.fromLTRB(
@@ -485,60 +335,6 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                                       ),
                               ),
                       ),
-                      // Expanded(
-                      //   child: isLoading
-                      //       ? const Center(child: CircularProgressIndicator())
-                      //       : filtered.isEmpty
-                      //       ? _EmptyState(
-                      //           isWatchlist: _selected == ChipSource.watchlist,
-                      //         )
-                      //       : ListView.separated(
-                      //           padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
-                      //           itemCount: filtered.length,
-                      //           separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      //           itemBuilder: (context, index) {
-                      //             final st = filtered[index];
-                      //             final inWatch = ref
-                      //                 .watch(watchlistProvider)
-                      //                 .contains(st.tickerId);
-                      //             final chgText = st.percentChange;
-
-                      //             double? pct;
-                      //             try {
-                      //               pct =
-                      //                   double.tryParse(
-                      //                     st.percentChange.replaceAll('%', ''),
-                      //                   ) ??
-                      //                   double.tryParse(
-                      //                     st.netChange.replaceAll('%', ''),
-                      //                   );
-                      //             } catch (_) {
-                      //               pct = null;
-                      //             }
-
-                      //             final Color pctColor = (pct != null && pct < 0)
-                      //                 ? AppColors.redLight
-                      //                 : AppColors.green;
-
-                      //             return _StockCard(
-                      //               stock: st,
-                      //               changeText: chgText,
-                      //               changeColor: pctColor,
-                      //               inWatchlist: inWatch,
-                      //               onToggleWatch: () async {
-                      //                 final notifier = ref.read(
-                      //                   watchlistProvider.notifier,
-                      //                 );
-                      //                 if (inWatch) {
-                      //                   await notifier.remove(st.tickerId);
-                      //                 } else {
-                      //                   await notifier.add(st.tickerId);
-                      //                 }
-                      //               },
-                      //             );
-                      //           },
-                      //         ),
-                      // ),
                     ],
                   ),
                 ),
@@ -558,8 +354,14 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
         return AlertDialog(
           title: const Text('Add symbol'),
           content: TextField(
-            decoration: const InputDecoration(hintText: 'Enter ticker id'),
+            autofocus: true,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.done,
+            decoration: const InputDecoration(
+              hintText: 'NSE symbol, e.g. RELIANCE',
+            ),
             onChanged: (v) => s = v.trim().toUpperCase(),
+            onSubmitted: (_) => Navigator.pop(ctx, s),
           ),
           actions: [
             TextButton(
@@ -875,6 +677,27 @@ class _EmptyState extends StatelessWidget {
               style: AppTextTheme.size14Normal.copyWith(color: AppColors.grey),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Makes a non-scrolling child fill the viewport and still respond to
+/// pull-to-refresh.
+class _FillScrollable extends StatelessWidget {
+  final Widget child;
+
+  const _FillScrollable({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Center(child: child),
         ),
       ),
     );

@@ -1,177 +1,72 @@
-// import 'dart:convert';
-// import 'package:flutter/material.dart';
-// import 'package:http/http.dart' as http;
-// import 'package:flutter_dotenv/flutter_dotenv.dart';
-
-// import '../../features/cache_service/data/repository/cache_service.dart';
-
-// final String _apiKey = dotenv.env['INDIANAPI'] ?? '';
-// const baseUrl = 'https://stock.indianapi.in';
-
-// class ApiService {
-//   ApiService();
-
-//   final headers = {
-//     'X-Api-Key': _apiKey,
-//     'Accept': 'application/json',
-//     'Content-Type': 'application/json',
-//   };
-
-// Future<dynamic> getRequest(String path) async {
-//   final cacheKey = 'api_$path';
-
-//   final cached = CacheService().get<dynamic>(
-//     cacheKey,
-//     const Duration(minutes: 5),
-//   );
-
-//   if (cached != null) return cached;
-
-//   final response = await http.get(Uri.parse(baseUrl + path));
-
-//   if (response.statusCode == 429) {
-//     debugPrint('⛔ RATE LIMITED: $path');
-//     if (cached != null) return cached;
-//     throw Exception('Rate limited');
-//   }
-
-//   final data = _handleResponse(response);
-//   CacheService().set(cacheKey, data);
-//   return data;
-// }
-
-//   // Future<dynamic> getRequest(
-//   //   String endpoint, {
-//   //   Map<String, String>? query,
-//   // }) async {
-//   //   final uri = Uri.parse('$baseUrl$endpoint').replace(queryParameters: query);
-//   //   final response = await http.get(uri, headers: headers);
-//   //   return _handleResponse(response);
-//   // }
-
-//   Future<dynamic> postRequest(
-//     String endpoint,
-//     Map<String, dynamic> data,
-//   ) async {
-//     final response = await http.post(
-//       Uri.parse('$baseUrl$endpoint'),
-//       headers: headers,
-//       body: jsonEncode(data),
-//     );
-//     return _handleResponse(response);
-//   }
-
-//   Future<dynamic> putRequest(String endpoint, Map<String, dynamic> data) async {
-//     final response = await http.put(
-//       Uri.parse('$baseUrl$endpoint'),
-//       headers: headers,
-//       body: jsonEncode(data),
-//     );
-//     return _handleResponse(response);
-//   }
-
-//   dynamic _handleResponse(http.Response response) {
-//     if (response.statusCode == 200 || response.statusCode == 201) {
-//       return jsonDecode(response.body);
-//     } else {
-//       throw Exception('Failed to load data: ${response.statusCode}');
-//     }
-//   }
-// }
-
 import 'dart:convert';
-import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
+
+import '/core/errors/app_exception.dart';
 import '../../features/cache_service/data/repository/cache_service.dart';
 
-final String _apiKey = dotenv.env['INDIANAPI'] ?? '';
-const baseUrl = 'https://stock.indianapi.in';
-
+/// Client for IndianAPI (stock.indianapi.in) with a Hive-backed TTL cache.
 class ApiService {
-  // baseUrl should be as in your project. Keep existing constructor etc.
-  final String baseUrl;
+  static const source = 'IndianAPI';
+  static const _timeout = Duration(seconds: 20);
 
-  ApiService({this.baseUrl = 'https://stock.indianapi.in'}); // example
+  final String baseUrl;
+  final http.Client _http;
+
+  ApiService({
+    this.baseUrl = 'https://stock.indianapi.in',
+    http.Client? httpClient,
+  }) : _http = httpClient ?? http.Client();
+
+  String get _apiKey => dotenv.env['INDIANAPI'] ?? '';
 
   Map<String, String> get _headers => {
     'X-Api-Key': _apiKey,
     'Accept': 'application/json',
-    'Content-Type': 'application/json',
   };
 
-  /// ttl: how long the cached result stays valid. If null, no caching.
-  /// forceRefresh: bypass cache and fetch remote.
+  /// GETs [path], caching the decoded JSON for [ttl].
+  ///
+  /// * Fresh cache (within [ttl]) is returned without a network call, unless
+  ///   [forceRefresh] is set.
+  /// * If the request fails, stale cache is returned when available.
+  /// * Otherwise throws an [AppException] describing the failure.
   Future<dynamic> getRequest(
     String path, {
     Duration? ttl,
     bool forceRefresh = false,
   }) async {
-    final cacheKey = path; // keep simple
+    if (!forceRefresh && ttl != null && CacheService.isFresh(path, ttl)) {
+      final cached = CacheService.getAny(path);
+      if (cached != null) return cached;
+    }
+
     try {
-      // 1) serve cache if present and fresh (unless forceRefresh)
-      if (!forceRefresh && ttl != null) {
-        final cached = CacheService.getAny(cacheKey);
-        if (cached != null && CacheService.isFresh(cacheKey, ttl)) {
-          debugPrint('🗄️ ApiService: serving cached $path');
-          return cached;
-        }
-      } else if (!forceRefresh && ttl == null) {
-        // if no ttl specified, still try returning cached value (fallback) in errors
-        final cached = CacheService.getAny(cacheKey);
-        if (cached != null) {
-          debugPrint('🗄️ ApiService: returning cached(no-ttl) for $path');
-          // don't return here automatically; try network first below.
-        }
+      if (_apiKey.isEmpty) {
+        throw const AppException(AppErrorKind.missingKey, source: source);
       }
 
-      // 2) fetch remote
-      final url = Uri.parse('$baseUrl$path');
-      final response = await http.get(url, headers: _headers);
-
-      // handle non-2xx
+      final response = await _http
+          .get(Uri.parse('$baseUrl$path'), headers: _headers)
+          .timeout(_timeout);
       if (response.statusCode != 200) {
-        debugPrint('⚠️ ApiService: $path returned ${response.statusCode}');
-        // if rate limit or other error, fallback to any cached data if available
-        final cached = CacheService.getAny(cacheKey);
-        if (cached != null) {
-          debugPrint(
-            '🗄️ ApiService: using stale cache for $path due to remote error',
-          );
-          return cached;
-        }
-        throw Exception('Failed to load data: ${response.statusCode}');
+        throw AppException.fromStatus(response.statusCode, source: source);
       }
 
       final decoded = jsonDecode(response.body);
-
-      // save to cache if ttl provided
-      if (ttl != null) {
-        await CacheService.set(cacheKey, decoded);
-      }
-
+      if (ttl != null) await CacheService.set(path, decoded);
       return decoded;
     } catch (e) {
-      debugPrint('🛑 ApiService exception for $path: $e');
-      // fallback to cached data if available
-      final cached = CacheService.getAny(cacheKey);
-      if (cached != null) {
-        debugPrint(
-          '🗄️ ApiService: fallback to cache for $path after exception',
-        );
-        return cached;
+      final error = AppException.from(e, source: source);
+      final stale = CacheService.getAny(path);
+      if (stale != null) {
+        debugPrint('ApiService: serving stale cache for $path ($error)');
+        return stale;
       }
-      rethrow;
+      debugPrint('ApiService: $path failed: $error');
+      throw error;
     }
-  }
-
-  /// Optional helper to clear single endpoint cache
-  Future<void> clearCache(String path) async {
-    await CacheService.clear(path);
-  }
-
-  Future<void> clearAllCache() async {
-    await CacheService.clearAll();
   }
 }
