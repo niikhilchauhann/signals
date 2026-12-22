@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#E8384D</color>
+    <color name="ic_launcher_background">#6A3BEF</color>
     <!-- Matches the app's dark background (AppPalette.dark.bg) so launch has no white flash. -->
     <color name="splash_background">#0A0E1A</color>
 </resources>

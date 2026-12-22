@@ -65,7 +65,7 @@ void main() {
       await n.insert('B', 1);
       expect(c.read(watchlistProvider), ['A', 'B', 'C']);
 
-      await n.reorder(0, 3); // drag A to the end
+      await n.reorder(0, 2); // drag A to the end
       expect(c.read(watchlistProvider), ['B', 'C', 'A']);
     });
 

@@ -9,6 +9,7 @@ import '/core/diagnostics.dart';
 import '/core/notifications.dart';
 import '/core/settings/app_settings.dart';
 import '/core/ui/ui.dart';
+import '/features/home/presentation/widgets/getting_started.dart';
 import '/features/learn/learn_providers.dart';
 import '/features/portfolio/portfolio_providers.dart';
 import '/features/watchlist/domain/repository/watchlist_provider.dart';
@@ -306,7 +307,8 @@ class SettingsScreen extends ConsumerWidget {
       ..invalidate(watchlistRepositoryProvider)
       ..invalidate(watchlistsProvider)
       ..invalidate(themeModeProvider)
-      ..invalidate(onboardingDoneProvider);
+      ..invalidate(onboardingDoneProvider)
+      ..invalidate(checklistProvider);
     if (context.mounted) {
       Navigator.of(context).popUntil((r) => r.isFirst);
     }

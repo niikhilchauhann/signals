@@ -12,6 +12,7 @@ import '../providers/home_screen_providers.dart';
 import '/features/market/presentation/search_screen.dart';
 import '/features/market/market_providers.dart';
 import '/features/market/presentation/widgets/home_market_sections.dart';
+import 'widgets/getting_started.dart';
 import 'widgets/home_tools.dart';
 import 'widgets/indices_widget.dart';
 import 'widgets/ipos_widget.dart';
@@ -52,6 +53,8 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.sectionGap),
                 const HomeTools(),
                 const SizedBox(height: AppSpacing.sectionGap),
+                const GettingStartedCard(),
+                const SizedBox(height: AppSpacing.itemGap),
                 const BriefCardEntry(),
                 const SizedBox(height: AppSpacing.sectionGap),
                 const IndexStrip(),

@@ -184,9 +184,11 @@ class SignalsHubScreen extends ConsumerWidget {
             children: [
               MarketGauge(
                 value: breadth,
+                // Trend breadth (share above the 50-day average), not today's
+                // moves, so say so.
                 label: breadth > 0.2
-                    ? 'Broad strength'
-                    : (breadth < -0.2 ? 'Broad weakness' : 'Mixed'),
+                    ? 'Most in uptrends'
+                    : (breadth < -0.2 ? 'Most in downtrends' : 'Mixed trends'),
                 size: 130,
               ),
               const SizedBox(width: 16),

@@ -368,7 +368,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
         ),
         buildDefaultDragHandles: false,
         itemCount: items.length,
-        onReorder: (a, b) {
+        onReorderItem: (a, b) {
           Haptics.tap();
           ref.read(watchlistsProvider.notifier).reorder(a, b);
         },

@@ -326,6 +326,20 @@ Each phase is self-contained and ends in a shippable, tested build. The **prompt
 - **Journal:** tag each trade with a reason and emotion, and see weekly stats (win rate, average R, biggest mistakes).
 - **Security hardening:** App Check, biometric app lock (`local_auth`), secure storage for tokens (`flutter_secure_storage`), certificate pinning for the API, root and jailbreak warning, and no PII in logs.
 
+**Status (23 Dec 2026, branch `phase-3-accounts-trading`, built without a backend):**
+
+- **Done:**
+  - Paper trading engine with ₹10 lakh of virtual money: market, limit and stop-loss orders; delivery and intraday (20% margin, shorts allowed, auto square-off at 3:20 pm); an Indian charges estimate (brokerage, STT, exchange, SEBI, GST, stamp duty); funds checks that include charges.
+  - Portfolio tab (replaces the Lens tab, which moved to a tools row on Home): account value, open and booked P&L, holdings, intraday positions, orders with cancel, and a help sheet with account reset.
+  - Order ticket on every stock page (Buy, Sell and an alert bell), plus a "Your paper position" card.
+  - Trade journal: reason and emotion tags, notes, win rate, payoff ratio, weekly stats, and the emotion behind most losses.
+  - Price alerts (above, below, day move %) with an inbox, an unread badge, and on-device notifications.
+  - A market monitor that fills paper orders, fires alerts and squares off positions every 30 s in market hours.
+  - Settings: theme, experience level, notifications, copy my data, delete all data, legal pages, a crash log and licences.
+- **Not possible without a Firebase project (needs your Google account):** sign-in (phone OTP or Google), cloud sync, server-side order matching, push notifications when the app is closed, App Check. The app runs in guest mode; Settings says so.
+- **Skipped:** the biometric app lock, because the emulator can't test it and it adds native risk on this PC. Certificate pinning waits for the backend.
+
+
 > **Prompt (Phase 3):**
 > "Read docs/DEVELOPMENT_PLAN.md. Do Phase 3 of Signals: Firebase Auth (phone OTP and Google) with guest mode and data migration; Firestore sync for profile, watchlists and settings; a paper-trading engine (virtual ₹10 lakh, market, limit and SL orders, intraday and delivery, positions, holdings, P&L with brokerage and tax estimate) with order matching in Cloud Functions; price, signal and IPO alerts through FCM with an in-app inbox; a trade journal with weekly stats; and the security items listed in Phase 3 (App Check, biometric lock, secure storage, cert pinning). Add Firestore security rules with tests. Verify every flow end to end on the Pixel_8_API36 emulator."
 
@@ -339,6 +353,18 @@ Each phase is self-contained and ends in a shippable, tested build. The **prompt
 - **Lens v2:** camera capture, pattern overlay drawn on the uploaded image, and a "learn this pattern" deep link into Learn.
 - **IPO centre:** subscription status by category, GMP from a cited source only, an allotment status checker, and listing-day tracking.
 - Use Claude or Gemini on the server only, with prompt caching, per-user rate limits and cost dashboards.
+
+**Status (23 Dec 2026, branch `phase-4-news-copilot`, all free and keyless):**
+
+- **Done:**
+  - News from Google News RSS (no key): market and per-company headlines, a headline-tone tag, a "You follow …" flag, a Home section, a filtered News screen, and news on every stock page.
+  - Daily brief as story cards (pre-market brief, midday pulse or market wrap), written on the phone from live data: index mood, breadth, India VIX, global cues, sectors, big movers, your stocks, headlines and a tip.
+  - "Ask Signals" copilot: answers why a stock is moving, what a term means, how the market and your paper portfolio are doing, using prices, the technical read, headlines and Learn guides, with tappable sources. It refuses personal buy or sell advice. With a Gemini key it only rephrases the same facts.
+  - Lens v2: camera capture and a back button. IPO allotment checker linking to KFin, MUFG Intime, Bigshare and BSE.
+  - Market Pulse now uses the official last price, and its levels are worded as neutral education instead of "buy above / sell below".
+- **Built differently:** Google News RSS instead of a licensed feed (switch before a commercial launch). Summaries are not AI-generated without a key; the tone tag is keyword-based.
+- **Needs your keys:** IPO subscription data (IndianAPI), Lens analysis and AI phrasing (Gemini).
+
 
 > **Prompt (Phase 4):**
 > "Read docs/DEVELOPMENT_PLAN.md. Do Phase 4 of Signals: a news feed with server-side AI summaries and impact tags linked to the user's watchlist; a daily pre-market brief and market-wrap story cards; an AI copilot chat whose answers use backend tools (quote, candles, news, indicators) and cite sources, refuse personal buy and sell advice, and show the disclaimer; Lens v2 with camera capture and pattern overlays; and an IPO centre with subscription data, a sourced-only GMP, and an allotment checker. All LLM calls go through the backend with per-user rate limits. Add tests for the prompt and response parsers. Verify on the Pixel_8_API36 emulator."
@@ -378,6 +404,23 @@ Each phase is self-contained and ends in a shippable, tested build. The **prompt
 - **Broker connect:** OAuth with Zerodha Kite Connect, Upstox, Angel One or Dhan. Show the real portfolio and place orders through the broker. Signals never holds funds or securities.
 - **Release:** Play Store listing, Play Integrity, Crashlytics, Analytics (privacy-respecting), feature flags (Remote Config), staged rollout, iOS build.
 - **Monetisation (optional):** a Pro tier with more alerts, advanced scans, unlimited AI copilot and ad-free use.
+
+**Status (23 Dec 2026, branch `phase-6-launch-ux`, engineering parts that work locally):**
+
+- **Done:**
+  - Risk disclosure, privacy and terms pages describing how the app actually works (still need a lawyer's review), with a link on the last onboarding step.
+  - Copy-my-data and delete-all-data.
+  - An on-device crash log in place of Crashlytics.
+  - Educational wording for Market Pulse levels.
+  - Version 2.0.0, and the launcher icon recoloured to the brand violet (the original mark is unchanged).
+  - UX pass: a "Getting started" checklist on Home, clearer breadth labels, AA-contrast chips, and the brief and Ask entry points.
+- **Needs you:**
+  - **SEBI advice:** decide on Research Analyst registration or keep everything educational.
+  - **Broker developer account:** Zerodha Kite Connect is paid; Upstox and Dhan are alternatives. It also needs the backend proxy to hold the API secret.
+  - **Accounts:** a Play Console account, and a Firebase project for Crashlytics, Analytics and Remote Config.
+  - **Release signing:** an upload keystore in `android/key.properties`.
+- **Next engineering step once those exist:** a `BrokerConnector` interface with the paper engine as the first implementation, and Kite Connect behind the backend.
+
 
 > **Prompt (Phase 6):**
 > "Read docs/DEVELOPMENT_PLAN.md. Do Phase 6 of Signals, engineering parts only: a pluggable `BrokerConnector` interface with a Zerodha Kite Connect implementation (OAuth login, holdings, positions, place, modify and cancel orders) where the backend holds the API secret and never stores user credentials; an order-confirmation UX with risk warnings; Crashlytics, Analytics and Remote Config feature flags; Play Integrity; release build configuration; and in-app privacy, terms, data-deletion and consent screens. Test against the broker sandbox. Produce a release checklist."

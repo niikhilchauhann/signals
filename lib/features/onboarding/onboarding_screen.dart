@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '/core/settings/app_settings.dart';
 import '/core/ui/ui.dart';
+import '/features/settings/legal.dart';
+import '/features/settings/settings_screen.dart' show LegalScreen;
 
 class _Option {
   final String id;
@@ -71,6 +73,18 @@ const _steps = [
       'Chart reading',
       'AI help with chart screenshots',
       Icons.auto_graph_rounded,
+    ),
+    _Option(
+      'practice',
+      'Paper trading',
+      'Practise with ₹10 lakh of virtual money',
+      Icons.account_balance_wallet_rounded,
+    ),
+    _Option(
+      'news',
+      'News and daily brief',
+      'What moved the market, in plain words',
+      Icons.newspaper_rounded,
     ),
   ], multi: true),
   _Step(
@@ -220,6 +234,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       : Icons.arrow_forward_rounded,
                   onPressed: _canContinue ? _next : null,
                 ),
+                if (_isLast) ...[
+                  const SizedBox(height: 10),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const LegalScreen(doc: riskDisclosure),
+                        ),
+                      ),
+                      child: Text(
+                        'By continuing you agree Signals is for learning, not '
+                        'investment advice. Read the risk disclosure.',
+                        textAlign: TextAlign.center,
+                        style: t.dim(t.caption),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
               ],
             ),

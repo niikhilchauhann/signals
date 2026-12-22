@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '/core/ui/ui.dart';
+import '/features/home/presentation/widgets/getting_started.dart';
 import '/features/market/domain/market_hours.dart';
 import '/features/market/domain/market_models.dart';
 import '/features/market/domain/technical_analysis.dart';
@@ -84,6 +85,12 @@ class BriefScreen extends ConsumerStatefulWidget {
 class _BriefScreenState extends ConsumerState<BriefScreen> {
   final _pages = PageController();
   int _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => ref.read(checklistProvider.notifier).mark('brief'));
+  }
 
   @override
   void dispose() {

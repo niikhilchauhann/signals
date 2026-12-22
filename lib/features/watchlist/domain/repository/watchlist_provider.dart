@@ -65,10 +65,11 @@ class WatchlistsNotifier extends Notifier<WatchlistsState> {
     await _set(state.names, lists, state.active);
   }
 
+  /// Moves the item at [oldIndex] so it ends up at [newIndex] (the final
+  /// position, as ReorderableListView.onReorderItem reports it).
   Future<void> reorder(int oldIndex, int newIndex) async {
     final lists = _copy();
     final items = lists[state.active] ?? [];
-    if (newIndex > oldIndex) newIndex--;
     items.insert(newIndex, items.removeAt(oldIndex));
     await _set(state.names, lists, state.active);
   }
