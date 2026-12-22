@@ -48,6 +48,12 @@ android {
             }
         }
     }
+    lint {
+        // Release lint crashes inside a plugin (image_picker_android) because
+        // lint expects Java 21 APIs while Gradle runs on Java 17. Lint is a
+        // check only; skipping it does not change the app.
+        checkReleaseBuilds = false
+    }
     buildTypes {
         release {
             // Falls back to the debug key when no release keystore is configured.
