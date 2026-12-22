@@ -40,7 +40,9 @@ class _LensState {
       image: image ?? this.image,
       loading: loading ?? this.loading,
       loadingStep: loadingStep ?? this.loadingStep,
-      parsedResult: clearParsedResult ? null : (parsedResult ?? this.parsedResult),
+      parsedResult: clearParsedResult
+          ? null
+          : (parsedResult ?? this.parsedResult),
       rawFallback: clearRawFallback ? null : (rawFallback ?? this.rawFallback),
     );
   }
@@ -118,13 +120,10 @@ class _LensScreenState extends State<LensScreen> {
                       '"confidence":75,'
                       '"summary":"One concise line about the setup",'
                       '"risks":["risk1","risk2"],'
-                      '"action":"Specific actionable recommendation"}'
+                      '"action":"Specific actionable recommendation"}',
                 },
                 {
-                  "inlineData": {
-                    "mimeType": "image/png",
-                    "data": base64Image,
-                  },
+                  "inlineData": {"mimeType": "image/png", "data": base64Image},
                 },
               ],
             },
@@ -198,10 +197,7 @@ class _LensScreenState extends State<LensScreen> {
                     const SizedBox(height: AppSpacing.sectionGap),
 
                     // Upload card
-                    _UploadCard(
-                      image: state.image,
-                      onPickImage: _pickImage,
-                    ),
+                    _UploadCard(image: state.image, onPickImage: _pickImage),
 
                     const SizedBox(height: AppSpacing.itemGap),
 
@@ -233,52 +229,60 @@ class _LensScreenState extends State<LensScreen> {
                     const SizedBox(height: AppSpacing.sectionGap),
 
                     // Loading state
-                    if (state.loading) _LoadingProgress(step: state.loadingStep),
+                    if (state.loading)
+                      _LoadingProgress(step: state.loadingStep),
 
                     // Parsed result cards
-                    if (state.parsedResult != null) _AnalysisResult(data: state.parsedResult!),
+                    if (state.parsedResult != null)
+                      _AnalysisResult(data: state.parsedResult!),
 
                     // Fallback raw text
-                    if (state.rawFallback != null) _RawResult(text: state.rawFallback!),
+                    if (state.rawFallback != null)
+                      _RawResult(text: state.rawFallback!),
 
                     // Disclaimer
                     if (state.parsedResult != null || state.rawFallback != null)
                       Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.sectionGap),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.red.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(AppRadius.chip),
-                        border: Border.all(
-                          color: AppColors.red.withValues(alpha: 0.12),
+                        padding: const EdgeInsets.only(
+                          top: AppSpacing.sectionGap,
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.info_outline, size: 16,
-                              color: AppColors.red.withValues(alpha: 0.6)),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Educational purpose only. Not financial advice.',
-                              style: AppTextTheme.size12Normal.copyWith(
-                                color: AppColors.darkGrey,
-                              ),
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.red.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(AppRadius.chip),
+                            border: Border.all(
+                              color: AppColors.red.withValues(alpha: 0.12),
                             ),
                           ),
-                        ],
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.info_outline,
+                                size: 16,
+                                color: AppColors.red.withValues(alpha: 0.6),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Educational purpose only. Not financial advice.',
+                                  style: AppTextTheme.size12Normal.copyWith(
+                                    color: AppColors.darkGrey,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
 
-                const SizedBox(height: 32),
-              ],
+                    const SizedBox(height: 32),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
+        );
       },
     );
   }
@@ -388,9 +392,7 @@ class _ActionButton extends StatelessWidget {
               ? (isEnabled ? AppColors.primaryPurple : AppColors.grey)
               : Colors.white,
           borderRadius: BorderRadius.circular(AppRadius.button),
-          border: isPrimary
-              ? null
-              : Border.all(color: AppColors.cardBorder),
+          border: isPrimary ? null : Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -450,24 +452,26 @@ class _LoadingProgress extends StatelessWidget {
                     color: isDone
                         ? AppColors.green.withValues(alpha: 0.12)
                         : isActive
-                            ? AppColors.primaryPurple.withValues(alpha: 0.12)
-                            : AppColors.chipBackground,
+                        ? AppColors.primaryPurple.withValues(alpha: 0.12)
+                        : AppColors.chipBackground,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: isDone
-                      ? const Icon(Icons.check_rounded,
-                          size: 16, color: AppColors.green)
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 16,
+                          color: AppColors.green,
+                        )
                       : isActive
-                          ? const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.primaryPurple,
-                              ),
-                            ).px(7)
-                          : Icon(Icons.circle,
-                              size: 8, color: AppColors.grey),
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.primaryPurple,
+                          ),
+                        ).px(7)
+                      : Icon(Icons.circle, size: 8, color: AppColors.grey),
                 ),
                 const SizedBox(width: 12),
                 Text(
@@ -476,8 +480,8 @@ class _LoadingProgress extends StatelessWidget {
                     color: isActive
                         ? AppColors.primaryPurple
                         : isDone
-                            ? AppColors.green
-                            : AppColors.grey,
+                        ? AppColors.green
+                        : AppColors.grey,
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
@@ -527,9 +531,8 @@ class _AnalysisResult extends StatelessWidget {
     final signal = data['signal'] as String? ?? 'Wait';
     final confidence = (data['confidence'] as num?)?.toInt() ?? 50;
     final summary = data['summary'] as String? ?? '';
-    final risks = (data['risks'] as List<dynamic>?)
-            ?.map((e) => e.toString())
-            .toList() ??
+    final risks =
+        (data['risks'] as List<dynamic>?)?.map((e) => e.toString()).toList() ??
         [];
     final action = data['action'] as String? ?? '';
 
@@ -558,8 +561,7 @@ class _AnalysisResult extends StatelessWidget {
                         value: progress,
                         strokeWidth: 5,
                         backgroundColor: AppColors.chipBackground,
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(trendColor),
+                        valueColor: AlwaysStoppedAnimation<Color>(trendColor),
                       ),
                     ),
                     Text(
@@ -608,8 +610,11 @@ class _AnalysisResult extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(_signalIcon(signal),
-                                  size: 14, color: trendColor),
+                              Icon(
+                                _signalIcon(signal),
+                                size: 14,
+                                color: trendColor,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 signal,
@@ -649,8 +654,11 @@ class _AnalysisResult extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.summarize_rounded,
-                        size: 16, color: AppColors.primaryPurple),
+                    Icon(
+                      Icons.summarize_rounded,
+                      size: 16,
+                      color: AppColors.primaryPurple,
+                    ),
                     const SizedBox(width: 8),
                     Text('Summary', style: AppTextTheme.size14Bold),
                   ],
@@ -680,11 +688,13 @@ class _AnalysisResult extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.play_circle_outline_rounded,
-                        size: 16, color: AppColors.green),
+                    Icon(
+                      Icons.play_circle_outline_rounded,
+                      size: 16,
+                      color: AppColors.green,
+                    ),
                     const SizedBox(width: 8),
-                    Text('Recommended Action',
-                        style: AppTextTheme.size14Bold),
+                    Text('Recommended Action', style: AppTextTheme.size14Bold),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -707,26 +717,27 @@ class _AnalysisResult extends StatelessWidget {
             icon: Icons.warning_amber_rounded,
             iconColor: AppColors.yellow,
             children: risks
-                .map((r) => Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.circle, size: 6,
-                              color: AppColors.yellow),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              r,
-                              style: AppTextTheme.size14Normal.copyWith(
-                                color: AppColors.darkGrey,
-                                height: 1.4,
-                              ),
+                .map(
+                  (r) => Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.circle, size: 6, color: AppColors.yellow),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            r,
+                            style: AppTextTheme.size14Normal.copyWith(
+                              color: AppColors.darkGrey,
+                              height: 1.4,
                             ),
                           ),
-                        ],
-                      ),
-                    ))
+                        ),
+                      ],
+                    ),
+                  ),
+                )
                 .toList(),
           ),
         ],
@@ -784,7 +795,10 @@ class _CollapsibleCardState extends State<_CollapsibleCard> {
                       Icon(widget.icon, size: 16, color: widget.iconColor),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(widget.title, style: AppTextTheme.size14Bold),
+                        child: Text(
+                          widget.title,
+                          style: AppTextTheme.size14Bold,
+                        ),
                       ),
                       AnimatedRotation(
                         turns: expanded ? 0.5 : 0,
@@ -835,8 +849,11 @@ class _RawResult extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome, size: 16,
-                  color: AppColors.primaryPurple),
+              Icon(
+                Icons.auto_awesome,
+                size: 16,
+                color: AppColors.primaryPurple,
+              ),
               const SizedBox(width: 8),
               Text('AI Analysis', style: AppTextTheme.size16Bold),
             ],

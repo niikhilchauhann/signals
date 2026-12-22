@@ -40,7 +40,6 @@
 //   return data;
 // }
 
-
 //   // Future<dynamic> getRequest(
 //   //   String endpoint, {
 //   //   Map<String, String>? query,
@@ -90,24 +89,25 @@ import '../../features/cache_service/data/repository/cache_service.dart';
 final String _apiKey = dotenv.env['INDIANAPI'] ?? '';
 const baseUrl = 'https://stock.indianapi.in';
 
-
 class ApiService {
   // baseUrl should be as in your project. Keep existing constructor etc.
   final String baseUrl;
 
-  ApiService({this.baseUrl = 'https://stock.indianapi.in'}) ; // example
-
+  ApiService({this.baseUrl = 'https://stock.indianapi.in'}); // example
 
   Map<String, String> get _headers => {
-        'X-Api-Key': _apiKey,
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-      };
-
+    'X-Api-Key': _apiKey,
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+  };
 
   /// ttl: how long the cached result stays valid. If null, no caching.
   /// forceRefresh: bypass cache and fetch remote.
-  Future<dynamic> getRequest(String path, {Duration? ttl, bool forceRefresh = false}) async {
+  Future<dynamic> getRequest(
+    String path, {
+    Duration? ttl,
+    bool forceRefresh = false,
+  }) async {
     final cacheKey = path; // keep simple
     try {
       // 1) serve cache if present and fresh (unless forceRefresh)
@@ -136,7 +136,9 @@ class ApiService {
         // if rate limit or other error, fallback to any cached data if available
         final cached = CacheService.getAny(cacheKey);
         if (cached != null) {
-          debugPrint('🗄️ ApiService: using stale cache for $path due to remote error');
+          debugPrint(
+            '🗄️ ApiService: using stale cache for $path due to remote error',
+          );
           return cached;
         }
         throw Exception('Failed to load data: ${response.statusCode}');
@@ -155,7 +157,9 @@ class ApiService {
       // fallback to cached data if available
       final cached = CacheService.getAny(cacheKey);
       if (cached != null) {
-        debugPrint('🗄️ ApiService: fallback to cache for $path after exception');
+        debugPrint(
+          '🗄️ ApiService: fallback to cache for $path after exception',
+        );
         return cached;
       }
       rethrow;

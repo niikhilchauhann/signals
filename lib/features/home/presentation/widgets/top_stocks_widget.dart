@@ -73,12 +73,14 @@ class TopTradesSection extends ConsumerWidget {
               ),
               child: Column(
                 children: displayList
-                    .map((trade) => Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: AppSpacing.itemGap,
-                          ),
-                          child: TradeCard(trade: trade),
-                        ))
+                    .map(
+                      (trade) => Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: AppSpacing.itemGap,
+                        ),
+                        child: TradeCard(trade: trade),
+                      ),
+                    )
                     .toList(),
               ),
             ),
@@ -323,10 +325,7 @@ class _LevelPill extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            value,
-            style: AppTextTheme.size12Bold.copyWith(color: color),
-          ),
+          Text(value, style: AppTextTheme.size12Bold.copyWith(color: color)),
         ],
       ),
     );

@@ -24,7 +24,9 @@ class WatchlistScreen extends ConsumerStatefulWidget {
 }
 
 class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
-  final ValueNotifier<ChipSource> _selected = ValueNotifier(ChipSource.trending);
+  final ValueNotifier<ChipSource> _selected = ValueNotifier(
+    ChipSource.trending,
+  );
   final ValueNotifier<String> _search = ValueNotifier('');
   final TextEditingController _searchCtrl = TextEditingController();
 
@@ -265,275 +267,287 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
             List<StockModel> visible = [];
 
             switch (selectedValue) {
-      case ChipSource.watchlist:
-        // for watchlist, fetch details by symbol from NSE/NSE active providers if available,
-        // otherwise create minimal rows with symbol only.
-        List<StockModel> mapped = [];
+              case ChipSource.watchlist:
+                // for watchlist, fetch details by symbol from NSE/NSE active providers if available,
+                // otherwise create minimal rows with symbol only.
+                List<StockModel> mapped = [];
 
-        // try matching against nseActive and bseActive results
-        final nseList = nseActive.when(
-          data: (d) => d,
-          loading: () => [],
-          error: (e, s) => [],
-        );
-        final bseList = bseActive.when(
-          data: (d) => d,
-          loading: () => [],
-          error: (e, s) => [],
-        );
+                // try matching against nseActive and bseActive results
+                final nseList = nseActive.when(
+                  data: (d) => d,
+                  loading: () => [],
+                  error: (e, s) => [],
+                );
+                final bseList = bseActive.when(
+                  data: (d) => d,
+                  loading: () => [],
+                  error: (e, s) => [],
+                );
 
-        for (final symbol in watchlist) {
-          StockModel match;
+                for (final symbol in watchlist) {
+                  StockModel match;
 
-          try {
-            match = nseList.firstWhere((x) => x.tickerId == symbol);
-          } catch (_) {
-            try {
-              match = bseList.firstWhere((x) => x.tickerId == symbol);
-            } catch (_) {
-              match = StockModel(
-                tickerId: symbol,
-                companyName: symbol,
-                price: '',
-                percentChange: '',
-                netChange: '',
-                bid: '',
-                ask: '',
-                high: '',
-                low: '',
-                open: '',
-                lowCircuitLimit: '',
-                upCircuitLimit: '',
-                volume: '',
-                close: '',
-                overallRating: '',
-                shortTermTrends: '',
-                longTermTrends: '',
-                yearLow: '',
-                yearHigh: '',
-              );
+                  try {
+                    match = nseList.firstWhere((x) => x.tickerId == symbol);
+                  } catch (_) {
+                    try {
+                      match = bseList.firstWhere((x) => x.tickerId == symbol);
+                    } catch (_) {
+                      match = StockModel(
+                        tickerId: symbol,
+                        companyName: symbol,
+                        price: '',
+                        percentChange: '',
+                        netChange: '',
+                        bid: '',
+                        ask: '',
+                        high: '',
+                        low: '',
+                        open: '',
+                        lowCircuitLimit: '',
+                        upCircuitLimit: '',
+                        volume: '',
+                        close: '',
+                        overallRating: '',
+                        shortTermTrends: '',
+                        longTermTrends: '',
+                        yearLow: '',
+                        yearHigh: '',
+                      );
+                    }
+                  }
+
+                  mapped.add(match);
+                }
+                visible = mapped;
+                break;
+
+              case ChipSource.trending:
+                visible = _extractFromTrending(trending);
+                break;
+
+              case ChipSource.nseActive:
+                visible = nseActive.when(
+                  data: (d) => d,
+                  loading: () => [],
+                  error: (e, s) => [],
+                );
+                break;
+
+              case ChipSource.bseActive:
+                visible = bseActive.when(
+                  data: (d) => d,
+                  loading: () => [],
+                  error: (e, s) => [],
+                );
+                break;
+
+              case ChipSource.week52:
+                visible = _extractFromWeek52(week52);
+                break;
+
+              case ChipSource.priceShockers:
+                visible = priceShockers.when(
+                  data: (d) {
+                    // PriceShockerResponse -> parse a list; if your PriceShockerResponse
+                    // provides a list field replace this accordingly.
+                    try {
+                      final list = d.stocks as List<StockModel>;
+                      return list;
+                    } catch (_) {
+                      return <StockModel>[];
+                    }
+                  },
+                  loading: () => [],
+                  error: (e, s) => [],
+                );
+                break;
             }
-          }
 
-          mapped.add(match);
-        }
-        visible = mapped;
-        break;
+            // apply search filter
+            final filtered = _applySearch(visible, searchValue);
 
-      case ChipSource.trending:
-        visible = _extractFromTrending(trending);
-        break;
+            // track loading state per source to avoid showing empty UI while fetching
+            final bool isLoading = () {
+              switch (selectedValue) {
+                case ChipSource.trending:
+                  return trending.isLoading;
+                case ChipSource.nseActive:
+                  return nseActive.isLoading;
+                case ChipSource.bseActive:
+                  return bseActive.isLoading;
+                case ChipSource.week52:
+                  return week52.isLoading;
+                case ChipSource.priceShockers:
+                  return priceShockers.isLoading;
+                case ChipSource.watchlist:
+                  return false;
+              }
+            }();
 
-      case ChipSource.nseActive:
-        visible = nseActive.when(
-          data: (d) => d,
-          loading: () => [],
-          error: (e, s) => [],
-        );
-        break;
+            return Scaffold(
+              body: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFFF7F9FF), Color(0xFFEFF2FF)],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                ),
+                child: SafeArea(
+                  child: Column(
+                    children: [
+                      _Header(
+                        controller: _searchCtrl,
+                        onSearch: (v) => _search.value = v,
+                        onAddSymbol: () => _openAddSymbolDialog(context, ref),
+                      ),
+                      _ChipsRow(
+                        selected: selectedValue,
+                        labelBuilder: _chipLabel,
+                        onSelected: (c) {
+                          _selected.value = c;
+                          _search.value = '';
+                          _searchCtrl.clear();
+                        },
+                      ),
+                      Expanded(
+                        child: isLoading
+                            ? const Center(child: CircularProgressIndicator())
+                            : RefreshIndicator(
+                                onRefresh: _refreshVisibleSource,
+                                child: filtered.isEmpty
+                                    ? _EmptyState(
+                                        isWatchlist:
+                                            selectedValue ==
+                                            ChipSource.watchlist,
+                                      )
+                                    : ListView.separated(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          16,
+                                          10,
+                                          16,
+                                          18,
+                                        ),
+                                        itemCount: filtered.length,
+                                        separatorBuilder: (_, __) =>
+                                            const SizedBox(height: 12),
+                                        itemBuilder: (context, index) {
+                                          final st = filtered[index];
+                                          final inWatch = ref
+                                              .watch(watchlistProvider)
+                                              .contains(st.tickerId);
+                                          final chgText = st.percentChange;
 
-      case ChipSource.bseActive:
-        visible = bseActive.when(
-          data: (d) => d,
-          loading: () => [],
-          error: (e, s) => [],
-        );
-        break;
+                                          double? pct;
+                                          try {
+                                            pct =
+                                                double.tryParse(
+                                                  st.percentChange.replaceAll(
+                                                    '%',
+                                                    '',
+                                                  ),
+                                                ) ??
+                                                double.tryParse(
+                                                  st.netChange.replaceAll(
+                                                    '%',
+                                                    '',
+                                                  ),
+                                                );
+                                          } catch (_) {
+                                            pct = null;
+                                          }
 
-      case ChipSource.week52:
-        visible = _extractFromWeek52(week52);
-        break;
+                                          final Color pctColor =
+                                              (pct != null && pct < 0)
+                                              ? AppColors.redLight
+                                              : AppColors.green;
 
-      case ChipSource.priceShockers:
-        visible = priceShockers.when(
-          data: (d) {
-            // PriceShockerResponse -> parse a list; if your PriceShockerResponse
-            // provides a list field replace this accordingly.
-            try {
-              final list = d.stocks as List<StockModel>;
-              return list;
-            } catch (_) {
-              return <StockModel>[];
-            }
-          },
-          loading: () => [],
-          error: (e, s) => [],
-        );
-        break;
-    }
-
-    // apply search filter
-    final filtered = _applySearch(visible, searchValue);
-
-    // track loading state per source to avoid showing empty UI while fetching
-    final bool isLoading = () {
-      switch (selectedValue) {
-        case ChipSource.trending:
-          return trending.isLoading;
-        case ChipSource.nseActive:
-          return nseActive.isLoading;
-        case ChipSource.bseActive:
-          return bseActive.isLoading;
-        case ChipSource.week52:
-          return week52.isLoading;
-        case ChipSource.priceShockers:
-          return priceShockers.isLoading;
-        case ChipSource.watchlist:
-          return false;
-      }
-    }();
-
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFF7F9FF), Color(0xFFEFF2FF)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              _Header(
-                controller: _searchCtrl,
-                onSearch: (v) => _search.value = v,
-                onAddSymbol: () => _openAddSymbolDialog(context, ref),
-              ),
-              _ChipsRow(
-                selected: selectedValue,
-                labelBuilder: _chipLabel,
-                onSelected: (c) {
-                  _selected.value = c;
-                  _search.value = '';
-                  _searchCtrl.clear();
-                },
-              ),
-              Expanded(
-                child: isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : RefreshIndicator(
-                        onRefresh: _refreshVisibleSource,
-                        child: filtered.isEmpty
-                            ? _EmptyState(
-                                isWatchlist: selectedValue == ChipSource.watchlist,
-                              )
-                            : ListView.separated(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  10,
-                                  16,
-                                  18,
-                                ),
-                                itemCount: filtered.length,
-                                separatorBuilder: (_, __) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (context, index) {
-                                  final st = filtered[index];
-                                  final inWatch = ref
-                                      .watch(watchlistProvider)
-                                      .contains(st.tickerId);
-                                  final chgText = st.percentChange;
-
-                                  double? pct;
-                                  try {
-                                    pct =
-                                        double.tryParse(
-                                          st.percentChange.replaceAll('%', ''),
-                                        ) ??
-                                        double.tryParse(
-                                          st.netChange.replaceAll('%', ''),
-                                        );
-                                  } catch (_) {
-                                    pct = null;
-                                  }
-
-                                  final Color pctColor =
-                                      (pct != null && pct < 0)
-                                      ? AppColors.redLight
-                                      : AppColors.green;
-
-                                  return _StockCard(
-                                    stock: st,
-                                    changeText: chgText,
-                                    changeColor: pctColor,
-                                    inWatchlist: inWatch,
-                                    onToggleWatch: () async {
-                                      final notifier = ref.read(
-                                        watchlistProvider.notifier,
-                                      );
-                                      if (inWatch) {
-                                        await notifier.remove(st.tickerId);
-                                      } else {
-                                        await notifier.add(st.tickerId);
-                                      }
-                                    },
-                                  );
-                                },
+                                          return _StockCard(
+                                            stock: st,
+                                            changeText: chgText,
+                                            changeColor: pctColor,
+                                            inWatchlist: inWatch,
+                                            onToggleWatch: () async {
+                                              final notifier = ref.read(
+                                                watchlistProvider.notifier,
+                                              );
+                                              if (inWatch) {
+                                                await notifier.remove(
+                                                  st.tickerId,
+                                                );
+                                              } else {
+                                                await notifier.add(st.tickerId);
+                                              }
+                                            },
+                                          );
+                                        },
+                                      ),
                               ),
                       ),
+                      // Expanded(
+                      //   child: isLoading
+                      //       ? const Center(child: CircularProgressIndicator())
+                      //       : filtered.isEmpty
+                      //       ? _EmptyState(
+                      //           isWatchlist: _selected == ChipSource.watchlist,
+                      //         )
+                      //       : ListView.separated(
+                      //           padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
+                      //           itemCount: filtered.length,
+                      //           separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      //           itemBuilder: (context, index) {
+                      //             final st = filtered[index];
+                      //             final inWatch = ref
+                      //                 .watch(watchlistProvider)
+                      //                 .contains(st.tickerId);
+                      //             final chgText = st.percentChange;
+
+                      //             double? pct;
+                      //             try {
+                      //               pct =
+                      //                   double.tryParse(
+                      //                     st.percentChange.replaceAll('%', ''),
+                      //                   ) ??
+                      //                   double.tryParse(
+                      //                     st.netChange.replaceAll('%', ''),
+                      //                   );
+                      //             } catch (_) {
+                      //               pct = null;
+                      //             }
+
+                      //             final Color pctColor = (pct != null && pct < 0)
+                      //                 ? AppColors.redLight
+                      //                 : AppColors.green;
+
+                      //             return _StockCard(
+                      //               stock: st,
+                      //               changeText: chgText,
+                      //               changeColor: pctColor,
+                      //               inWatchlist: inWatch,
+                      //               onToggleWatch: () async {
+                      //                 final notifier = ref.read(
+                      //                   watchlistProvider.notifier,
+                      //                 );
+                      //                 if (inWatch) {
+                      //                   await notifier.remove(st.tickerId);
+                      //                 } else {
+                      //                   await notifier.add(st.tickerId);
+                      //                 }
+                      //               },
+                      //             );
+                      //           },
+                      //         ),
+                      // ),
+                    ],
+                  ),
+                ),
               ),
-              // Expanded(
-              //   child: isLoading
-              //       ? const Center(child: CircularProgressIndicator())
-              //       : filtered.isEmpty
-              //       ? _EmptyState(
-              //           isWatchlist: _selected == ChipSource.watchlist,
-              //         )
-              //       : ListView.separated(
-              //           padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
-              //           itemCount: filtered.length,
-              //           separatorBuilder: (_, __) => const SizedBox(height: 12),
-              //           itemBuilder: (context, index) {
-              //             final st = filtered[index];
-              //             final inWatch = ref
-              //                 .watch(watchlistProvider)
-              //                 .contains(st.tickerId);
-              //             final chgText = st.percentChange;
-
-              //             double? pct;
-              //             try {
-              //               pct =
-              //                   double.tryParse(
-              //                     st.percentChange.replaceAll('%', ''),
-              //                   ) ??
-              //                   double.tryParse(
-              //                     st.netChange.replaceAll('%', ''),
-              //                   );
-              //             } catch (_) {
-              //               pct = null;
-              //             }
-
-              //             final Color pctColor = (pct != null && pct < 0)
-              //                 ? AppColors.redLight
-              //                 : AppColors.green;
-
-              //             return _StockCard(
-              //               stock: st,
-              //               changeText: chgText,
-              //               changeColor: pctColor,
-              //               inWatchlist: inWatch,
-              //               onToggleWatch: () async {
-              //                 final notifier = ref.read(
-              //                   watchlistProvider.notifier,
-              //                 );
-              //                 if (inWatch) {
-              //                   await notifier.remove(st.tickerId);
-              //                 } else {
-              //                   await notifier.add(st.tickerId);
-              //                 }
-              //               },
-              //             );
-              //           },
-              //         ),
-              // ),
-            ],
-          ),
-        ),
-      ),
+            );
+          },
+        );
+      },
     );
-        });
-      });
   }
 
   Future<void> _openAddSymbolDialog(BuildContext context, WidgetRef ref) async {

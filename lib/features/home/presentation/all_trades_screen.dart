@@ -26,11 +26,7 @@ class _TradesState {
     this.sortByScore = true,
   });
 
-  _TradesState copyWith({
-    String? filter,
-    String? search,
-    bool? sortByScore,
-  }) {
+  _TradesState copyWith({String? filter, String? search, bool? sortByScore}) {
     return _TradesState(
       filter: filter ?? this.filter,
       search: search ?? this.search,
@@ -126,21 +122,28 @@ class _AllTradesScreenState extends ConsumerState<AllTradesScreen> {
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: AppColors.cardBorder),
                             ),
-                            child: const Icon(Icons.arrow_back_rounded, size: 20),
+                            child: const Icon(
+                              Icons.arrow_back_rounded,
+                              size: 20,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Trade Setups', style: AppTextTheme.size24Bold),
+                            Text(
+                              'Trade Setups',
+                              style: AppTextTheme.size24Bold,
+                            ),
                             const SizedBox(height: 2),
                           ],
                         ),
                         const Spacer(),
                         IconButton(
-                          onPressed: () =>
-                              _state.value = state.copyWith(sortByScore: !state.sortByScore),
+                          onPressed: () => _state.value = state.copyWith(
+                            sortByScore: !state.sortByScore,
+                          ),
                           tooltip: state.sortByScore
                               ? 'Sort: By Score'
                               : 'Sort: Alphabetical',
@@ -180,7 +183,8 @@ class _AllTradesScreenState extends ConsumerState<AllTradesScreen> {
                           borderSide: BorderSide(color: AppColors.cardBorder),
                         ),
                       ),
-                      onChanged: (val) => _state.value = state.copyWith(search: val),
+                      onChanged: (val) =>
+                          _state.value = state.copyWith(search: val),
                     ),
                   ),
 
@@ -190,69 +194,69 @@ class _AllTradesScreenState extends ConsumerState<AllTradesScreen> {
                     onSelected: (f) => _state.value = state.copyWith(filter: f),
                   ),
 
-              // Trade list
-              Expanded(
-                child: tradesAsync.when(
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        'Failed to load trade setups',
-                        style: AppTextTheme.size16Bold.copyWith(
-                          color: AppColors.darkGrey,
+                  // Trade list
+                  Expanded(
+                    child: tradesAsync.when(
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
+                      error: (e, _) => Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            'Failed to load trade setups',
+                            style: AppTextTheme.size16Bold.copyWith(
+                              color: AppColors.darkGrey,
+                            ),
+                          ),
                         ),
                       ),
+                      data: (data) {
+                        final filtered = _applyFilters(data, state);
+
+                        if (filtered.isEmpty) {
+                          return Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.search_off_rounded,
+                                  size: 48,
+                                  color: AppColors.grey,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'No trade setups match your filters',
+                                  style: AppTextTheme.size16Bold.copyWith(
+                                    color: AppColors.darkGrey,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+
+                        return ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.screenPadding,
+                            AppSpacing.innerGap,
+                            AppSpacing.screenPadding,
+                            24,
+                          ),
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: AppSpacing.itemGap),
+                          itemBuilder: (context, index) {
+                            return TradeCard(trade: filtered[index]);
+                          },
+                        );
+                      },
                     ),
                   ),
-                  data: (data) {
-                    final filtered = _applyFilters(data, state);
-
-                    if (filtered.isEmpty) {
-                      return Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.search_off_rounded,
-                              size: 48,
-                              color: AppColors.grey,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'No trade setups match your filters',
-                              style: AppTextTheme.size16Bold.copyWith(
-                                color: AppColors.darkGrey,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-
-                    return ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.screenPadding,
-                        AppSpacing.innerGap,
-                        AppSpacing.screenPadding,
-                        24,
-                      ),
-                      itemCount: filtered.length,
-                      separatorBuilder: (_, __) =>
-                          const SizedBox(height: AppSpacing.itemGap),
-                      itemBuilder: (context, index) {
-                        return TradeCard(trade: filtered[index]);
-                      },
-                    );
-                  },
-                ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
+        );
       },
     );
   }

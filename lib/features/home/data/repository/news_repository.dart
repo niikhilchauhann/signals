@@ -3,13 +3,13 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
 final String _apiKey = dotenv.env['NEWAPI_API'] ?? '';
-class NewsRepository {
 
+class NewsRepository {
   Map<String, String> get _headers => {
-        'X-Api-Key': _apiKey,
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-      };
+    'X-Api-Key': _apiKey,
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+  };
 
   Future<String> fetchIpoNewsText(String ipoName) async {
     final url = Uri.parse(
@@ -26,8 +26,6 @@ class NewsRepository {
 
     final articles = json['articles'] as List;
 
-    return articles
-        .map((a) => '${a['title']}. ${a['description']}')
-        .join('\n');
+    return articles.map((a) => '${a['title']}. ${a['description']}').join('\n');
   }
 }

@@ -40,8 +40,7 @@ class LearnChartsScreen extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: AppColors.cardBorder),
                           ),
-                          child:
-                              const Icon(Icons.arrow_back_rounded, size: 20),
+                          child: const Icon(Icons.arrow_back_rounded, size: 20),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -81,25 +80,22 @@ class LearnChartsScreen extends ConsumerWidget {
                   horizontal: AppSpacing.screenPadding,
                 ),
                 sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: AppSpacing.itemGap,
-                        ),
-                        child: _PatternExpandableCard(
-                          pattern: chartPatterns[index],
-                          visual: _ChartPatternVisual(
-                            points: chartPatterns[index].chartPoints!,
-                            color: _directionColor(
-                              chartPatterns[index].direction,
-                            ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    return Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: AppSpacing.itemGap,
+                      ),
+                      child: _PatternExpandableCard(
+                        pattern: chartPatterns[index],
+                        visual: _ChartPatternVisual(
+                          points: chartPatterns[index].chartPoints!,
+                          color: _directionColor(
+                            chartPatterns[index].direction,
                           ),
                         ),
-                      );
-                    },
-                    childCount: chartPatterns.length,
-                  ),
+                      ),
+                    );
+                  }, childCount: chartPatterns.length),
                 ),
               ),
 
@@ -127,23 +123,20 @@ class LearnChartsScreen extends ConsumerWidget {
                   24,
                 ),
                 sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: AppSpacing.itemGap,
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    return Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: AppSpacing.itemGap,
+                      ),
+                      child: _PatternExpandableCard(
+                        pattern: candlePatterns[index],
+                        visual: _CandlestickVisual(
+                          candleData: candlePatterns[index].candleData!,
+                          direction: candlePatterns[index].direction,
                         ),
-                        child: _PatternExpandableCard(
-                          pattern: candlePatterns[index],
-                          visual: _CandlestickVisual(
-                            candleData: candlePatterns[index].candleData!,
-                            direction: candlePatterns[index].direction,
-                          ),
-                        ),
-                      );
-                    },
-                    childCount: candlePatterns.length,
-                  ),
+                      ),
+                    );
+                  }, childCount: candlePatterns.length),
                 ),
               ),
             ],
@@ -173,14 +166,10 @@ class _PatternExpandableCard extends StatefulWidget {
   final PatternModel pattern;
   final Widget visual;
 
-  const _PatternExpandableCard({
-    required this.pattern,
-    required this.visual,
-  });
+  const _PatternExpandableCard({required this.pattern, required this.visual});
 
   @override
-  State<_PatternExpandableCard> createState() =>
-      _PatternExpandableCardState();
+  State<_PatternExpandableCard> createState() => _PatternExpandableCardState();
 }
 
 class _PatternExpandableCardState extends State<_PatternExpandableCard> {
@@ -273,81 +262,84 @@ class _PatternExpandableCardState extends State<_PatternExpandableCard> {
                 ),
               ),
 
-          // Expanded content
-          if (expanded)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.cardPadding,
-                0,
-                AppSpacing.cardPadding,
-                AppSpacing.cardPadding,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Large visual
-                  Container(
-                    height: 100,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: AppColors.chipBackground,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: widget.visual,
-                    ),
+              // Expanded content
+              if (expanded)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.cardPadding,
+                    0,
+                    AppSpacing.cardPadding,
+                    AppSpacing.cardPadding,
                   ),
-                  const SizedBox(height: 14),
-
-                  // Description
-                  Text(p.description, style: AppTextTheme.size14Normal),
-
-                  if (p.detailedDescription != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      p.detailedDescription!,
-                      style: AppTextTheme.size14Normal.copyWith(
-                        color: AppColors.darkGrey,
-                        height: 1.5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Large visual
+                      Container(
+                        height: 100,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: AppColors.chipBackground,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: widget.visual,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 14),
 
-                  // Trading Tips
-                  if (p.tradingTips != null && p.tradingTips!.isNotEmpty) ...[
-                    const SizedBox(height: 14),
-                    _SectionTitle(
-                      icon: Icons.lightbulb_outline,
-                      label: 'Trading Tips',
-                      color: AppColors.green,
-                    ),
-                    const SizedBox(height: 8),
-                    ...p.tradingTips!.map(
-                      (tip) => _BulletItem(text: tip, color: AppColors.green),
-                    ),
-                  ],
+                      // Description
+                      Text(p.description, style: AppTextTheme.size14Normal),
 
-                  // Common Mistakes
-                  if (p.commonMistakes != null &&
-                      p.commonMistakes!.isNotEmpty) ...[
-                    const SizedBox(height: 14),
-                    _SectionTitle(
-                      icon: Icons.warning_amber_rounded,
-                      label: 'Common Mistakes',
-                      color: AppColors.redLight,
-                    ),
-                    const SizedBox(height: 8),
-                    ...p.commonMistakes!.map(
-                      (m) => _BulletItem(text: m, color: AppColors.redLight),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
+                      if (p.detailedDescription != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          p.detailedDescription!,
+                          style: AppTextTheme.size14Normal.copyWith(
+                            color: AppColors.darkGrey,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+
+                      // Trading Tips
+                      if (p.tradingTips != null &&
+                          p.tradingTips!.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        _SectionTitle(
+                          icon: Icons.lightbulb_outline,
+                          label: 'Trading Tips',
+                          color: AppColors.green,
+                        ),
+                        const SizedBox(height: 8),
+                        ...p.tradingTips!.map(
+                          (tip) =>
+                              _BulletItem(text: tip, color: AppColors.green),
+                        ),
+                      ],
+
+                      // Common Mistakes
+                      if (p.commonMistakes != null &&
+                          p.commonMistakes!.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        _SectionTitle(
+                          icon: Icons.warning_amber_rounded,
+                          label: 'Common Mistakes',
+                          color: AppColors.redLight,
+                        ),
+                        const SizedBox(height: 8),
+                        ...p.commonMistakes!.map(
+                          (m) =>
+                              _BulletItem(text: m, color: AppColors.redLight),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
       },
     );
   }
@@ -408,10 +400,7 @@ class _SectionTitle extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: color),
         const SizedBox(width: 6),
-        Text(
-          label,
-          style: AppTextTheme.size14Bold.copyWith(color: color),
-        ),
+        Text(label, style: AppTextTheme.size14Bold.copyWith(color: color)),
       ],
     );
   }
@@ -507,10 +496,7 @@ class _CandlestickVisual extends StatelessWidget {
   final List<List<double>> candleData;
   final TrendDirection direction;
 
-  const _CandlestickVisual({
-    required this.candleData,
-    required this.direction,
-  });
+  const _CandlestickVisual({required this.candleData, required this.direction});
 
   @override
   Widget build(BuildContext context) {

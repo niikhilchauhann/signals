@@ -81,9 +81,7 @@ class TopIPOsSection extends ConsumerWidget {
                 onTap: () {
                   Navigator.push(
                     context,
-                    CupertinoPageRoute(
-                      builder: (context) => const IpoScreen(),
-                    ),
+                    CupertinoPageRoute(builder: (context) => const IpoScreen()),
                   );
                 },
               ),

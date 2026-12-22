@@ -27,6 +27,6 @@ class WatchlistNotifier extends StateNotifier<List<String>> {
 
 final watchlistProvider =
     StateNotifierProvider<WatchlistNotifier, List<String>>((ref) {
-  final repo = ref.read(watchlistRepositoryProvider);
-  return WatchlistNotifier(repo);
-});
+      final repo = ref.read(watchlistRepositoryProvider);
+      return WatchlistNotifier(repo);
+    });

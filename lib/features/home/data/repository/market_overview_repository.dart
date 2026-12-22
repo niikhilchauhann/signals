@@ -4,12 +4,12 @@ import '../models/market_overview.dart';
 
 class MarketRepository {
   List<double> _safeDoubleList(dynamic raw) {
-  if (raw == null || raw is! List) return [];
+    if (raw == null || raw is! List) return [];
 
-  return raw
-      .where((e) => e != null)
-      .map((e) => (e as num).toDouble())
-      .toList();
+    return raw
+        .where((e) => e != null)
+        .map((e) => (e as num).toDouble())
+        .toList();
   }
 
   Future<MarketOverview> fetchMarketOverview() async {
@@ -46,7 +46,6 @@ class MarketRepository {
             'Market is closed today. Intraday levels will be available once trading starts.',
       );
     }
-
 
     final open = opens.first;
     final last = closes.last;
@@ -88,5 +87,3 @@ class MarketRepository {
     );
   }
 }
-
-
