@@ -1,142 +1,90 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/export.dart';
+import '/core/ui/ui.dart';
 import 'discover_repository.dart';
 
-class LearnChartsScreen extends ConsumerWidget {
+enum _Kind { chart, candle }
+
+/// Library of chart and candlestick patterns, each drawn out with a detail
+/// sheet of tips and common mistakes.
+class LearnChartsScreen extends ConsumerStatefulWidget {
   const LearnChartsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final chartPatterns = ref.watch(chartPatternsProvider);
-    final candlePatterns = ref.watch(candlestickPatternsProvider);
+  ConsumerState<LearnChartsScreen> createState() => _LearnChartsScreenState();
+}
+
+class _LearnChartsScreenState extends ConsumerState<LearnChartsScreen> {
+  _Kind _kind = _Kind.chart;
+  TrendDirection? _direction;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = _kind == _Kind.chart
+        ? ref.watch(chartPatternsProvider)
+        : ref.watch(candlestickPatternsProvider);
+    final patterns = _direction == null
+        ? all
+        : all.where((p) => p.direction == _direction).toList();
 
     return Scaffold(
-      body: Container(
-        decoration: AppDecorations.screenBackground,
+      body: AppBackground(
         child: SafeArea(
-          child: CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              // Header
-              SliverToBoxAdapter(
-                child: Padding(
+          child: Column(
+            children: [
+              const PageHeader(
+                title: 'Pattern library',
+                subtitle: 'Tap a pattern to learn how to trade it',
+              ),
+              AppChipBar<_Kind>(
+                selected: _kind,
+                onSelected: (k) => setState(() => _kind = k),
+                options: const [
+                  ChipOption(
+                    _Kind.chart,
+                    'Chart patterns',
+                    icon: Icons.show_chart_rounded,
+                  ),
+                  ChipOption(
+                    _Kind.candle,
+                    'Candlesticks',
+                    icon: Icons.candlestick_chart_rounded,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              AppChipBar<TrendDirection?>(
+                selected: _direction,
+                onSelected: (d) => setState(() => _direction = d),
+                options: const [
+                  ChipOption(null, 'All'),
+                  ChipOption(TrendDirection.bullish, 'Bullish'),
+                  ChipOption(TrendDirection.bearish, 'Bearish'),
+                  ChipOption(TrendDirection.neutral, 'Neutral'),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: GridView.builder(
+                  key: ValueKey('$_kind-$_direction'),
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.screenPadding,
                     8,
                     AppSpacing.screenPadding,
-                    AppSpacing.sectionGap,
+                    32,
                   ),
-                  child: Row(
-                    children: [
-                      InkWell(
-                        onTap: () => Navigator.pop(context),
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.cardBorder),
-                          ),
-                          child: const Icon(Icons.arrow_back_rounded, size: 20),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Learn Charts', style: AppTextTheme.size24Bold),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Visual pattern guide',
-                            style: AppTextTheme.size12Normal.copyWith(
-                              color: AppColors.grey,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    mainAxisExtent: 196,
                   ),
-                ),
-              ),
-
-              // Chart Patterns section
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screenPadding,
-                    0,
-                    AppSpacing.screenPadding,
-                    AppSpacing.itemGap,
-                  ),
-                  child: Text('Chart Patterns', style: AppTextTheme.size18Bold),
-                ),
-              ),
-
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.screenPadding,
-                ),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    return Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppSpacing.itemGap,
-                      ),
-                      child: _PatternExpandableCard(
-                        pattern: chartPatterns[index],
-                        visual: _ChartPatternVisual(
-                          points: chartPatterns[index].chartPoints!,
-                          color: _directionColor(
-                            chartPatterns[index].direction,
-                          ),
-                        ),
-                      ),
-                    );
-                  }, childCount: chartPatterns.length),
-                ),
-              ),
-
-              // Candlestick Patterns section
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screenPadding,
-                    AppSpacing.sectionGap,
-                    AppSpacing.screenPadding,
-                    AppSpacing.itemGap,
-                  ),
-                  child: Text(
-                    'Candlestick Patterns',
-                    style: AppTextTheme.size18Bold,
-                  ),
-                ),
-              ),
-
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenPadding,
-                  0,
-                  AppSpacing.screenPadding,
-                  24,
-                ),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    return Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppSpacing.itemGap,
-                      ),
-                      child: _PatternExpandableCard(
-                        pattern: candlePatterns[index],
-                        visual: _CandlestickVisual(
-                          candleData: candlePatterns[index].candleData!,
-                          direction: candlePatterns[index].direction,
-                        ),
-                      ),
-                    );
-                  }, childCount: candlePatterns.length),
+                  itemCount: patterns.length,
+                  itemBuilder: (context, i) => _PatternCard(
+                    pattern: patterns[i],
+                    onTap: () => _showDetail(context, patterns[i]),
+                  ).entrance(context, index: i),
                 ),
               ),
             ],
@@ -145,292 +93,109 @@ class LearnChartsScreen extends ConsumerWidget {
       ),
     );
   }
-}
 
-Color _directionColor(TrendDirection direction) {
-  switch (direction) {
-    case TrendDirection.bullish:
-      return AppColors.green;
-    case TrendDirection.bearish:
-      return AppColors.redLight;
-    case TrendDirection.neutral:
-      return AppColors.secondaryViolet;
+  void _showDetail(BuildContext context, PatternModel pattern) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.7,
+        maxChildSize: 0.92,
+        minChildSize: 0.4,
+        builder: (context, scroll) =>
+            _PatternDetail(pattern: pattern, scroll: scroll),
+      ),
+    );
   }
 }
 
-// ─────────────────────────────────────────
-// Expandable Pattern Card
-// ─────────────────────────────────────────
+Color directionColor(BuildContext context, TrendDirection d) {
+  final p = context.palette;
+  return switch (d) {
+    TrendDirection.bullish => p.gain,
+    TrendDirection.bearish => p.loss,
+    TrendDirection.neutral => p.warn,
+  };
+}
 
-class _PatternExpandableCard extends StatefulWidget {
+SignalKind _kindOf(TrendDirection d) => switch (d) {
+  TrendDirection.bullish => SignalKind.bullish,
+  TrendDirection.bearish => SignalKind.bearish,
+  TrendDirection.neutral => SignalKind.neutral,
+};
+
+class _PatternVisual extends StatelessWidget {
   final PatternModel pattern;
-  final Widget visual;
 
-  const _PatternExpandableCard({required this.pattern, required this.visual});
-
-  @override
-  State<_PatternExpandableCard> createState() => _PatternExpandableCardState();
-}
-
-class _PatternExpandableCardState extends State<_PatternExpandableCard> {
-  final ValueNotifier<bool> _expanded = ValueNotifier(false);
-
-  @override
-  void dispose() {
-    _expanded.dispose();
-    super.dispose();
-  }
+  const _PatternVisual({required this.pattern});
 
   @override
   Widget build(BuildContext context) {
-    final p = widget.pattern;
-
-    return ValueListenableBuilder<bool>(
-      valueListenable: _expanded,
-      builder: (context, expanded, child) {
-        return Container(
-          decoration: AppDecorations.card(),
-          child: Column(
-            children: [
-              // Header — always visible
-              InkWell(
-                onTap: () => _expanded.value = !expanded,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.cardPadding),
-                  child: Row(
-                    children: [
-                      // Visual preview
-                      Container(
-                        width: 56,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: AppColors.chipBackground,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: widget.visual,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(p.title, style: AppTextTheme.size16Bold),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                _DirectionBadge(direction: p.direction),
-                                if (p.successProbability != null) ...[
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.chipBackground,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      '${p.successProbability}% success',
-                                      style: AppTextTheme.size10Normal.copyWith(
-                                        color: AppColors.darkGrey,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      AnimatedRotation(
-                        turns: expanded ? 0.5 : 0,
-                        duration: const Duration(milliseconds: 200),
-                        child: Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: AppColors.grey,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Expanded content
-              if (expanded)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.cardPadding,
-                    0,
-                    AppSpacing.cardPadding,
-                    AppSpacing.cardPadding,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Large visual
-                      Container(
-                        height: 100,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: AppColors.chipBackground,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: widget.visual,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Description
-                      Text(p.description, style: AppTextTheme.size14Normal),
-
-                      if (p.detailedDescription != null) ...[
-                        const SizedBox(height: 10),
-                        Text(
-                          p.detailedDescription!,
-                          style: AppTextTheme.size14Normal.copyWith(
-                            color: AppColors.darkGrey,
-                            height: 1.5,
-                          ),
-                        ),
-                      ],
-
-                      // Trading Tips
-                      if (p.tradingTips != null &&
-                          p.tradingTips!.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        _SectionTitle(
-                          icon: Icons.lightbulb_outline,
-                          label: 'Trading Tips',
-                          color: AppColors.green,
-                        ),
-                        const SizedBox(height: 8),
-                        ...p.tradingTips!.map(
-                          (tip) =>
-                              _BulletItem(text: tip, color: AppColors.green),
-                        ),
-                      ],
-
-                      // Common Mistakes
-                      if (p.commonMistakes != null &&
-                          p.commonMistakes!.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        _SectionTitle(
-                          icon: Icons.warning_amber_rounded,
-                          label: 'Common Mistakes',
-                          color: AppColors.redLight,
-                        ),
-                        const SizedBox(height: 8),
-                        ...p.commonMistakes!.map(
-                          (m) =>
-                              _BulletItem(text: m, color: AppColors.redLight),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _DirectionBadge extends StatelessWidget {
-  final TrendDirection direction;
-
-  const _DirectionBadge({required this.direction});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _directionColor(direction);
-    String label;
-    switch (direction) {
-      case TrendDirection.bullish:
-        label = 'BULLISH';
-        break;
-      case TrendDirection.bearish:
-        label = 'BEARISH';
-        break;
-      case TrendDirection.neutral:
-        label = 'NEUTRAL';
-        break;
+    final color = directionColor(context, pattern.direction);
+    if (pattern.chartPoints != null) {
+      return PatternLineVisual(points: pattern.chartPoints!, color: color);
     }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        label,
-        style: AppTextTheme.size10Normal.copyWith(
-          color: color,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
+    if (pattern.candleData != null) {
+      return CandlesVisual(candles: pattern.candleData!);
+    }
+    return const SizedBox.shrink();
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
+class _PatternCard extends StatelessWidget {
+  final PatternModel pattern;
+  final VoidCallback onTap;
 
-  const _SectionTitle({
-    required this.icon,
-    required this.label,
-    required this.color,
-  });
+  const _PatternCard({required this.pattern, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: color),
-        const SizedBox(width: 6),
-        Text(label, style: AppTextTheme.size14Bold.copyWith(color: color)),
-      ],
-    );
-  }
-}
-
-class _BulletItem extends StatelessWidget {
-  final String text;
-  final Color color;
-
-  const _BulletItem({required this.text, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
+    final p = context.palette;
+    final t = context.type;
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(12),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Icon(Icons.circle, size: 5, color: color),
-          ),
-          const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              text,
-              style: AppTextTheme.size12Normal.copyWith(
-                color: AppColors.darkGrey,
-                height: 1.4,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: p.surfaceHi,
+                borderRadius: BorderRadius.circular(AppRadius.chip),
               ),
+              child: _PatternVisual(pattern: pattern),
             ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            pattern.title,
+            style: t.titleSmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  pattern.description,
+                  style: t.dim(t.caption),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (pattern.successProbability != null)
+                Text(
+                  '${pattern.successProbability}%',
+                  style: t.numSmall.copyWith(
+                    color: directionColor(context, pattern.direction),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -438,114 +203,264 @@ class _BulletItem extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────
-// Chart Pattern Visual
-// ─────────────────────────────────────────
+class _PatternDetail extends StatelessWidget {
+  final PatternModel pattern;
+  final ScrollController scroll;
 
-class _ChartPatternVisual extends StatelessWidget {
-  final List<Offset> points;
-  final Color color;
-
-  const _ChartPatternVisual({required this.points, required this.color});
+  const _PatternDetail({required this.pattern, required this.scroll});
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size.infinite,
-      painter: _ChartLinePainter(points: points, color: color),
+    final p = context.palette;
+    final t = context.type;
+    final color = directionColor(context, pattern.direction);
+    return ListView(
+      controller: scroll,
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(pattern.title, style: t.headline)),
+            SignalBadge(
+              label: pattern.direction.name,
+              kind: _kindOf(pattern.direction),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(pattern.description, style: t.dim(t.body)),
+        const SizedBox(height: 16),
+        Container(
+          height: 150,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: p.surfaceHi,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+          ),
+          child: _PatternVisual(pattern: pattern),
+        ),
+        if (pattern.successProbability != null) ...[
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Text('Typical reliability', style: t.label),
+              const Spacer(),
+              Text(
+                '${pattern.successProbability}%',
+                style: t.num.copyWith(color: color),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: pattern.successProbability! / 100),
+              duration: Motion.of(context, const Duration(milliseconds: 700)),
+              curve: Motion.emphasized,
+              builder: (_, v, _) =>
+                  LinearProgressIndicator(value: v, minHeight: 8, color: color),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Rough historical estimate. Always wait for confirmation.',
+            style: t.dim(t.caption),
+          ),
+        ],
+        if (pattern.detailedDescription != null) ...[
+          const SizedBox(height: 20),
+          Text('How it works', style: t.title),
+          const SizedBox(height: 8),
+          Text(
+            pattern.detailedDescription!,
+            style: t.body.copyWith(height: 1.7),
+          ),
+        ],
+        if (pattern.tradingTips?.isNotEmpty ?? false) ...[
+          const SizedBox(height: 20),
+          Text('Trading tips', style: t.title),
+          const SizedBox(height: 8),
+          for (final tip in pattern.tradingTips!)
+            _Bullet(text: tip, icon: Icons.check_circle_rounded, color: p.gain),
+        ],
+        if (pattern.commonMistakes?.isNotEmpty ?? false) ...[
+          const SizedBox(height: 20),
+          Text('Common mistakes', style: t.title),
+          const SizedBox(height: 8),
+          for (final m in pattern.commonMistakes!)
+            _Bullet(text: m, icon: Icons.cancel_rounded, color: p.loss),
+        ],
+      ],
     );
   }
 }
 
-class _ChartLinePainter extends CustomPainter {
+class _Bullet extends StatelessWidget {
+  final String text;
+  final IconData icon;
+  final Color color;
+
+  const _Bullet({required this.text, required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: context.type.body)),
+      ],
+    ),
+  );
+}
+
+/// A pattern drawn as a line from normalised points (0..1, y = 0 at the top),
+/// animated
+/// from left to right.
+class PatternLineVisual extends StatelessWidget {
   final List<Offset> points;
   final Color color;
-  _ChartLinePainter({required this.points, required this.color});
+
+  const PatternLineVisual({
+    super.key,
+    required this.points,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: context.reduceMotion ? 1 : 0, end: 1),
+        duration: Motion.of(context, const Duration(milliseconds: 800)),
+        curve: Motion.emphasized,
+        builder: (_, progress, _) => CustomPaint(
+          size: Size.infinite,
+          painter: _LinePainter(points, color, progress),
+        ),
+      ),
+    );
+  }
+}
+
+class _LinePainter extends CustomPainter {
+  final List<Offset> points;
+  final Color color;
+  final double progress;
+
+  _LinePainter(this.points, this.color, this.progress);
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (points.isEmpty) return;
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 2.5
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final path = Path();
-    final start = points[0];
-    path.moveTo(start.dx * size.width, (1 - start.dy) * size.height);
-
-    for (int i = 1; i < points.length; i++) {
-      final p = points[i];
-      path.lineTo(p.dx * size.width, (1 - p.dy) * size.height);
+    if (points.length < 2) return;
+    // Pattern data uses screen coordinates: y = 0 is the top.
+    Offset at(Offset p) => Offset(p.dx * size.width, p.dy * size.height);
+    final path = Path()..moveTo(at(points.first).dx, at(points.first).dy);
+    for (final p in points.skip(1)) {
+      path.lineTo(at(p).dx, at(p).dy);
     }
-    canvas.drawPath(path, paint);
+    final metric = path.computeMetrics().first;
+    final partial = metric.extractPath(0, metric.length * progress);
+
+    canvas.drawPath(
+      partial,
+      Paint()
+        ..color = color.withValues(alpha: 0.25)
+        ..strokeWidth = 8
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+    canvas.drawPath(
+      partial,
+      Paint()
+        ..color = color
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_LinePainter old) =>
+      old.progress != progress || old.color != color;
 }
 
-// ─────────────────────────────────────────
-// Candlestick Visual
-// ─────────────────────────────────────────
+/// Candles from normalised [open, close, low, high] values (0..1, y up).
+class CandlesVisual extends StatelessWidget {
+  final List<List<double>> candles;
 
-class _CandlestickVisual extends StatelessWidget {
-  final List<List<double>> candleData;
-  final TrendDirection direction;
-
-  const _CandlestickVisual({required this.candleData, required this.direction});
+  const CandlesVisual({super.key, required this.candles});
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: candleData.map((d) {
-            final open = d[0];
-            final close = d[1];
-            final low = d[2];
-            final high = d[3];
-            final isGreen = close >= open;
-            final color = isGreen ? AppColors.green : AppColors.redLight;
-
-            final h = constraints.maxHeight;
-            final wickTop = (1 - high) * h;
-            final wickHeight = (high - low) * h;
-            final bodyTop = (1 - (isGreen ? close : open)) * h;
-            final bodyHeight = ((close - open).abs()) * h;
-
-            return SizedBox(
-              width: 10,
-              height: h,
-              child: Stack(
-                alignment: Alignment.topCenter,
-                children: [
-                  Positioned(
-                    top: wickTop,
-                    height: wickHeight == 0 ? 1 : wickHeight,
-                    child: Container(width: 2, color: color),
-                  ),
-                  Positioned(
-                    top: bodyTop,
-                    height: bodyHeight == 0 ? 2 : bodyHeight,
-                    child: Container(
-                      width: 8,
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(1),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
-        );
-      },
+    final p = context.palette;
+    return ExcludeSemantics(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: context.reduceMotion ? 1 : 0, end: 1),
+        duration: Motion.of(context, const Duration(milliseconds: 600)),
+        curve: Motion.spring,
+        builder: (_, grow, _) => CustomPaint(
+          size: Size.infinite,
+          painter: _CandlePainter(candles, p.gain, p.loss, grow),
+        ),
+      ),
     );
   }
+}
+
+class _CandlePainter extends CustomPainter {
+  final List<List<double>> candles;
+  final Color up;
+  final Color down;
+  final double grow;
+
+  _CandlePainter(this.candles, this.up, this.down, this.grow);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (candles.isEmpty) return;
+    final slot = size.width / candles.length;
+    final bodyWidth = (slot * 0.45).clamp(6.0, 18.0);
+    double y(double v) => (1 - v) * size.height;
+
+    for (final (i, c) in candles.indexed) {
+      final open = c[0], close = c[1], low = c[2], high = c[3];
+      final color = close >= open ? up : down;
+      final x = slot * (i + 0.5);
+      final mid = (y(open) + y(close)) / 2;
+      double grown(double v) => mid + (v - mid) * grow;
+
+      canvas.drawLine(
+        Offset(x, grown(y(high))),
+        Offset(x, grown(y(low))),
+        Paint()
+          ..color = color
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round,
+      );
+      final top = grown(y(open > close ? open : close));
+      final bottom = grown(y(open > close ? close : open));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(
+            x - bodyWidth / 2,
+            top,
+            x + bodyWidth / 2,
+            bottom - top < 2 ? top + 2 : bottom,
+          ),
+          const Radius.circular(2),
+        ),
+        Paint()..color = color,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CandlePainter old) => old.grow != grow || old.up != up;
 }

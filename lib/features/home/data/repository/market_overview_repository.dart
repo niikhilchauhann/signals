@@ -14,6 +14,7 @@ class MarketRepository {
       highs: chart.highs,
       lows: chart.lows,
       closes: chart.closes,
+      previousClose: chart.previousClose,
     );
   }
 }

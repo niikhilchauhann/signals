@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '/core/export.dart';
+import '/core/ui/ui.dart';
 import '../algorithm_engine/data/models/stock_lists_model.dart';
 import '../algorithm_engine/data/models/uni_stock_model.dart';
 import '../algorithm_engine/data/providers/stock_lists_provider.dart';
@@ -176,6 +176,24 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // Open on the user's own list when they have one.
+    if (ref.read(watchlistProvider).isNotEmpty) {
+      _selected.value = ChipSource.watchlist;
+    }
+  }
+
+  static const _chipIcons = {
+    ChipSource.watchlist: Icons.bookmark_rounded,
+    ChipSource.trending: Icons.local_fire_department_rounded,
+    ChipSource.nseActive: Icons.bolt_rounded,
+    ChipSource.bseActive: Icons.flash_on_rounded,
+    ChipSource.week52: Icons.calendar_month_rounded,
+    ChipSource.priceShockers: Icons.electric_bolt_rounded,
+  };
+
+  @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ChipSource>(
       valueListenable: _selected,
@@ -225,115 +243,142 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
             final Object? error = source.hasError && !source.hasValue
                 ? source.error
                 : null;
+            final isWatchlist = selectedValue == ChipSource.watchlist;
 
-            return Scaffold(
-              body: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFFF7F9FF), Color(0xFFEFF2FF)],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
+            final Widget body;
+            if (isLoading) {
+              body = const SingleChildScrollView(
+                padding: EdgeInsets.only(top: 8),
+                child: SkeletonList(count: 6, itemHeight: 84),
+              );
+            } else if (error != null) {
+              body = _FillScrollable(
+                child: ErrorStateView(
+                  error: error,
+                  onRetry: _refreshVisibleSource,
                 ),
+              );
+            } else if (filtered.isEmpty) {
+              body = _FillScrollable(
+                child: isWatchlist && searchValue.isEmpty
+                    ? EmptyStateView(
+                        icon: Icons.bookmark_add_rounded,
+                        title: 'Your watchlist is empty',
+                        message: 'Add NSE symbols to track live prices here.',
+                        actionLabel: 'Add a symbol',
+                        onAction: () => _openAddSymbolDialog(context, ref),
+                      )
+                    : const EmptyStateView(
+                        icon: Icons.search_off_rounded,
+                        title: 'No results',
+                        message: 'Try another list or search term.',
+                      ),
+              );
+            } else {
+              body = ListView.separated(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screenPadding,
+                  8,
+                  AppSpacing.screenPadding,
+                  AppSpacing.navClearance,
+                ),
+                itemCount: filtered.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  final st = filtered[index];
+                  final inWatch = watchlist.contains(st.tickerId);
+                  return _StockRow(
+                    stock: st,
+                    inWatchlist: inWatch,
+                    onToggleWatch: () async {
+                      Haptics.success();
+                      final notifier = ref.read(watchlistProvider.notifier);
+                      if (inWatch) {
+                        await notifier.remove(st.tickerId);
+                      } else {
+                        await notifier.add(st.tickerId);
+                      }
+                    },
+                  ).entrance(context, index: index);
+                },
+              );
+            }
+
+            final t = context.type;
+            return Scaffold(
+              body: AppBackground(
                 child: SafeArea(
+                  bottom: false,
                   child: Column(
                     children: [
-                      _Header(
-                        controller: _searchCtrl,
-                        onSearch: (v) => _search.value = v,
-                        onAddSymbol: () => _openAddSymbolDialog(context, ref),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.screenPadding,
+                          8,
+                          AppSpacing.screenPadding,
+                          16,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Markets', style: t.display),
+                                  Text(
+                                    '${watchlist.length} on your watchlist',
+                                    style: t.dim(t.bodySmall),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            GradientButton(
+                              label: 'Add',
+                              icon: Icons.add_rounded,
+                              expand: false,
+                              onPressed: () =>
+                                  _openAddSymbolDialog(context, ref),
+                            ),
+                          ],
+                        ),
                       ),
-                      _ChipsRow(
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.screenPadding,
+                        ),
+                        child: AppSearchField(
+                          controller: _searchCtrl,
+                          hint: 'Search symbol or company',
+                          onChanged: (v) => _search.value = v,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      AppChipBar<ChipSource>(
                         selected: selectedValue,
-                        labelBuilder: _chipLabel,
                         onSelected: (c) {
                           _selected.value = c;
                           _search.value = '';
                           _searchCtrl.clear();
                         },
+                        options: [
+                          for (final c in ChipSource.values)
+                            ChipOption(c, _chipLabel(c), icon: _chipIcons[c]),
+                        ],
                       ),
+                      const SizedBox(height: 8),
                       Expanded(
-                        child: isLoading
-                            ? const Center(child: CircularProgressIndicator())
-                            : RefreshIndicator(
-                                onRefresh: _refreshVisibleSource,
-                                child: error != null
-                                    ? _FillScrollable(
-                                        child: ErrorStateView(
-                                          error: error,
-                                          onRetry: _refreshVisibleSource,
-                                        ),
-                                      )
-                                    : filtered.isEmpty
-                                    ? _FillScrollable(
-                                        child: _EmptyState(
-                                          isWatchlist:
-                                              selectedValue ==
-                                              ChipSource.watchlist,
-                                        ),
-                                      )
-                                    : ListView.separated(
-                                        padding: const EdgeInsets.fromLTRB(
-                                          16,
-                                          10,
-                                          16,
-                                          18,
-                                        ),
-                                        itemCount: filtered.length,
-                                        separatorBuilder: (_, __) =>
-                                            const SizedBox(height: 12),
-                                        itemBuilder: (context, index) {
-                                          final st = filtered[index];
-                                          final inWatch = ref
-                                              .watch(watchlistProvider)
-                                              .contains(st.tickerId);
-                                          final chgText = st.percentChange;
-
-                                          double? pct;
-                                          try {
-                                            pct =
-                                                double.tryParse(
-                                                  st.percentChange.replaceAll(
-                                                    '%',
-                                                    '',
-                                                  ),
-                                                ) ??
-                                                double.tryParse(
-                                                  st.netChange.replaceAll(
-                                                    '%',
-                                                    '',
-                                                  ),
-                                                );
-                                          } catch (_) {
-                                            pct = null;
-                                          }
-
-                                          final Color pctColor =
-                                              (pct != null && pct < 0)
-                                              ? AppColors.redLight
-                                              : AppColors.green;
-
-                                          return _StockCard(
-                                            stock: st,
-                                            changeText: chgText,
-                                            changeColor: pctColor,
-                                            inWatchlist: inWatch,
-                                            onToggleWatch: () async {
-                                              final notifier = ref.read(
-                                                watchlistProvider.notifier,
-                                              );
-                                              if (inWatch) {
-                                                await notifier.remove(
-                                                  st.tickerId,
-                                                );
-                                              } else {
-                                                await notifier.add(st.tickerId);
-                                              }
-                                            },
-                                          );
-                                        },
-                                      ),
+                        child: RefreshIndicator(
+                          onRefresh: _refreshVisibleSource,
+                          child: AnimatedSwitcher(
+                            duration: Motion.of(context, Motion.medium),
+                            child: KeyedSubtree(
+                              key: ValueKey(
+                                '$selectedValue-$isLoading-${error != null}',
                               ),
+                              child: body,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -383,300 +428,115 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
   }
 }
 
-class _Header extends StatelessWidget {
-  final TextEditingController controller;
-  final ValueChanged<String> onSearch;
-  final VoidCallback onAddSymbol;
-
-  const _Header({
-    required this.controller,
-    required this.onSearch,
-    required this.onAddSymbol,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Watchlist', style: AppTextTheme.size24Bold),
-                  const SizedBox(height: 4),
-                ],
-              ),
-              const Spacer(),
-              ElevatedButton.icon(
-                onPressed: onAddSymbol,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryPurple,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                ),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Add'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: controller,
-            decoration: InputDecoration(
-              hintText: 'Search symbol or company',
-              prefixIcon: const Icon(Icons.search),
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: Color(0xFFE3E7F3)),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: Color(0xFFE3E7F3)),
-              ),
-            ),
-            onChanged: onSearch,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ChipsRow extends StatelessWidget {
-  final ChipSource selected;
-  final String Function(ChipSource) labelBuilder;
-  final ValueChanged<ChipSource> onSelected;
-
-  const _ChipsRow({
-    required this.selected,
-    required this.labelBuilder,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final icons = {
-      ChipSource.watchlist: Icons.bookmark_rounded,
-      ChipSource.trending: Icons.trending_up_rounded,
-      ChipSource.nseActive: Icons.flash_on_rounded,
-      ChipSource.bseActive: Icons.electric_bolt_rounded,
-      ChipSource.week52: Icons.timeline_rounded,
-      ChipSource.priceShockers: Icons.warning_amber_rounded,
-    };
-
-    return SizedBox(
-      height: 64,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        scrollDirection: Axis.horizontal,
-        children: ChipSource.values.map((c) {
-          final isSelected = c == selected;
-          final color = isSelected
-              ? AppColors.primaryPurple
-              : const Color(0xFFE3E7F3);
-          return Padding(
-            padding: const EdgeInsets.only(right: 10),
-            child: ChoiceChip(
-              avatar: Icon(icons[c], size: 16),
-              label: Text(labelBuilder(c)),
-              selected: isSelected,
-              selectedColor: color,
-              backgroundColor: Colors.white,
-              side: BorderSide(color: color),
-              labelStyle: AppTextTheme.size12Bold.copyWith(
-                color: isSelected ? Colors.white : AppColors.darkGrey,
-              ),
-              onSelected: (_) => onSelected(c),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
-
-class _StockCard extends StatelessWidget {
+/// One stock: initials avatar, name, live price, change and day range.
+class _StockRow extends StatelessWidget {
   final StockModel stock;
-  final String changeText;
-  final Color changeColor;
   final bool inWatchlist;
   final VoidCallback onToggleWatch;
 
-  const _StockCard({
+  const _StockRow({
     required this.stock,
-    required this.changeText,
-    required this.changeColor,
     required this.inWatchlist,
     required this.onToggleWatch,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE3E7F3)),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
+    final p = context.palette;
+    final t = context.type;
+    final price = Fmt.parse(stock.price);
+    final pct = Fmt.parse(stock.percentChange) ?? Fmt.parse(stock.netChange);
+    final high = Fmt.parse(stock.high);
+    final low = Fmt.parse(stock.low);
+    final initials = stock.tickerId.replaceAll(RegExp(r'[^A-Za-z]'), '');
+    final changeColor = p.changeColor(pct);
+
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
       child: Row(
         children: [
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: p.tint(changeColor),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(
+              initials.isEmpty
+                  ? '•'
+                  : initials
+                        .substring(0, initials.length.clamp(1, 2))
+                        .toUpperCase(),
+              style: t.label.copyWith(
+                color: changeColor,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   stock.companyName,
-                  style: AppTextTheme.size18Bold,
-                  maxLines: 2,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.titleSmall,
                 ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF2FB),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    stock.tickerId,
-                    style: AppTextTheme.size12Normal.copyWith(
-                      color: AppColors.darkGrey,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    _Pill(label: 'High', value: stock.high),
-                    const SizedBox(width: 6),
-                    _Pill(label: 'Low', value: stock.low),
-                    const SizedBox(width: 6),
-                    _Pill(label: 'Bid', value: stock.bid),
-                  ],
+                const SizedBox(height: 2),
+                Text(
+                  high != null && low != null
+                      ? '${stock.tickerId}  ·  L ${Fmt.decimal(low)}  H ${Fmt.decimal(high)}'
+                      : stock.tickerId,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.dim(t.caption),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                '₹${stock.price.isNotEmpty ? stock.price : '-'}',
-                style: AppTextTheme.size18Bold,
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: changeColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  '± ${changeText.isNotEmpty ? changeText : 'NA'}%',
-                  style: AppTextTheme.size12Bold.copyWith(color: changeColor),
-                ),
-              ),
-              // const SizedBox(height: 12),
-              IconButton(
-                icon: Icon(
-                  inWatchlist ? Icons.check_circle : Icons.add_circle_outline,
-                  color: inWatchlist ? AppColors.green : AppColors.grey,
-                ),
-                onPressed: onToggleWatch,
-              ),
+              PriceText(price, style: t.num),
+              const SizedBox(height: 4),
+              ChangePill(pct, compact: true),
             ],
           ),
+          _WatchToggle(active: inWatchlist, onTap: onToggleWatch),
         ],
       ),
     );
   }
 }
 
-class _Pill extends StatelessWidget {
-  final String label;
-  final String value;
+/// Bookmark button that pops when toggled.
+class _WatchToggle extends StatelessWidget {
+  final bool active;
+  final VoidCallback onTap;
 
-  const _Pill({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    final display = (value.isNotEmpty) ? value : 'NA';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF6F7FB),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        '$label: $display',
-        style: AppTextTheme.size12Normal.copyWith(color: AppColors.darkGrey),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  final bool isWatchlist;
-
-  const _EmptyState({required this.isWatchlist});
+  const _WatchToggle({required this.active, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.explore_outlined,
-              size: 64,
-              color: Color(0xFFB0B3C5),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              isWatchlist
-                  ? 'Your watchlist is empty.'
-                  : 'No results in this filter.',
-              textAlign: TextAlign.center,
-              style: AppTextTheme.size16Bold.copyWith(
-                color: AppColors.darkGrey,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              isWatchlist
-                  ? 'Search or add symbols to start tracking moves.'
-                  : 'Try another filter or search query.',
-              textAlign: TextAlign.center,
-              style: AppTextTheme.size14Normal.copyWith(color: AppColors.grey),
-            ),
-          ],
+    final p = context.palette;
+    return IconButton(
+      tooltip: active ? 'Remove from watchlist' : 'Add to watchlist',
+      onPressed: onTap,
+      icon: AnimatedSwitcher(
+        duration: Motion.of(context, Motion.medium),
+        transitionBuilder: (child, anim) => ScaleTransition(
+          scale: CurvedAnimation(parent: anim, curve: Curves.easeOutBack),
+          child: child,
+        ),
+        child: Icon(
+          active ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
+          key: ValueKey(active),
+          color: active ? p.primaryText : p.textDim,
         ),
       ),
     );

@@ -1,278 +1,250 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '/core/ui/ui.dart';
+import '../../data/models/market_overview.dart';
 import '../../providers/home_screen_providers.dart';
-import '/core/export.dart';
-import 'package:flutter/material.dart';
 
+/// Nifty 50 hero card: level, change, intraday sparkline, bias gauge and
+/// key levels.
 class MarketOverviewCard extends ConsumerWidget {
   const MarketOverviewCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final market = ref.watch(marketOverviewProvider);
-
-    return market.when(
-      loading: () => Center(child: const CircularProgressIndicator()).py(32),
-      error: (ob, st) {
-        debugPrint("Error - $ob - $st");
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
-          child: Container(
-            padding: const EdgeInsets.all(AppSpacing.cardPadding),
-            decoration: AppDecorations.card(),
-            child: Row(
-              children: [
-                Icon(Icons.info_outline, color: AppColors.grey, size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Unable to load market data',
-                    style: AppTextTheme.size14Normal.copyWith(
-                      color: AppColors.darkGrey,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-      data: (data) {
-        if (data.bias == 'Market Closed') {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.cardPadding),
-              decoration: AppDecorations.card(),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.grey.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(Icons.access_time_rounded,
-                        color: AppColors.grey, size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Market Closed', style: AppTextTheme.size16Bold),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Come back during market hours',
-                          style: AppTextTheme.size12Normal.copyWith(
-                            color: AppColors.grey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-
-        final biasColor = _biasColor(data.bias);
-
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
-          child: Container(
-            width: double.maxFinite,
-            padding: const EdgeInsets.all(AppSpacing.cardPadding),
-            decoration: AppDecorations.card(radius: AppRadius.cardLarge),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header row: bias chip + "Today" label
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: AppDecorations.chip(color: biasColor),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.circle, color: biasColor, size: 8),
-                          const SizedBox(width: 6),
-                          Text(
-                            data.bias,
-                            style: AppTextTheme.size12Bold.copyWith(
-                              color: biasColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      'Today',
-                      style: AppTextTheme.size12Normal.copyWith(
-                        color: AppColors.grey,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                // Title
-                Text('Market Overview', style: AppTextTheme.size18Bold),
-                const SizedBox(height: 4),
-                Text(
-                  'Key intraday levels to guide your entries and exits.',
-                  style: AppTextTheme.size14Normal.copyWith(
-                    color: AppColors.grey,
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Metrics in 2x2 grid
-                Row(
-                  children: [
-                    Expanded(
-                      child: _MetricCard(
-                        label: 'Intraday High',
-                        value: data.intradayHigh.toStringAsFixed(0),
-                        icon: Icons.arrow_upward_rounded,
-                        color: AppColors.green,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.innerGap),
-                    Expanded(
-                      child: _MetricCard(
-                        label: 'Intraday Low',
-                        value: data.intradayLow.toStringAsFixed(0),
-                        icon: Icons.arrow_downward_rounded,
-                        color: AppColors.redLight,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.innerGap),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _MetricCard(
-                        label: 'Buy Above',
-                        value: data.buyAbove.toStringAsFixed(0),
-                        icon: Icons.trending_up_rounded,
-                        color: AppColors.green,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.innerGap),
-                    Expanded(
-                      child: _MetricCard(
-                        label: 'Sell Below',
-                        value: data.sellBelow.toStringAsFixed(0),
-                        icon: Icons.trending_down_rounded,
-                        color: AppColors.redLight,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                // Note
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: AppDecorations.infoContainer(),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.notes_rounded,
-                          color: AppColors.grey, size: 16),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          data.note,
-                          style: AppTextTheme.size12Normal.copyWith(
-                            color: AppColors.darkGrey,
-                            height: 1.4,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
+      child: market.when(
+        loading: () =>
+            const SkeletonBox(height: 330, radius: AppRadius.cardLarge),
+        error: (e, _) => ErrorStateView(
+          error: e,
+          compact: true,
+          onRetry: () => ref.invalidate(marketOverviewProvider),
+        ),
+        data: (m) => m.bias == 'Market Closed' ? _ClosedCard(m) : _PulseCard(m),
+      ),
     );
   }
 }
 
-Color _biasColor(String bias) {
-  switch (bias.toLowerCase()) {
-    case 'bullish':
-      return AppColors.green;
-    case 'bearish':
-      return AppColors.redLight;
-    default:
-      return AppColors.secondaryViolet;
-  }
-}
+class _PulseCard extends StatelessWidget {
+  final MarketOverview m;
 
-class _MetricCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-
-  const _MetricCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-  });
+  const _PulseCard(this.m);
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.chip),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Row(
+    final p = context.palette;
+    final t = context.type;
+    final biasColor = switch (m.bias) {
+      'Bullish' => p.gain,
+      'Bearish' => p.loss,
+      _ => p.warn,
+    };
+
+    return AppCard(
+      gradientBorder: true,
+      glow: biasColor,
+      radius: AppRadius.cardLarge,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, color: color, size: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        _LiveDot(color: biasColor),
+                        const SizedBox(width: 8),
+                        Text('NIFTY 50', style: t.dim(t.label)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    PriceText(m.last, currency: false, style: t.numLarge),
+                    const SizedBox(height: 6),
+                    ChangePill(m.changePercent),
+                  ],
+                ),
+              ),
+              MarketGauge(
+                value: m.momentum,
+                label: m.bias,
+                color: biasColor,
+                size: 128,
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
+          if (m.closes.length > 2) ...[
+            const SizedBox(height: 14),
+            Sparkline(m.closes, height: 56, color: biasColor),
+          ],
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: StatTile(
+                  label: 'Intraday high',
+                  value: Fmt.whole(m.intradayHigh),
+                  icon: Icons.north_rounded,
+                  color: p.gain,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: StatTile(
+                  label: 'Intraday low',
+                  value: Fmt.whole(m.intradayLow),
+                  icon: Icons.south_rounded,
+                  color: p.loss,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: StatTile(
+                  label: 'Buy above',
+                  value: Fmt.whole(m.buyAbove),
+                  icon: Icons.trending_up_rounded,
+                  color: p.gain,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: StatTile(
+                  label: 'Sell below',
+                  value: Fmt.whole(m.sellBelow),
+                  icon: Icons.trending_down_rounded,
+                  color: p.loss,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: p.tint(biasColor),
+              borderRadius: BorderRadius.circular(AppRadius.chip),
+            ),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: AppTextTheme.size10Normal.copyWith(
-                    color: AppColors.grey,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(value, style: AppTextTheme.size14Bold),
+                Icon(Icons.lightbulb_rounded, size: 18, color: biasColor),
+                const SizedBox(width: 10),
+                Expanded(child: Text(m.note, style: t.bodySmall)),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ClosedCard extends StatelessWidget {
+  final MarketOverview m;
+
+  const _ClosedCard(this.m);
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = context.type;
+    return AppCard(
+      child: Row(
+        children: [
+          IconTile(icon: Icons.nightlight_round, color: p.accent, size: 48),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Market closed', style: t.titleSmall),
+                const SizedBox(height: 4),
+                Text(
+                  'NSE trades 9:15 am to 3:30 pm IST on weekdays. Levels will '
+                  'appear once trading starts.',
+                  style: t.dim(t.bodySmall),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Pulsing status dot.
+class _LiveDot extends StatefulWidget {
+  final Color color;
+
+  const _LiveDot({required this.color});
+
+  @override
+  State<_LiveDot> createState() => _LiveDotState();
+}
+
+class _LiveDotState extends State<_LiveDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (context.reduceMotion) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: 14,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) => Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 6 + 8 * _c.value,
+              height: 6 + 8 * _c.value,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: widget.color.withValues(alpha: 0.4 * (1 - _c.value)),
+              ),
+            ),
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: widget.color,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

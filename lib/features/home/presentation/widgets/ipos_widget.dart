@@ -1,227 +1,177 @@
-import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
+import '/core/ui/ui.dart';
 import '/features/algorithm_engine/data/models/ipo_model.dart';
 import '/features/home/presentation/ipo_screen.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../algorithm_engine/data/providers/other_assets_provider.dart';
-import '/core/export.dart';
-import 'package:flutter/material.dart';
 
+/// Open IPOs with AI-read GMP and sentiment, as a horizontal carousel.
 class TopIPOsSection extends ConsumerWidget {
   const TopIPOsSection({super.key});
+
+  void _openAll(BuildContext context) => Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const IpoScreen()),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ipos = ref.watch(enrichedActiveIposProvider);
+    const pad = EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding);
 
-    return ipos.when(
-      loading: () => Center(child: const CircularProgressIndicator()).py(32),
-      error: (error, st) {
-        debugPrint('IPO fetch error: $error');
-        return _SectionError(
-          title: 'Top IPOs',
-          error: error,
-          onRetry: () => ref.invalidate(ipoProvider),
-        );
-      },
-      data: (data) {
-        if (data.isEmpty) return const SizedBox.shrink();
-
-        final displayList = data.sublist(0, min(3, data.length));
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screenPadding,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("Top IPOs", style: AppTextTheme.size20Bold),
-                        const SizedBox(height: 2),
-                        Text(
-                          "Fresh listings with live GMP and sentiment",
-                          style: AppTextTheme.size14Normal.copyWith(
-                            color: AppColors.grey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: pad,
+          child: SectionHeader(
+            title: 'Open IPOs',
+            subtitle: 'Live subscriptions with news sentiment',
+            actionLabel: 'See all',
+            onAction: () => _openAll(context),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.itemGap),
+        ipos.when(
+          loading: () => SizedBox(
+            height: 212,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: pad,
+              itemCount: 2,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (_, _) => const SkeletonBox(
+                width: 270,
+                height: 212,
+                radius: AppRadius.card,
               ),
             ),
-            SizedBox(
-              height: 235,
+          ),
+          error: (error, _) => Padding(
+            padding: pad,
+            child: ErrorStateView(
+              error: error,
+              compact: true,
+              onRetry: () => ref.invalidate(ipoProvider),
+            ),
+          ),
+          data: (data) {
+            if (data.isEmpty) {
+              return Padding(
+                padding: pad,
+                child: AppCard(
+                  onTap: () => _openAll(context),
+                  child: Row(
+                    children: [
+                      const IconTile(icon: Icons.event_available_rounded),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'No IPOs are open right now. Tap to see upcoming and '
+                          'recent listings.',
+                          style: context.type.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            return SizedBox(
+              height: 212,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.screenPadding,
-                  vertical: AppSpacing.cardPadding,
-                ),
-                itemCount: displayList.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(width: AppSpacing.itemGap),
-                itemBuilder: (context, index) {
-                  final ipo = displayList[index];
-                  return IpoCard(ipo: ipo);
-                },
+                padding: pad,
+                itemCount: data.length.clamp(0, 6),
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (context, i) => IpoCard(
+                  ipo: data[i],
+                  onTap: () => _openAll(context),
+                ).entrance(context, index: i, offset: 0.12),
               ),
-            ),
-            // See All IPOs button
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screenPadding,
-              ),
-              child: _SeeAllButton(
-                label: 'See All IPOs',
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    CupertinoPageRoute(builder: (context) => const IpoScreen()),
-                  );
-                },
-              ),
-            ),
-          ],
-        );
-      },
+            );
+          },
+        ),
+      ],
     );
   }
 }
 
 class IpoCard extends StatelessWidget {
   final IPOModel ipo;
+  final VoidCallback? onTap;
 
-  const IpoCard({super.key, required this.ipo});
+  const IpoCard({super.key, required this.ipo, this.onTap});
+
+  static SignalKind sentimentKind(String? s) => switch (s?.toLowerCase()) {
+    'positive' => SignalKind.bullish,
+    'negative' => SignalKind.bearish,
+    _ => SignalKind.neutral,
+  };
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 280,
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: AppDecorations.card(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  ipo.name,
-                  maxLines: 2,
-                  style: AppTextTheme.size18Bold,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: AppDecorations.chip(
-                  color: ipo.isSme
-                      ? AppColors.hotPink
-                      : AppColors.primaryPurple,
-                ),
-                child: Text(
-                  ipo.isSme ? 'SME' : 'Mainboard',
-                  style: AppTextTheme.size12Bold.copyWith(
-                    color: ipo.isSme
-                        ? AppColors.hotPink
-                        : AppColors.primaryPurple,
+    final p = context.palette;
+    final t = context.type;
+    final band = ipo.minPrice != null && ipo.maxPrice != null
+        ? '₹${Fmt.whole(ipo.minPrice)}–${Fmt.whole(ipo.maxPrice)}'
+        : '—';
+    final closes = ipo.biddingEndDate == null
+        ? '—'
+        : DateFormat('d MMM').format(ipo.biddingEndDate!);
+
+    return SizedBox(
+      width: 270,
+      child: AppCard(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    ipo.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.titleSmall,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.itemGap),
-          _IPORow(
-            label: "End Date",
-            value: ipo.biddingEndDate.toString().split(' ').first,
-          ),
-          _IPORow(label: "GMP", value: ipo.gmp ?? '—'),
-          _IPORow(label: "Confidence", value: "${ipo.confidence}"),
-          _IPORow(label: "Sentiment", value: ipo.sentiment ?? 'Neutral'),
-        ],
-      ),
-    );
-  }
-}
-
-class _IPORow extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _IPORow({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: AppTextTheme.size12Normal.copyWith(color: AppColors.grey),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextTheme.size14Bold,
+                const SizedBox(width: 8),
+                _Tag(
+                  label: ipo.isSme ? 'SME' : 'Mainboard',
+                  color: ipo.isSme ? p.accent : p.primaryText,
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SeeAllButton extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-
-  const _SeeAllButton({required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.chip),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.chip),
-          border: Border.all(color: AppColors.cardBorder),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              label,
-              style: AppTextTheme.size14Bold.copyWith(
-                color: AppColors.primaryPurple,
-              ),
+            const Spacer(),
+            Row(
+              children: [
+                Expanded(
+                  child: _KeyValue(label: 'Price band', value: band),
+                ),
+                Expanded(
+                  child: _KeyValue(label: 'Closes', value: closes),
+                ),
+              ],
             ),
-            const SizedBox(width: 6),
-            Icon(
-              Icons.arrow_forward_rounded,
-              size: 16,
-              color: AppColors.primaryPurple,
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _KeyValue(
+                    label: 'GMP',
+                    value: ipo.gmp ?? IpoAIAnalysis.gmpUnavailable,
+                  ),
+                ),
+                SignalBadge(
+                  label: ipo.sentiment ?? 'Neutral',
+                  kind: sentimentKind(ipo.sentiment),
+                ),
+              ],
             ),
           ],
         ),
@@ -230,35 +180,50 @@ class _SeeAllButton extends StatelessWidget {
   }
 }
 
-/// Section title plus a compact error card, used when IPOs fail to load.
-class _SectionError extends StatelessWidget {
-  final String title;
-  final Object error;
-  final VoidCallback onRetry;
+class _Tag extends StatelessWidget {
+  final String label;
+  final Color color;
 
-  const _SectionError({
-    required this.title,
-    required this.error,
-    required this.onRetry,
-  });
+  const _Tag({required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: context.palette.tint(color),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text(
+      label,
+      style: context.type.caption.copyWith(
+        color: color,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+}
+
+class _KeyValue extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _KeyValue({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenPadding,
-        0,
-        AppSpacing.screenPadding,
-        AppSpacing.sectionGap,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: AppTextTheme.size20Bold),
-          const SizedBox(height: AppSpacing.itemGap),
-          ErrorStateView(error: error, compact: true, onRetry: onRetry),
-        ],
-      ),
+    final t = context.type;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: t.dim(t.caption)),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: t.numSmall,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
 }

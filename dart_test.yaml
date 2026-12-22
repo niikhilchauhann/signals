@@ -1,0 +1,4 @@
+tags:
+  golden:
+    # Pixel-level screenshots; rendering differs across operating systems,
+    # so CI runs with --exclude-tags golden.

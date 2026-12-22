@@ -1,62 +1,67 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/adapters.dart';
 
 import 'config/api/network_provider.dart';
+import 'config/theme/app_theme.dart';
+import 'core/app_entry.dart';
 import 'core/errors/retry_policy.dart';
-import 'core/export.dart';
+import 'core/settings/app_settings.dart';
 import 'features/cache_service/data/repository/cache_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Fonts are bundled in assets/google_fonts; never download them at runtime.
+  GoogleFonts.config.allowRuntimeFetching = false;
+  LicenseRegistry.addLicense(_fontLicenses);
+
   try {
-    await dotenv.load(fileName: ".env");
+    await dotenv.load(fileName: '.env');
   } catch (e) {
     throw Exception('Error loading .env file: $e');
   }
-  await Hive.initFlutter();
-  await Hive.openBox('cache');
 
+  await Hive.initFlutter();
   await Hive.openBox<List>('watchlist_box');
   await CacheService.init();
-  // await Supabase.initialize(
-  //   url: dotenv.env['SUPABASE_URL'] ?? '',
-  //   anonKey:  dotenv.env['ANON_KEY'] ?? '',
-  // );
-  // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  // await FirebaseMessaging.instance.setAutoInitEnabled(true);
-  // FirebaseFirestore.instance.settings = const Settings(
-  //   persistenceEnabled: true,
-  //   cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-  // );
-  runApp(ProviderScope(retry: appRetryPolicy, child: MyApp()));
+  final settings = await AppSettings.open();
+
+  runApp(
+    ProviderScope(
+      retry: appRetryPolicy,
+      overrides: [appSettingsProvider.overrideWithValue(settings)],
+      child: const SignalsApp(),
+    ),
+  );
 }
 
-class MyApp extends ConsumerWidget {
-  const MyApp({super.key});
+Stream<LicenseEntry> _fontLicenses() async* {
+  for (final font in ['Inter', 'SpaceGrotesk']) {
+    final text = await rootBundle.loadString(
+      'assets/google_fonts/$font-OFL.txt',
+    );
+    yield LicenseEntryWithLineBreaks(['google_fonts', font], text);
+  }
+}
+
+class SignalsApp extends ConsumerWidget {
+  const SignalsApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // final authState = ref.watch(authStateProvider);
     return MaterialApp(
-      title: 'Signals - Analyze. Trade.',
+      title: 'Signals',
       debugShowCheckedModeBanner: false,
-
-      theme: AppTheme.lightTheme,
-      themeMode: ThemeMode.light,
-      home: ConnectivityWrapper(child: AppStructure()),
-
-      // authState.when(
-      //   data:
-      //       (user) => ConnectivityWrapper(
-      //         child: (user == null ? PreRegisterationScreen() : AppStructure()),
-      //       ),
-      //   loading:
-      //       () => Scaffold(body: Center(child: CircularProgressIndicator())),
-      //   error:
-      //       (err, stack) => Scaffold(body: Center(child: Text("Error: $err"))),
-      // ),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ref.watch(themeModeProvider),
+      themeAnimationDuration: const Duration(milliseconds: 300),
+      home: const ConnectivityWrapper(child: AppEntry()),
     );
   }
 }

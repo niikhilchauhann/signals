@@ -13,18 +13,9 @@ dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
   connectivity_plus: ^7.0.0
   flutter_riverpod: ^3.0.3
-  cached_network_image: ^3.4.1
-  elegant_notification: ^2.4.3
   intl: ^0.20.2
-  custom_navigation_bar: ^0.8.2
-  shared_preferences: ^2.5.3
-  permission_handler: ^12.0.0+1
-  uuid: ^4.5.1
-  flutter_svg: ^2.1.0
-  lottie: ^3.3.1
   shimmer: ^3.0.0
   http: ^1.6.0
   flutter_dotenv: ^6.0.0
@@ -32,6 +23,8 @@ dependencies:
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   image_picker: ^1.0.7
+  flutter_animate: ^4.5.2
+  google_fonts: ^9.0.0
 
 dev_dependencies:
   flutter_test:
@@ -48,6 +41,8 @@ flutter:
   assets:
     - .env
     - assets/
+    # Bundled Inter and Space Grotesk, loaded by google_fonts offline.
+    - assets/google_fonts/
 
   # fonts:
   #   - family: Schyler

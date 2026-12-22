@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import '/core/export.dart';
+import '/config/theme/theme_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,11 +48,21 @@ class ConnectivityWrapper extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen<ConnectionStatus>(connectivityProvider, (previous, next) {
       if (next == ConnectionStatus.disconnected) {
+        final p = context.palette;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("No Internet Connection."),
-            backgroundColor: AppColors.secondaryViolet,
-            duration: Duration(minutes: 5),
+          SnackBar(
+            content: Row(
+              children: [
+                Icon(Icons.wifi_off_rounded, color: p.warn, size: 18),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text(
+                    'You are offline. Showing saved data where available.',
+                  ),
+                ),
+              ],
+            ),
+            duration: const Duration(minutes: 5),
           ),
         );
       } else {

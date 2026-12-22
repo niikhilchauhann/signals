@@ -1,224 +1,174 @@
 import 'package:flutter/material.dart';
 
-import '../../core/export.dart';
+import '/core/ui/ui.dart';
 import 'discover_repository.dart';
+import 'discover_screen.dart' show DifficultyBadge, ReadingTime;
 
-class ArticleDetailScreen extends StatelessWidget {
+/// A learning guide with a reading-progress bar.
+class ArticleDetailScreen extends StatefulWidget {
   final ArticleModel article;
 
   const ArticleDetailScreen({super.key, required this.article});
 
   @override
+  State<ArticleDetailScreen> createState() => _ArticleDetailScreenState();
+}
+
+class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
+  final _scroll = ScrollController();
+  final _progress = ValueNotifier<double>(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final max = _scroll.position.maxScrollExtent;
+      _progress.value = max <= 0 ? 1 : (_scroll.offset / max).clamp(0, 1);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _progress.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = context.type;
+    final a = widget.article;
+
     return Scaffold(
-      body: Container(
-        decoration: AppDecorations.screenBackground,
+      body: AppBackground(
         child: SafeArea(
           child: Column(
             children: [
-              // Header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenPadding,
-                  8,
-                  AppSpacing.screenPadding,
-                  0,
-                ),
-                child: Row(
-                  children: [
-                    InkWell(
-                      onTap: () => Navigator.pop(context),
-                      borderRadius: BorderRadius.circular(12),
+              PageHeader(title: a.category),
+              ValueListenableBuilder<double>(
+                valueListenable: _progress,
+                builder: (context, v, _) => Semantics(
+                  label: 'Reading progress ${(v * 100).round()} percent',
+                  child: Container(
+                    height: 3,
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.screenPadding,
+                    ),
+                    decoration: BoxDecoration(
+                      color: p.surfaceHi,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                      widthFactor: v,
                       child: Container(
-                        padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.cardBorder),
+                          gradient: p.brandGradient,
+                          borderRadius: BorderRadius.circular(2),
                         ),
-                        child:
-                            const Icon(Icons.arrow_back_rounded, size: 20),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        article.category,
-                        style: AppTextTheme.size14Normal.copyWith(
-                          color: AppColors.grey,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screenPadding,
+                    20,
+                    AppSpacing.screenPadding,
+                    40,
+                  ),
+                  children: [
+                    Row(
+                      children: [
+                        IconTile(icon: a.icon, size: 52),
+                        const SizedBox(width: 14),
+                        DifficultyBadge(difficulty: a.difficulty),
+                        const SizedBox(width: 10),
+                        ReadingTime(minutes: a.readingTimeMinutes),
+                      ],
+                    ).entrance(context),
+                    const SizedBox(height: 18),
+                    Text(
+                      a.title,
+                      style: t.headline,
+                    ).entrance(context, index: 1),
+                    const SizedBox(height: 8),
+                    Text(
+                      a.subtitle,
+                      style: t.dim(t.body),
+                    ).entrance(context, index: 2),
+                    const SizedBox(height: 24),
+                    for (final (i, s) in a.sections.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 24),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 28,
+                              height: 28,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                gradient: p.buttonGradient,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                '${i + 1}',
+                                style: t.caption.copyWith(
+                                  color: p.onPrimary,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(s.heading, style: t.title),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    s.body,
+                                    style: t.body.copyWith(height: 1.7),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
+                      ).entrance(context, index: i + 3),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: p.surfaceHi,
+                        borderRadius: BorderRadius.circular(AppRadius.chip),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            size: 18,
+                            color: p.textDim,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'For education only. This is not financial advice.',
+                              style: t.dim(t.bodySmall),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-
-              // Content
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppSpacing.screenPadding),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 8),
-
-                      // Title
-                      Text(article.title, style: AppTextTheme.size24Bold),
-                      const SizedBox(height: 8),
-                      Text(
-                        article.subtitle,
-                        style: AppTextTheme.size14Normal.copyWith(
-                          color: AppColors.grey,
-                          height: 1.5,
-                        ),
-                      ),
-
-                      const SizedBox(height: 14),
-
-                      // Meta row
-                      Row(
-                        children: [
-                          _MetaChip(
-                            icon: Icons.schedule_rounded,
-                            label: '${article.readingTimeMinutes} min read',
-                          ),
-                          const SizedBox(width: 8),
-                          _DifficultyChip(difficulty: article.difficulty),
-                        ],
-                      ),
-
-                      const SizedBox(height: AppSpacing.sectionGap),
-
-                      // Sections
-                      ...article.sections.map(
-                        (section) => Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: AppSpacing.sectionGap,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                section.heading,
-                                style: AppTextTheme.size18Bold,
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                section.body,
-                                style: AppTextTheme.size14Normal.copyWith(
-                                  color: AppColors.darkGrey,
-                                  height: 1.7,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      // Educational disclaimer
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: AppColors.chipBackground,
-                          borderRadius: BorderRadius.circular(AppRadius.chip),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.info_outline_rounded,
-                                size: 16, color: AppColors.grey),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                'This content is for educational purposes only and does not constitute financial advice.',
-                                style: AppTextTheme.size12Normal.copyWith(
-                                  color: AppColors.darkGrey,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MetaChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _MetaChip({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.chipBackground,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: AppColors.grey),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: AppTextTheme.size12Normal.copyWith(
-              color: AppColors.darkGrey,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DifficultyChip extends StatelessWidget {
-  final Difficulty difficulty;
-
-  const _DifficultyChip({required this.difficulty});
-
-  @override
-  Widget build(BuildContext context) {
-    Color color;
-    String label;
-
-    switch (difficulty) {
-      case Difficulty.beginner:
-        color = AppColors.green;
-        label = 'Beginner';
-        break;
-      case Difficulty.intermediate:
-        color = AppColors.yellow;
-        label = 'Intermediate';
-        break;
-      case Difficulty.advanced:
-        color = AppColors.redLight;
-        label = 'Advanced';
-        break;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: AppTextTheme.size12Normal.copyWith(
-          color: color,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );

@@ -1,283 +1,168 @@
-import 'dart:math';
+import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '/core/ui/ui.dart';
 import '../../data/models/trade_setup_model.dart';
 import '../../providers/home_screen_providers.dart';
 import '../all_trades_screen.dart';
-import '/core/export.dart';
-import 'package:flutter/material.dart';
 
+/// The three highest-scoring trade setups, with a link to the full list.
 class TopTradesSection extends ConsumerWidget {
   const TopTradesSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tradesAsync = ref.watch(topTradesProvider);
-
-    return tradesAsync.when(
-      loading: () => Center(child: const CircularProgressIndicator()).py(32),
-
-      error: (error, st) {
-        debugPrint('Top trades fetch error: $error');
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenPadding,
-            0,
-            AppSpacing.screenPadding,
-            AppSpacing.sectionGap,
+    final trades = ref.watch(topTradesProvider);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            title: 'Top trade setups',
+            subtitle: 'Highest-scoring technical signals today',
+            actionLabel: 'See all',
+            onAction: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AllTradesScreen()),
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Top Trade Setups', style: AppTextTheme.size20Bold),
-              const SizedBox(height: AppSpacing.itemGap),
-              ErrorStateView(
-                error: error,
-                compact: true,
-                onRetry: () => ref.invalidate(topTradesProvider),
-              ),
-            ],
-          ),
-        );
-      },
-
-      data: (data) {
-        final trades = data.isEmpty
-            ? [
-                TradeSetup(
-                  name: 'NSE',
-                  symbol: 'NIFTY 50',
-                  score: 50,
-                  horizon: 'Intraday',
-                  signals: 'Market sideways / no clear edge',
-                  verdict: TradeVerdict.watch,
-                ),
-              ]
-            : data;
-
-        // Sort by score descending and take top 3
-        final sorted = List<TradeSetup>.from(trades)
-          ..sort((a, b) => b.score.compareTo(a.score));
-        final displayList = sorted.sublist(0, min(3, sorted.length));
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screenPadding,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Top Trade Setups", style: AppTextTheme.size20Bold),
-                  const SizedBox(height: 2),
-                  Text(
-                    "Highest-confidence signals for today",
-                    style: AppTextTheme.size14Normal.copyWith(
-                      color: AppColors.grey,
-                    ),
+          const SizedBox(height: AppSpacing.itemGap),
+          trades.when(
+            loading: () => const SkeletonList(
+              count: 3,
+              itemHeight: 150,
+              padding: EdgeInsets.zero,
+            ),
+            error: (error, _) => ErrorStateView(
+              error: error,
+              compact: true,
+              onRetry: () => ref.invalidate(topTradesProvider),
+            ),
+            data: (data) {
+              if (data.isEmpty) {
+                return const AppCard(
+                  child: EmptyStateView(
+                    icon: Icons.hourglass_empty_rounded,
+                    title: 'No strong setups today',
+                    message:
+                        'Nothing passed the filters. Check back after the next session.',
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.itemGap),
-
-            // Trade cards — vertical list
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screenPadding,
-              ),
-              child: Column(
-                children: displayList
-                    .map(
-                      (trade) => Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: AppSpacing.itemGap,
-                        ),
-                        child: TradeCard(trade: trade),
+                );
+              }
+              final top = (List<TradeSetup>.of(
+                data,
+              )..sort((a, b) => b.score.compareTo(a.score))).take(3).toList();
+              return Column(
+                children: [
+                  for (final (i, trade) in top.indexed)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: AppSpacing.itemGap,
                       ),
-                    )
-                    .toList(),
-              ),
-            ),
-
-            // See All button
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screenPadding,
-              ),
-              child: _SeeAllButton(
-                label: 'See All Trade Setups',
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    CupertinoPageRoute(
-                      builder: (context) => const AllTradesScreen(),
+                      child: TradeCard(
+                        trade: trade,
+                      ).entrance(context, index: i),
                     ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sectionGap),
-          ],
-        );
-      },
+                ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
 
+/// One scored trade setup: score ring, verdict, reasons and levels.
 class TradeCard extends StatelessWidget {
   final TradeSetup trade;
 
   const TradeCard({super.key, required this.trade});
 
-  Color _verdictColor(TradeVerdict v) {
-    switch (v) {
-      case TradeVerdict.buy:
-        return AppColors.green;
-      case TradeVerdict.watch:
-        return AppColors.yellow;
-      case TradeVerdict.avoid:
-        return AppColors.redLight;
-    }
-  }
+  static (String, SignalKind) verdictOf(TradeVerdict v) => switch (v) {
+    TradeVerdict.buy => ('Buy', SignalKind.bullish),
+    TradeVerdict.watch => ('Watch', SignalKind.neutral),
+    TradeVerdict.avoid => ('Avoid', SignalKind.bearish),
+  };
 
-  IconData _verdictIcon(TradeVerdict v) {
-    switch (v) {
-      case TradeVerdict.buy:
-        return Icons.trending_up_rounded;
-      case TradeVerdict.watch:
-        return Icons.remove_red_eye_outlined;
-      case TradeVerdict.avoid:
-        return Icons.block_rounded;
-    }
+  /// Reward ÷ risk, when entry, target and stop make sense.
+  double? get riskReward {
+    final e = trade.entry, tg = trade.target, s = trade.stopLoss;
+    if (e == null || tg == null || s == null) return null;
+    final risk = e - s;
+    final reward = tg - e;
+    if (risk <= 0 || reward <= 0) return null;
+    return reward / risk;
   }
 
   @override
   Widget build(BuildContext context) {
-    final color = _verdictColor(trade.verdict);
-    final double progress = (trade.score.clamp(0, 100) / 100).toDouble();
+    final p = context.palette;
+    final t = context.type;
+    final (label, kind) = verdictOf(trade.verdict);
+    final color = switch (kind) {
+      SignalKind.bullish => p.gain,
+      SignalKind.neutral => p.warn,
+      SignalKind.bearish => p.loss,
+    };
+    final rr = riskReward;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: AppDecorations.card(),
+    return AppCard(
+      glow: trade.verdict == TradeVerdict.buy ? p.gain : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: name + verdict chip
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _ScoreRing(score: trade.score, color: color),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(trade.name, style: AppTextTheme.size18Bold),
-                    const SizedBox(height: 4),
                     Text(
-                      trade.symbol,
-                      style: AppTextTheme.size14Normal.copyWith(
-                        color: AppColors.grey,
-                      ),
+                      trade.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.titleSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${trade.symbol}  ·  ${trade.horizon}'
+                      '${trade.source == TradeSource.fallback ? '  ·  snapshot' : ''}',
+                      style: t.dim(t.caption),
                     ),
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: AppDecorations.chip(color: color),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(_verdictIcon(trade.verdict), size: 14, color: color),
-                    const SizedBox(width: 4),
-                    Text(
-                      trade.verdict.name.toUpperCase(),
-                      style: AppTextTheme.size12Bold.copyWith(color: color),
-                    ),
-                  ],
-                ),
-              ),
+              SignalBadge(label: label, kind: kind),
             ],
           ),
-          const SizedBox(height: AppSpacing.itemGap),
-
-          // Tags row: horizon + confidence
+          const SizedBox(height: 12),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Tag(label: trade.horizon, icon: Icons.schedule_rounded),
-              const SizedBox(width: AppSpacing.innerGap),
-              _Tag(
-                label: 'Confidence ${trade.score}%',
-                icon: Icons.bolt_rounded,
-              ),
+              Icon(Icons.insights_rounded, size: 16, color: p.textDim),
+              const SizedBox(width: 8),
+              Expanded(child: Text(trade.signals, style: t.dim(t.bodySmall))),
             ],
           ),
-          const SizedBox(height: AppSpacing.itemGap),
-
-          // Confidence bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: progress,
-              backgroundColor: AppColors.chipBackground,
-              valueColor: AlwaysStoppedAnimation<Color>(color),
-              minHeight: 4,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.itemGap),
-
-          // Signals text
-          Text(
-            trade.signals,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextTheme.size14Normal.copyWith(
-              color: AppColors.darkGrey,
-            ),
-          ),
-
-          // Entry / Target / Stop Loss row
-          if (trade.entry != null ||
-              trade.target != null ||
-              trade.stopLoss != null) ...[
-            const SizedBox(height: AppSpacing.itemGap),
+          if (trade.entry != null) ...[
+            const SizedBox(height: 12),
             Row(
               children: [
-                if (trade.entry != null)
-                  Expanded(
-                    child: _LevelPill(
-                      label: 'Entry',
-                      value: '₹${trade.entry!.toStringAsFixed(0)}',
-                      color: AppColors.primaryPurple,
-                    ),
+                _Level(label: 'Entry', value: trade.entry, color: p.text),
+                _Level(label: 'Target', value: trade.target, color: p.gain),
+                _Level(label: 'Stop', value: trade.stopLoss, color: p.loss),
+                if (rr != null)
+                  _Level(
+                    label: 'Reward : risk',
+                    text: '${rr.toStringAsFixed(1)} : 1',
+                    color: p.primaryText,
                   ),
-                if (trade.target != null) ...[
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _LevelPill(
-                      label: 'Target',
-                      value: '₹${trade.target!.toStringAsFixed(0)}',
-                      color: AppColors.green,
-                    ),
-                  ),
-                ],
-                if (trade.stopLoss != null) ...[
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _LevelPill(
-                      label: 'SL',
-                      value: '₹${trade.stopLoss!.toStringAsFixed(0)}',
-                      color: AppColors.redLight,
-                    ),
-                  ),
-                ],
               ],
             ),
           ],
@@ -287,107 +172,108 @@ class TradeCard extends StatelessWidget {
   }
 }
 
-class _Tag extends StatelessWidget {
+class _Level extends StatelessWidget {
   final String label;
-  final IconData icon;
-
-  const _Tag({required this.label, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: AppDecorations.metricPill(),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: AppColors.grey),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: AppTextTheme.size12Normal.copyWith(
-              color: AppColors.darkGrey,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LevelPill extends StatelessWidget {
-  final String label;
-  final String value;
+  final double? value;
+  final String? text;
   final Color color;
 
-  const _LevelPill({
+  const _Level({
     required this.label,
-    required this.value,
+    this.value,
+    this.text,
     required this.color,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: color.withValues(alpha: 0.15)),
-      ),
+    final t = context.type;
+    return Expanded(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: AppTextTheme.size10Normal.copyWith(
-              color: color.withValues(alpha: 0.7),
+          Text(label, style: t.dim(t.caption), maxLines: 1),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              text ?? Fmt.decimal(value),
+              style: t.numSmall.copyWith(color: color),
             ),
           ),
-          const SizedBox(height: 2),
-          Text(value, style: AppTextTheme.size12Bold.copyWith(color: color)),
         ],
       ),
     );
   }
 }
 
-class _SeeAllButton extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
+/// Circular score out of 100 that fills in on first build.
+class _ScoreRing extends StatelessWidget {
+  final int score;
+  final Color color;
 
-  const _SeeAllButton({required this.label, required this.onTap});
+  const _ScoreRing({required this.score, required this.color});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.chip),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.chip),
-          border: Border.all(color: AppColors.cardBorder),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              label,
-              style: AppTextTheme.size14Bold.copyWith(
-                color: AppColors.primaryPurple,
+    final p = context.palette;
+    return Semantics(
+      label: 'Score $score out of 100',
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: 48,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(
+            begin: context.reduceMotion ? score / 100 : 0,
+            end: score / 100,
+          ),
+          duration: Motion.of(context, const Duration(milliseconds: 800)),
+          curve: Motion.emphasized,
+          builder: (context, v, _) => CustomPaint(
+            painter: _RingPainter(v, color, p.surfaceHi),
+            child: Center(
+              child: Text(
+                '$score',
+                style: context.type.numSmall.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
-            const SizedBox(width: 6),
-            Icon(
-              Icons.arrow_forward_rounded,
-              size: 16,
-              color: AppColors.primaryPurple,
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+class _RingPainter extends CustomPainter {
+  final double value;
+  final Color color;
+  final Color track;
+
+  _RingPainter(this.value, this.color, this.track);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 4.5;
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, 0, 2 * math.pi, false, paint..color = track);
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      2 * math.pi * value,
+      false,
+      paint..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.value != value || old.color != color;
 }

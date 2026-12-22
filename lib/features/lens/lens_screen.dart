@@ -1,9 +1,14 @@
 import 'dart:io';
-import '/core/export.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+
+import '/core/ui/ui.dart';
 import 'data/chart_lens_repository.dart';
 
+/// Chart Lens: pick a chart screenshot and get an AI read of trend, signal,
+/// risks and a suggested action.
 class LensScreen extends StatefulWidget {
   const LensScreen({super.key});
 
@@ -11,813 +16,609 @@ class LensScreen extends StatefulWidget {
   State<LensScreen> createState() => _LensScreenState();
 }
 
-class _LensState {
-  final File? image;
-  final bool loading;
-  final int loadingStep;
-  final Map<String, dynamic>? parsedResult;
-  final String? rawFallback;
-
-  _LensState({
-    this.image,
-    this.loading = false,
-    this.loadingStep = 0,
-    this.parsedResult,
-    this.rawFallback,
-  });
-
-  _LensState copyWith({
-    File? image,
-    bool? loading,
-    int? loadingStep,
-    Map<String, dynamic>? parsedResult,
-    String? rawFallback,
-    bool clearParsedResult = false,
-    bool clearRawFallback = false,
-  }) {
-    return _LensState(
-      image: image ?? this.image,
-      loading: loading ?? this.loading,
-      loadingStep: loadingStep ?? this.loadingStep,
-      parsedResult: clearParsedResult
-          ? null
-          : (parsedResult ?? this.parsedResult),
-      rawFallback: clearRawFallback ? null : (rawFallback ?? this.rawFallback),
-    );
-  }
-}
-
 class _LensScreenState extends State<LensScreen> {
-  final ValueNotifier<_LensState> _state = ValueNotifier(_LensState());
-
   final _repository = ChartLensRepository();
 
-  @override
-  void dispose() {
-    _state.dispose();
-    super.dispose();
-  }
+  File? _image;
+  bool _loading = false;
+  int _step = 0;
+  ChartLensResult? _result;
+  Object? _error;
+
+  static const _steps = [
+    'Reading image',
+    'Spotting patterns',
+    'Writing insights',
+  ];
 
   Future<void> _pickImage() async {
     try {
-      final picker = ImagePicker();
-      final picked = await picker.pickImage(
+      final picked = await ImagePicker().pickImage(
         source: ImageSource.gallery,
         imageQuality: 80,
         maxWidth: 1200,
       );
-
       if (picked == null) return;
-
-      _state.value = _state.value.copyWith(
-        image: File(picked.path),
-        clearParsedResult: true,
-        clearRawFallback: true,
-      );
-    } catch (e) {
-      _showError("Image picker failed");
+      setState(() {
+        _image = File(picked.path);
+        _result = null;
+        _error = null;
+      });
+    } catch (_) {
+      _snack('Could not open the image picker.');
     }
   }
 
-  Future<void> _analyzeChart() async {
-    final currentState = _state.value;
-    if (currentState.image == null) return;
-
-    _state.value = currentState.copyWith(
-      loading: true,
-      loadingStep: 0,
-      clearParsedResult: true,
-      clearRawFallback: true,
-    );
-
+  Future<void> _analyze() async {
+    final image = _image;
+    if (image == null || _loading) return;
+    setState(() {
+      _loading = true;
+      _step = 0;
+      _result = null;
+      _error = null;
+    });
     try {
-      final bytes = await currentState.image!.readAsBytes();
-      _state.value = _state.value.copyWith(loadingStep: 1);
-
-      final result = await _repository.analyze(
-        bytes,
-        fileName: currentState.image!.path,
-      );
+      final bytes = await image.readAsBytes();
+      if (mounted) setState(() => _step = 1);
+      final result = await _repository.analyze(bytes, fileName: image.path);
       if (!mounted) return;
-
-      _state.value = _state.value.copyWith(
-        loadingStep: 2,
-        parsedResult: result.parsed,
-        rawFallback: result.rawText,
-        loading: false,
-      );
+      Haptics.success();
+      setState(() {
+        _step = 2;
+        _result = result;
+        _loading = false;
+      });
     } catch (e) {
       if (!mounted) return;
-      _state.value = _state.value.copyWith(loading: false);
       final (title, message) = describeError(e);
-      _showError('$title. $message');
+      _snack('$title. $message');
+      setState(() {
+        _error = e;
+        _loading = false;
+      });
     }
   }
 
-  void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-  }
+  void _reset() => setState(() {
+    _image = null;
+    _result = null;
+    _error = null;
+  });
+
+  void _snack(String msg) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<_LensState>(
-      valueListenable: _state,
-      builder: (context, state, child) {
-        return Scaffold(
-          body: Container(
-            decoration: AppDecorations.screenBackground,
-            child: SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.screenPadding),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 8),
-
-                    // Header
-                    Text('Chart Lens', style: AppTextTheme.size24Bold),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Upload a chart for instant AI analysis',
-                      style: AppTextTheme.size14Normal.copyWith(
-                        color: AppColors.grey,
-                      ),
-                    ),
-
-                    const SizedBox(height: AppSpacing.sectionGap),
-
-                    // Upload card
-                    _UploadCard(image: state.image, onPickImage: _pickImage),
-
-                    const SizedBox(height: AppSpacing.itemGap),
-
-                    // Action buttons
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _ActionButton(
-                            label: 'Upload',
-                            icon: Icons.image_rounded,
-                            onTap: _pickImage,
-                            isPrimary: false,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.itemGap),
-                        Expanded(
-                          child: _ActionButton(
-                            label: 'Analyze',
-                            icon: Icons.auto_graph_rounded,
-                            onTap: state.image != null && !state.loading
-                                ? _analyzeChart
-                                : null,
-                            isPrimary: true,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: AppSpacing.sectionGap),
-
-                    // Loading state
-                    if (state.loading)
-                      _LoadingProgress(step: state.loadingStep),
-
-                    // Parsed result cards
-                    if (state.parsedResult != null)
-                      _AnalysisResult(data: state.parsedResult!),
-
-                    // Fallback raw text
-                    if (state.rawFallback != null)
-                      _RawResult(text: state.rawFallback!),
-
-                    // Disclaimer
-                    if (state.parsedResult != null || state.rawFallback != null)
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          top: AppSpacing.sectionGap,
-                        ),
-                        child: Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.red.withValues(alpha: 0.06),
-                            borderRadius: BorderRadius.circular(AppRadius.chip),
-                            border: Border.all(
-                              color: AppColors.red.withValues(alpha: 0.12),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.info_outline,
-                                size: 16,
-                                color: AppColors.red.withValues(alpha: 0.6),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'Educational purpose only. Not financial advice.',
-                                  style: AppTextTheme.size12Normal.copyWith(
-                                    color: AppColors.darkGrey,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                    const SizedBox(height: 32),
-                  ],
-                ),
-              ),
+    final t = context.type;
+    return Scaffold(
+      body: AppBackground(
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenPadding,
+              8,
+              AppSpacing.screenPadding,
+              AppSpacing.navClearance,
             ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-// ─────────────────────────────────────────
-// Upload Card
-// ─────────────────────────────────────────
-
-class _UploadCard extends StatelessWidget {
-  final File? image;
-  final VoidCallback onPickImage;
-
-  const _UploadCard({required this.image, required this.onPickImage});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onPickImage,
-      child: Container(
-        width: double.infinity,
-        height: image != null ? null : 200,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.cardLarge),
-          border: Border.all(
-            color: image != null
-                ? AppColors.cardBorder
-                : AppColors.primaryPurple.withValues(alpha: 0.3),
-            width: image != null ? 1 : 1.5,
-          ),
-          boxShadow: AppShadows.card,
-        ),
-        child: image != null
-            ? ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.cardLarge - 1),
-                child: Image.file(
-                  image!,
-                  fit: BoxFit.contain,
-                  width: double.infinity,
-                ),
-              )
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('Chart Lens', style: t.display).entrance(context),
+              const SizedBox(height: 4),
+              Text(
+                'Upload a chart screenshot for an instant AI read',
+                style: t.dim(t.body),
+              ).entrance(context, index: 1),
+              const SizedBox(height: AppSpacing.sectionGap),
+              _ImageStage(
+                image: _image,
+                scanning: _loading,
+                onPick: _pickImage,
+              ).entrance(context, index: 2),
+              const SizedBox(height: 14),
+              Row(
                 children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryPurple.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Icon(
-                      Icons.add_photo_alternate_outlined,
-                      color: AppColors.primaryPurple,
-                      size: 28,
+                  Expanded(
+                    child: SoftButton(
+                      label: _image == null ? 'Choose chart' : 'Change',
+                      icon: Icons.photo_library_rounded,
+                      onPressed: _loading ? null : _pickImage,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Tap to upload a chart',
-                    style: AppTextTheme.size16Bold.copyWith(
-                      color: AppColors.darkGrey,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'PNG, JPG — max 5MB',
-                    style: AppTextTheme.size12Normal.copyWith(
-                      color: AppColors.grey,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: GradientButton(
+                      label: _loading ? 'Analysing' : 'Analyse',
+                      icon: Icons.auto_awesome_rounded,
+                      loading: _loading,
+                      onPressed: _image == null ? null : _analyze,
                     ),
                   ),
                 ],
-              ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────
-// Action Button
-// ─────────────────────────────────────────
-
-class _ActionButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final VoidCallback? onTap;
-  final bool isPrimary;
-
-  const _ActionButton({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-    required this.isPrimary,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isEnabled = onTap != null;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.button),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: isPrimary
-              ? (isEnabled ? AppColors.primaryPurple : AppColors.grey)
-              : Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.button),
-          border: isPrimary ? null : Border.all(color: AppColors.cardBorder),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: isPrimary ? Colors.white : AppColors.darkGrey,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: AppTextTheme.size14Bold.copyWith(
-                color: isPrimary ? Colors.white : AppColors.darkGrey,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────
-// Loading Progress
-// ─────────────────────────────────────────
-
-class _LoadingProgress extends StatelessWidget {
-  final int step;
-
-  const _LoadingProgress({required this.step});
-
-  static const _steps = [
-    'Uploading image...',
-    'Analyzing chart patterns...',
-    'Generating insights...',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: AppDecorations.card(),
-      child: Column(
-        children: List.generate(_steps.length, (i) {
-          final isActive = i == step;
-          final isDone = i < step;
-
-          return Padding(
-            padding: EdgeInsets.only(bottom: i < _steps.length - 1 ? 12 : 0),
-            child: Row(
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: isDone
-                        ? AppColors.green.withValues(alpha: 0.12)
-                        : isActive
-                        ? AppColors.primaryPurple.withValues(alpha: 0.12)
-                        : AppColors.chipBackground,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: isDone
-                      ? const Icon(
-                          Icons.check_rounded,
-                          size: 16,
-                          color: AppColors.green,
-                        )
-                      : isActive
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.primaryPurple,
-                          ),
-                        ).px(7)
-                      : Icon(Icons.circle, size: 8, color: AppColors.grey),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  _steps[i],
-                  style: AppTextTheme.size14Normal.copyWith(
-                    color: isActive
-                        ? AppColors.primaryPurple
-                        : isDone
-                        ? AppColors.green
-                        : AppColors.grey,
-                    fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────
-// Parsed Analysis Result
-// ─────────────────────────────────────────
-
-class _AnalysisResult extends StatelessWidget {
-  final Map<String, dynamic> data;
-
-  const _AnalysisResult({required this.data});
-
-  Color _trendColor(String? trend) {
-    switch (trend?.toLowerCase()) {
-      case 'bullish':
-        return AppColors.green;
-      case 'bearish':
-        return AppColors.redLight;
-      default:
-        return AppColors.secondaryViolet;
-    }
-  }
-
-  IconData _signalIcon(String? signal) {
-    switch (signal?.toLowerCase()) {
-      case 'buy':
-        return Icons.trending_up_rounded;
-      case 'sell':
-        return Icons.trending_down_rounded;
-      default:
-        return Icons.pause_circle_outline;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final trend = data['trend'] as String? ?? 'Unknown';
-    final signal = data['signal'] as String? ?? 'Wait';
-    final confidence = (data['confidence'] as num?)?.toInt() ?? 50;
-    final summary = data['summary'] as String? ?? '';
-    final risks =
-        (data['risks'] as List<dynamic>?)?.map((e) => e.toString()).toList() ??
-        [];
-    final action = data['action'] as String? ?? '';
-
-    final trendColor = _trendColor(trend);
-    final progress = confidence.clamp(0, 100) / 100.0;
-
-    return Column(
-      children: [
-        // Signal & Trend card
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.cardPadding),
-          decoration: AppDecorations.card(),
-          child: Row(
-            children: [
-              // Confidence circle
-              SizedBox(
-                width: 60,
-                height: 60,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    SizedBox(
-                      width: 60,
-                      height: 60,
-                      child: CircularProgressIndicator(
-                        value: progress,
-                        strokeWidth: 5,
-                        backgroundColor: AppColors.chipBackground,
-                        valueColor: AlwaysStoppedAnimation<Color>(trendColor),
-                      ),
-                    ),
-                    Text(
-                      '$confidence%',
-                      style: AppTextTheme.size14Bold.copyWith(
-                        color: trendColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: AppDecorations.chip(color: trendColor),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.circle, size: 8, color: trendColor),
-                              const SizedBox(width: 4),
-                              Text(
-                                trend,
-                                style: AppTextTheme.size12Bold.copyWith(
-                                  color: trendColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: AppDecorations.chip(color: trendColor),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _signalIcon(signal),
-                                size: 14,
-                                color: trendColor,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                signal,
-                                style: AppTextTheme.size12Bold.copyWith(
-                                  color: trendColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Confidence',
-                      style: AppTextTheme.size12Normal.copyWith(
-                        color: AppColors.grey,
-                      ),
-                    ),
-                  ],
-                ),
+              ).entrance(context, index: 3),
+              const SizedBox(height: AppSpacing.sectionGap),
+              AnimatedSwitcher(
+                duration: Motion.of(context, Motion.slow),
+                switchInCurve: Motion.emphasized,
+                child: _loading
+                    ? _Progress(
+                        key: const ValueKey('progress'),
+                        step: _step,
+                        steps: _steps,
+                      )
+                    : _error != null
+                    ? ErrorStateView(
+                        key: const ValueKey('error'),
+                        error: _error!,
+                        compact: true,
+                        onRetry: _analyze,
+                      )
+                    : _result?.parsed != null
+                    ? _ResultCard(
+                        key: const ValueKey('result'),
+                        data: _result!.parsed!,
+                        onReset: _reset,
+                      )
+                    : _result?.rawText != null
+                    ? AppCard(
+                        key: const ValueKey('raw'),
+                        child: Text(_result!.rawText!, style: t.body),
+                      )
+                    : const _HowItWorks(key: ValueKey('how')),
               ),
             ],
           ),
         ),
-
-        const SizedBox(height: AppSpacing.itemGap),
-
-        // Summary card
-        if (summary.isNotEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.cardPadding),
-            decoration: AppDecorations.card(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.summarize_rounded,
-                      size: 16,
-                      color: AppColors.primaryPurple,
-                    ),
-                    const SizedBox(width: 8),
-                    Text('Summary', style: AppTextTheme.size14Bold),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  summary,
-                  style: AppTextTheme.size14Normal.copyWith(
-                    color: AppColors.darkGrey,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-        const SizedBox(height: AppSpacing.itemGap),
-
-        // Action card
-        if (action.isNotEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.cardPadding),
-            decoration: AppDecorations.card(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.play_circle_outline_rounded,
-                      size: 16,
-                      color: AppColors.green,
-                    ),
-                    const SizedBox(width: 8),
-                    Text('Recommended Action', style: AppTextTheme.size14Bold),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  action,
-                  style: AppTextTheme.size14Normal.copyWith(
-                    color: AppColors.darkGrey,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-        // Risks card (collapsible)
-        if (risks.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.itemGap),
-          _CollapsibleCard(
-            title: 'Risks',
-            icon: Icons.warning_amber_rounded,
-            iconColor: AppColors.yellow,
-            children: risks
-                .map(
-                  (r) => Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.circle, size: 6, color: AppColors.yellow),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            r,
-                            style: AppTextTheme.size14Normal.copyWith(
-                              color: AppColors.darkGrey,
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-                .toList(),
-          ),
-        ],
-      ],
+      ),
     );
   }
 }
 
-// ─────────────────────────────────────────
-// Collapsible Card
-// ─────────────────────────────────────────
+/// The image area: an empty drop zone, or the chosen chart with a scan line
+/// sweeping across while analysis runs.
+class _ImageStage extends StatelessWidget {
+  final File? image;
+  final bool scanning;
+  final VoidCallback onPick;
 
-class _CollapsibleCard extends StatefulWidget {
-  final String title;
-  final IconData icon;
-  final Color iconColor;
-  final List<Widget> children;
-
-  const _CollapsibleCard({
-    required this.title,
-    required this.icon,
-    required this.iconColor,
-    required this.children,
+  const _ImageStage({
+    required this.image,
+    required this.scanning,
+    required this.onPick,
   });
 
   @override
-  State<_CollapsibleCard> createState() => _CollapsibleCardState();
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = context.type;
+
+    if (image == null) {
+      return AppCard(
+        onTap: onPick,
+        gradientBorder: true,
+        radius: AppRadius.cardLarge,
+        padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+        child: Column(
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                gradient: p.brandGradient,
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: p.glow(p.primary),
+              ),
+              child: const Icon(
+                Icons.add_photo_alternate_rounded,
+                color: Colors.white,
+                size: 34,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text('Tap to add a chart', style: t.titleSmall),
+            const SizedBox(height: 4),
+            Text(
+              'PNG or JPG screenshot from any trading app',
+              style: t.dim(t.bodySmall),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.cardLarge),
+      child: Stack(
+        children: [
+          AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Container(
+              color: p.surfaceHi,
+              child: Image.file(
+                image!,
+                fit: BoxFit.contain,
+                semanticLabel: 'Selected chart',
+              ),
+            ),
+          ),
+          if (scanning && !context.reduceMotion)
+            const Positioned.fill(child: _ScanLine()),
+        ],
+      ),
+    );
+  }
 }
 
-class _CollapsibleCardState extends State<_CollapsibleCard> {
-  final ValueNotifier<bool> _expanded = ValueNotifier(false);
+class _ScanLine extends StatefulWidget {
+  const _ScanLine();
+
+  @override
+  State<_ScanLine> createState() => _ScanLineState();
+}
+
+class _ScanLineState extends State<_ScanLine>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  )..repeat(reverse: true);
 
   @override
   void dispose() {
-    _expanded.dispose();
+    _c.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: _expanded,
-      builder: (context, expanded, child) {
-        return Container(
-          decoration: AppDecorations.card(),
-          child: Column(
+    final p = context.palette;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) => LayoutBuilder(
+        builder: (context, box) {
+          final y = Curves.easeInOut.transform(_c.value) * box.maxHeight;
+          return Stack(
             children: [
-              InkWell(
-                onTap: () => _expanded.value = !expanded,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.cardPadding),
-                  child: Row(
-                    children: [
-                      Icon(widget.icon, size: 16, color: widget.iconColor),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          widget.title,
-                          style: AppTextTheme.size14Bold,
-                        ),
-                      ),
-                      AnimatedRotation(
-                        turns: expanded ? 0.5 : 0,
-                        duration: const Duration(milliseconds: 200),
-                        child: Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: AppColors.grey,
-                        ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: math.max(0, y - 60),
+                height: math.min(60, y),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        p.accent.withValues(alpha: 0),
+                        p.accent.withValues(alpha: 0.25),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: y,
+                height: 2,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: p.accent,
+                    boxShadow: [
+                      BoxShadow(
+                        color: p.accent,
+                        blurRadius: 12,
+                        spreadRadius: 1,
                       ),
                     ],
                   ),
                 ),
               ),
-              if (expanded)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.cardPadding,
-                    0,
-                    AppSpacing.cardPadding,
-                    AppSpacing.cardPadding,
-                  ),
-                  child: Column(children: widget.children),
-                ),
             ],
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
 
-// ─────────────────────────────────────────
-// Raw Fallback Result
-// ─────────────────────────────────────────
+class _Progress extends StatelessWidget {
+  final int step;
+  final List<String> steps;
 
-class _RawResult extends StatelessWidget {
-  final String text;
-
-  const _RawResult({required this.text});
+  const _Progress({super.key, required this.step, required this.steps});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: AppDecorations.card(),
+    final p = context.palette;
+    final t = context.type;
+    return AppCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                Icons.auto_awesome,
-                size: 16,
-                color: AppColors.primaryPurple,
+          for (final (i, label) in steps.indexed)
+            Padding(
+              padding: EdgeInsets.only(bottom: i == steps.length - 1 ? 0 : 12),
+              child: Row(
+                children: [
+                  SizedBox.square(
+                    dimension: 22,
+                    child: i < step
+                        ? Icon(
+                            Icons.check_circle_rounded,
+                            color: p.gain,
+                            size: 22,
+                          )
+                        : i == step
+                        ? CircularProgressIndicator(
+                            strokeWidth: 2.4,
+                            color: p.primaryText,
+                          )
+                        : Icon(
+                            Icons.circle_outlined,
+                            color: p.border,
+                            size: 22,
+                          ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(label, style: i <= step ? t.body : t.dim(t.body)),
+                ],
               ),
-              const SizedBox(width: 8),
-              Text('AI Analysis', style: AppTextTheme.size16Bold),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            text,
-            style: AppTextTheme.size14Normal.copyWith(
-              height: 1.5,
-              color: AppColors.darkGrey,
             ),
-          ),
         ],
       ),
+    );
+  }
+}
+
+class _ResultCard extends StatelessWidget {
+  final Map<String, dynamic> data;
+  final VoidCallback onReset;
+
+  const _ResultCard({super.key, required this.data, required this.onReset});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = context.type;
+    final trend = data['trend']?.toString() ?? 'Unknown';
+    final signal = data['signal']?.toString() ?? 'Wait';
+    final confidence = ((data['confidence'] as num?)?.toInt() ?? 50).clamp(
+      0,
+      100,
+    );
+    final summary = data['summary']?.toString() ?? '';
+    final action = data['action']?.toString() ?? '';
+    final risks =
+        (data['risks'] as List?)?.map((e) => e.toString()).toList() ??
+        const <String>[];
+
+    SignalKind kindOf(String s) => switch (s.toLowerCase()) {
+      'bullish' || 'buy' => SignalKind.bullish,
+      'bearish' || 'sell' => SignalKind.bearish,
+      _ => SignalKind.neutral,
+    };
+    final trendKind = kindOf(trend);
+    final color = switch (trendKind) {
+      SignalKind.bullish => p.gain,
+      SignalKind.bearish => p.loss,
+      SignalKind.neutral => p.warn,
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppCard(
+          gradientBorder: true,
+          glow: color,
+          radius: AppRadius.cardLarge,
+          child: Row(
+            children: [
+              _ConfidenceRing(value: confidence, color: color),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('AI read', style: t.dim(t.label)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        SignalBadge(label: trend, kind: trendKind),
+                        SignalBadge(label: signal, kind: kindOf(signal)),
+                      ],
+                    ),
+                    if (summary.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Text(summary, style: t.bodySmall),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ).entrance(context),
+        if (action.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          AppCard(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IconTile(icon: Icons.flag_rounded, color: p.accent),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Suggested approach', style: t.titleSmall),
+                      const SizedBox(height: 4),
+                      Text(action, style: t.dim(t.bodySmall)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ).entrance(context, index: 1),
+        ],
+        if (risks.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.warning_amber_rounded, color: p.warn, size: 20),
+                    const SizedBox(width: 8),
+                    Text('Risks to watch', style: t.titleSmall),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                for (final r in risks)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 7),
+                          child: Container(
+                            width: 5,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: p.warn,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(r, style: t.bodySmall)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ).entrance(context, index: 2),
+        ],
+        const SizedBox(height: 12),
+        Text(
+          'AI reads can be wrong. Confirm with your own analysis; this is not '
+          'financial advice.',
+          style: t.dim(t.caption),
+        ),
+        const SizedBox(height: 12),
+        SoftButton(
+          label: 'Analyse another chart',
+          icon: Icons.refresh_rounded,
+          onPressed: onReset,
+        ),
+      ],
+    );
+  }
+}
+
+class _ConfidenceRing extends StatelessWidget {
+  final int value;
+  final Color color;
+
+  const _ConfidenceRing({required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = context.type;
+    return Semantics(
+      label: 'Confidence $value percent',
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: 84,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(
+            begin: context.reduceMotion ? value / 100 : 0,
+            end: value / 100,
+          ),
+          duration: Motion.of(context, const Duration(milliseconds: 900)),
+          curve: Motion.emphasized,
+          builder: (context, v, _) => Stack(
+            fit: StackFit.expand,
+            children: [
+              CircularProgressIndicator(
+                value: v,
+                strokeWidth: 7,
+                strokeCap: StrokeCap.round,
+                color: color,
+                backgroundColor: p.surfaceHi,
+              ),
+              Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${(v * 100).round()}%',
+                      style: t.num.copyWith(color: color),
+                    ),
+                    Text(
+                      'confidence',
+                      style: t.dim(t.caption.copyWith(fontSize: 9)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HowItWorks extends StatelessWidget {
+  const _HowItWorks({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.type;
+    const steps = [
+      (
+        Icons.screenshot_monitor_rounded,
+        'Screenshot a chart',
+        'Any timeframe, from any app',
+      ),
+      (
+        Icons.auto_awesome_rounded,
+        'Let the AI read it',
+        'Trend, signal and confidence',
+      ),
+      (Icons.school_rounded, 'Learn from it', 'Risks and a suggested approach'),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('How it works', style: t.title),
+        const SizedBox(height: 12),
+        for (final (i, s) in steps.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              children: [
+                IconTile(icon: s.$1),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(s.$2, style: t.titleSmall),
+                      Text(s.$3, style: t.dim(t.bodySmall)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ).entrance(context, index: i + 4),
+      ],
     );
   }
 }

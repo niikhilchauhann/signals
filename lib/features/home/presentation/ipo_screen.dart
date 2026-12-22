@@ -1,75 +1,132 @@
-import '/features/algorithm_engine/data/models/ipo_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
-import '/core/export.dart';
+import '/core/ui/ui.dart';
+import '/features/algorithm_engine/data/models/ipo_model.dart';
 import '../../algorithm_engine/data/providers/other_assets_provider.dart';
+import 'widgets/ipos_widget.dart';
 
-class IpoScreen extends ConsumerWidget {
+/// IPO tracker: upcoming, open, listed and closed IPOs.
+class IpoScreen extends ConsumerStatefulWidget {
   const IpoScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<IpoScreen> createState() => _IpoScreenState();
+}
+
+class _IpoScreenState extends ConsumerState<IpoScreen> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final ipoAsync = ref.watch(ipoProvider);
     final filter = ref.watch(ipoFilterProvider);
-    final search = ref.watch(searchProvider);
-    final sortLatest = ref.watch(sortProvider);
+    final query = ref.watch(searchProvider);
+    final latestFirst = ref.watch(sortProvider);
+    final lists = ipoAsync.value;
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFF8FAFF), Color(0xFFEFF3FF)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
+      body: AppBackground(
         child: SafeArea(
           child: Column(
             children: [
-              _Header(
-                sortLatest: sortLatest,
-                onToggleSort: () {
-                  ref.read(sortProvider.notifier).state = !sortLatest;
-                },
+              PageHeader(
+                title: 'IPO tracker',
+                subtitle: 'Mainboard and SME issues',
+                trailing: CircleIconButton(
+                  icon: latestFirst ? Icons.south_rounded : Icons.north_rounded,
+                  tooltip: latestFirst
+                      ? 'Latest first. Show oldest first'
+                      : 'Oldest first. Show latest first',
+                  onPressed: () =>
+                      ref.read(sortProvider.notifier).state = !latestFirst,
+                ),
               ),
-              const _SearchBar(),
-              _FilterChips(selected: filter),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.screenPadding,
+                ),
+                child: AppSearchField(
+                  controller: _search,
+                  hint: 'Search name or symbol',
+                  onChanged: (v) => ref.read(searchProvider.notifier).state = v,
+                ),
+              ),
+              const SizedBox(height: 12),
+              AppChipBar<String>(
+                selected: filter,
+                onSelected: (f) =>
+                    ref.read(ipoFilterProvider.notifier).state = f,
+                options: [
+                  ChipOption(
+                    'upcoming',
+                    'Upcoming ${lists?.upcoming.length ?? ''}'.trim(),
+                    icon: Icons.schedule_rounded,
+                  ),
+                  ChipOption(
+                    'active',
+                    'Open ${lists?.active.length ?? ''}'.trim(),
+                    icon: Icons.bolt_rounded,
+                  ),
+                  ChipOption(
+                    'listed',
+                    'Listed ${lists?.listed.length ?? ''}'.trim(),
+                    icon: Icons.verified_rounded,
+                  ),
+                  ChipOption(
+                    'closed',
+                    'Closed ${lists?.closed.length ?? ''}'.trim(),
+                    icon: Icons.lock_clock_rounded,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
               Expanded(
                 child: ipoAsync.when(
-                  data: (ipo) {
-                    final list = _applyFilter(ipo, filter, search, sortLatest);
-
-                    return CustomScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      slivers: [
-                        SliverToBoxAdapter(child: _StatsRow(ipo: ipo)),
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                          sliver: SliverList(
-                            delegate: SliverChildBuilderDelegate((
-                              context,
-                              index,
-                            ) {
-                              return Padding(
-                                padding: EdgeInsets.only(
-                                  bottom: index == list.length - 1 ? 0 : 12,
-                                ),
-                                child: _IpoCard(item: list[index]),
-                              );
-                            }, childCount: list.length),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
+                  loading: () => const SingleChildScrollView(
+                    padding: EdgeInsets.only(top: 8),
+                    child: SkeletonList(count: 4, itemHeight: 190),
+                  ),
                   error: (e, _) => ErrorStateView(
                     error: e,
                     onRetry: () => ref.invalidate(ipoProvider),
                   ),
+                  data: (ipo) {
+                    final list = applyIpoFilter(
+                      ipo,
+                      filter,
+                      query,
+                      latestFirst,
+                    );
+                    if (list.isEmpty) {
+                      return const EmptyStateView(
+                        icon: Icons.event_busy_rounded,
+                        title: 'Nothing here yet',
+                        message: 'No IPOs match this filter right now.',
+                      );
+                    }
+                    return ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.screenPadding,
+                        8,
+                        AppSpacing.screenPadding,
+                        32,
+                      ),
+                      itemCount: list.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppSpacing.itemGap),
+                      itemBuilder: (context, i) => _IpoDetailCard(
+                        item: list[i],
+                      ).entrance(context, index: i),
+                    );
+                  },
                 ),
               ),
             ],
@@ -80,293 +137,72 @@ class IpoScreen extends ConsumerWidget {
   }
 }
 
-class _Header extends StatelessWidget {
-  final bool sortLatest;
-  final VoidCallback onToggleSort;
-
-  const _Header({required this.sortLatest, required this.onToggleSort});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
-      child: Row(
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('IPO Tracker', style: AppTextTheme.size24Bold),
-              const SizedBox(height: 4),
-            ],
-          ),
-          const Spacer(),
-          IconButton(
-            onPressed: onToggleSort,
-            tooltip: sortLatest ? 'Sort: Latest first' : 'Sort: Oldest first',
-            icon: CircleAvatar(
-              backgroundColor: Colors.white,
-              child: Icon(
-                sortLatest ? Icons.south_rounded : Icons.north_rounded,
-                color: AppColors.primaryPurple,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// 🔍 Search Bar
-class _SearchBar extends ConsumerWidget {
-  const _SearchBar();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: TextField(
-        decoration: InputDecoration(
-          hintText: "Search by name or symbol",
-          prefixIcon: const Icon(Icons.search),
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFFE3E7F3)),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFFE3E7F3)),
-          ),
-        ),
-        onChanged: (val) => ref.read(searchProvider.notifier).state = val,
-      ),
-    );
-  }
-}
-
-// 🎯 Filter Chips
-class _FilterChips extends ConsumerWidget {
-  final String selected;
-
-  const _FilterChips({required this.selected});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final filters = [
-      ('upcoming', Icons.watch_later_rounded),
-      ('active', Icons.trending_up_rounded),
-      ('listed', Icons.check_circle_rounded),
-      ('closed', Icons.lock_clock_rounded),
-    ];
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-      child: Row(
-        children: filters.map((f) {
-          final isSelected = selected == f.$1;
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: ChoiceChip(
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    f.$2,
-                    size: 16,
-                    color: isSelected ? Colors.white : AppColors.darkGrey,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(f.$1.toUpperCase()),
-                ],
-              ),
-              selected: isSelected,
-              selectedColor: AppColors.primaryPurple,
-              backgroundColor: Colors.white,
-              labelStyle: AppTextTheme.size12Bold.copyWith(
-                color: isSelected ? Colors.white : AppColors.darkGrey,
-              ),
-              side: BorderSide(
-                color: isSelected
-                    ? AppColors.primaryPurple
-                    : const Color(0xFFE3E7F3),
-              ),
-              onSelected: (_) =>
-                  ref.read(ipoFilterProvider.notifier).state = f.$1,
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
-
-// 🧠 Filter Logic
-List<IPOModel> _applyFilter(
+/// Filters by status and search text, then sorts by listing date. Returns a
+/// new list; the provider's cached lists are never mutated.
+List<IPOModel> applyIpoFilter(
   IpoList ipo,
   String filter,
   String search,
-  bool latest,
+  bool latestFirst,
 ) {
-  List<IPOModel> list;
-
-  switch (filter) {
-    case 'active':
-      list = ipo.active;
-      break;
-    case 'listed':
-      list = ipo.listed;
-      break;
-    case 'closed':
-      list = ipo.closed;
-      break;
-    default:
-      list = ipo.upcoming;
-  }
-
-  if (search.isNotEmpty) {
-    list = list
-        .where(
-          (e) =>
-              e.name.toLowerCase().contains(search.toLowerCase()) ||
-              e.symbol.toLowerCase().contains(search.toLowerCase()),
-        )
-        .toList();
-  }
-
+  final source = switch (filter) {
+    'active' => ipo.active,
+    'listed' => ipo.listed,
+    'closed' => ipo.closed,
+    _ => ipo.upcoming,
+  };
+  final q = search.toLowerCase();
+  final list = source
+      .where(
+        (e) =>
+            q.isEmpty ||
+            e.name.toLowerCase().contains(q) ||
+            e.symbol.toLowerCase().contains(q),
+      )
+      .toList();
   list.sort((a, b) {
-    final aDate = a.listingDate ?? DateTime(2000);
-    final bDate = b.listingDate ?? DateTime(2000);
-    return latest ? bDate.compareTo(aDate) : aDate.compareTo(bDate);
+    final aDate = a.listingDate ?? a.biddingEndDate ?? DateTime(2000);
+    final bDate = b.listingDate ?? b.biddingEndDate ?? DateTime(2000);
+    return latestFirst ? bDate.compareTo(aDate) : aDate.compareTo(bDate);
   });
-
   return list;
 }
 
-class _StatsRow extends StatelessWidget {
-  final IpoList ipo;
-
-  const _StatsRow({required this.ipo});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
-      child: Row(
-        children: [
-          _StatCard(
-            label: 'Upco..',
-            value: ipo.upcoming.length,
-            color: AppColors.primaryPurple,
-            icon: Icons.schedule_rounded,
-          ),
-          const SizedBox(width: 10),
-          _StatCard(
-            label: 'Active',
-            value: ipo.active.length,
-            color: AppColors.green,
-            icon: Icons.bolt_rounded,
-          ),
-          const SizedBox(width: 10),
-          _StatCard(
-            label: 'Listed',
-            value: ipo.listed.length,
-            color: AppColors.secondaryViolet,
-            icon: Icons.check_circle_rounded,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final String label;
-  final int value;
-  final Color color;
-  final IconData icon;
-
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE3E7F3)),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 8,
-              offset: Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: color.withValues(alpha: 0.15),
-              child: Icon(icon, color: color, size: 18),
-            ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('$value', style: AppTextTheme.size18Bold),
-                Text(
-                  label,
-                  style: AppTextTheme.size12Normal.copyWith(
-                    color: AppColors.grey,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _IpoCard extends StatelessWidget {
+class _IpoDetailCard extends StatelessWidget {
   final IPOModel item;
 
-  const _IpoCard({required this.item});
+  const _IpoDetailCard({required this.item});
+
+  static String _date(DateTime? d) =>
+      d == null ? '—' : DateFormat('d MMM yy').format(d);
+
+  static String _range(DateTime? a, DateTime? b) {
+    if (a == null && b == null) return '—';
+    final f = DateFormat('d MMM');
+    return '${a == null ? '?' : f.format(a)} – ${b == null ? '?' : f.format(b)}';
+  }
+
+  String get _band {
+    if (item.minPrice != null && item.maxPrice != null) {
+      return '₹${Fmt.whole(item.minPrice)}–${Fmt.whole(item.maxPrice)}';
+    }
+    if (item.issuePrice != null) return Fmt.price(item.issuePrice);
+    return '—';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = _statusColor(item.status);
-    final boardColor = item.isSme ? AppColors.hotPink : AppColors.primaryPurple;
+    final p = context.palette;
+    final t = context.type;
+    final statusColor = switch (item.status) {
+      Status.active => p.gain,
+      Status.upcoming => p.accent,
+      Status.listed => p.primaryText,
+      Status.closed => p.textDim,
+    };
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFFFFFF), Color(0xFFF3F6FF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE3E7F3)),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 12,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
+    return AppCard(
+      glow: item.status == Status.active ? p.gain : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -377,222 +213,137 @@ class _IpoCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.name, style: AppTextTheme.size18Bold),
-                    const SizedBox(height: 4),
                     Text(
-                      item.symbol,
-                      style: AppTextTheme.size14Normal.copyWith(
-                        color: AppColors.grey,
-                      ),
+                      item.name,
+                      style: t.titleSmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 2),
+                    Text(item.symbol, style: t.dim(t.caption)),
                   ],
                 ),
               ),
-              _Chip(label: item.status.label, color: statusColor),
               const SizedBox(width: 8),
-              _Chip(label: item.isSme ? 'SME' : 'Mainboard', color: boardColor),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              _Metric(
-                label: 'Bidding',
-                value: _dateRange(item.biddingStartDate, item.biddingEndDate),
-              ),
-              _Metric(label: 'Listing', value: _formatDate(item.listingDate)),
-              _Metric(label: 'Price Band', value: _priceBand(item)),
-              _Metric(
-                label: 'Lot Size',
-                value: item.lotSize != null ? '${item.lotSize} shares' : '—',
+              _Pill(label: item.status.label, color: statusColor),
+              const SizedBox(width: 6),
+              _Pill(
+                label: item.isSme ? 'SME' : 'MAIN',
+                color: item.isSme ? p.accent : p.primaryText,
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEFF2FB),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.trending_up_rounded, color: statusColor, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    item.additionalText.isNotEmpty
-                        ? item.additionalText
-                        : 'No highlights shared yet.',
-                    style: AppTextTheme.size14Normal.copyWith(
-                      color: AppColors.darkGrey,
-                    ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Row(
             children: [
-              _SentimentPill(label: 'GMP', value: item.gmp ?? '—'),
-              const SizedBox(width: 8),
-              _SentimentPill(
-                label: 'Sentiment',
-                value: item.sentiment ?? 'Neutral',
+              Expanded(
+                child: _Metric(
+                  'Bidding',
+                  _range(item.biddingStartDate, item.biddingEndDate),
+                ),
               ),
-              const SizedBox(width: 8),
-              _SentimentPill(
-                label: 'Confidence',
-                value: item.confidence ?? '—',
-              ),
-              const Spacer(),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 16,
-                color: AppColors.grey,
+              Expanded(child: _Metric('Listing', _date(item.listingDate))),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: _Metric('Price band', _band)),
+              Expanded(
+                child: _Metric(
+                  'Lot size',
+                  item.lotSize != null ? '${item.lotSize} shares' : '—',
+                ),
               ),
             ],
           ),
+          if (item.additionalText.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              item.additionalText,
+              style: t.dim(t.bodySmall),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+          if (item.gmp != null ||
+              item.sentiment != null ||
+              item.listingGains != null) ...[
+            const SizedBox(height: 12),
+            Divider(color: p.border),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                if (item.listingGains != null) ...[
+                  Text('Listing gain ', style: t.dim(t.caption)),
+                  ChangePill(item.listingGains, compact: true),
+                ] else ...[
+                  Text('GMP ', style: t.dim(t.caption)),
+                  Text(
+                    item.gmp ?? IpoAIAnalysis.gmpUnavailable,
+                    style: t.numSmall,
+                  ),
+                ],
+                const Spacer(),
+                if (item.sentiment != null)
+                  SignalBadge(
+                    label: item.sentiment!,
+                    kind: IpoCard.sentimentKind(item.sentiment),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _Chip extends StatelessWidget {
+class _Pill extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _Chip({required this.label, required this.color});
+  const _Pill({required this.label, required this.color});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: context.palette.tint(color),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text(
+      label,
+      style: context.type.caption.copyWith(
+        color: color,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0.6,
       ),
-      child: Text(label, style: AppTextTheme.size12Bold.copyWith(color: color)),
-    );
-  }
+    ),
+  );
 }
 
 class _Metric extends StatelessWidget {
   final String label;
   final String value;
 
-  const _Metric({required this.label, required this.value});
+  const _Metric(this.label, this.value);
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE3E7F3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: AppTextTheme.size12Normal.copyWith(color: AppColors.grey),
-          ),
-          const SizedBox(height: 6),
-          Text(value, style: AppTextTheme.size14Bold),
-        ],
-      ),
+    final t = context.type;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: t.dim(t.caption)),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: t.numSmall,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
-}
-
-class _SentimentPill extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _SentimentPill({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _sentimentColor(value);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: AppTextTheme.size12Normal.copyWith(
-              color: color.withValues(alpha: 0.8),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(value, style: AppTextTheme.size12Bold.copyWith(color: color)),
-        ],
-      ),
-    );
-  }
-}
-
-Color _statusColor(Status status) {
-  switch (status) {
-    case Status.active:
-      return AppColors.green;
-    case Status.listed:
-      return AppColors.secondaryViolet;
-    case Status.closed:
-      return AppColors.grey;
-    case Status.upcoming:
-      return AppColors.primaryPurple;
-  }
-}
-
-Color _sentimentColor(String? sentiment) {
-  switch (sentiment?.toLowerCase()) {
-    case 'positive':
-    case 'bullish':
-      return AppColors.green;
-    case 'negative':
-    case 'bearish':
-      return AppColors.redLight;
-    default:
-      return AppColors.secondaryViolet;
-  }
-}
-
-String _formatDate(DateTime? date) {
-  if (date == null) return '—';
-  return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-}
-
-String _dateRange(DateTime? start, DateTime? end) {
-  final startStr = _formatDate(start);
-  final endStr = _formatDate(end);
-  if (startStr == '—' && endStr == '—') return 'TBA';
-  if (startStr != '—' && endStr != '—') return '$startStr → $endStr';
-  return startStr != '—' ? startStr : endStr;
-}
-
-String _priceBand(IPOModel item) {
-  if (item.minPrice != null && item.maxPrice != null) {
-    return '${item.minPrice!.toStringAsFixed(0)} - ${item.maxPrice!.toStringAsFixed(0)}';
-  }
-  if (item.issuePrice != null) {
-    return 'Rs ${item.issuePrice!.toStringAsFixed(0)}';
-  }
-  return '—';
 }

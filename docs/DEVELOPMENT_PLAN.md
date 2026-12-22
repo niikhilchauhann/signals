@@ -255,6 +255,30 @@ Each phase is self-contained and ends in a shippable, tested build. The **prompt
 - Onboarding (3 screens: experience level, interests, risk appetite) and a splash screen.
 - Golden tests for key components.
 
+**Status (22 Dec 2026, branch `phase-1-design-system`):**
+
+- **Done:**
+  - Design system (`AppPalette`, `AppTypography`, `AppTheme`) with dark and light themes. The choice is saved, defaults to dark and can follow the system.
+  - Inter and Space Grotesk bundled offline, with their OFL licences registered.
+  - Component library in `lib/core/ui/`.
+  - Every screen redesigned. Old `AppColors`, `AppTextTheme` and 30 unused template files removed, along with 9 unused packages.
+  - Splash, 3-step onboarding, floating nav bar, Appearance setting.
+  - Motion respects reduce-motion; haptics on taps.
+  - Dark native launch screen.
+  - Tests: 46 contrast checks, component and settings tests, 2 golden sheets.
+- **Token changes from section 3.3,** made to pass WCAG AA (the contrast test enforces them):
+  - Fill `primary` `#6D4BFF` and text `primaryText` (dark `#A594FF`, light `#5B3DF0`).
+  - Button gradient `#5B3DF0 → #7C3AED`.
+  - Light `gain` `#047857`, light `loss` `#BE123C`, light `warn` `#92400E`.
+- **Fixed on the way:**
+  - Chart patterns were drawn upside down: the data is y-down and the painter flipped it.
+  - IPO sorting mutated the cached list.
+  - The gauge label overlapped the needle.
+- **Deferred:**
+  - Migrating to `package:material_ui`. It is a separate copy of Material, and the app's dependencies still use the framework's copy, so mixing them would split the theme.
+  - Golden files render text as placeholder blocks in tests, so they check layout and colour only. Run `flutter test --tags golden`; CI excludes them because rendering differs across operating systems.
+  - Many Learn articles are generated placeholders (one paragraph that repeats the subtitle). Write real content in Phase 5.
+
 > **Prompt (Phase 1):**
 > "Read docs/DEVELOPMENT_PLAN.md sections 1.4, 3.3 and 3.4. Do Phase 1 of Signals: implement the 'Midnight Neon' design system as Flutter ThemeData plus a ThemeExtension (dark-first, with light theme and a system-following toggle) using the exact color tokens in the plan, Inter and Space Grotesk fonts, and tabular figures for numbers. Build the component library listed in Phase 1, with golden tests. Then restyle every existing screen to use it, with no hard-coded colors left in feature code. Add the animations from section 3.4 with flutter_animate, honouring MediaQuery.disableAnimations. Add a 3-step onboarding flow stored in Hive. Keep all existing behaviour working. Verify each screen on the Pixel_8_API36 emulator in both themes, take screenshots, and check contrast is WCAG AA."
 

@@ -6,6 +6,15 @@ class MarketOverview {
   final double sellBelow;
   final String note;
 
+  /// Latest index level, if known.
+  final double? last;
+
+  /// Change versus the previous session close, in percent.
+  final double? changePercent;
+
+  /// Today's closes, oldest first, for the intraday sparkline.
+  final List<double> closes;
+
   MarketOverview({
     required this.bias,
     required this.intradayHigh,
@@ -13,7 +22,18 @@ class MarketOverview {
     required this.buyAbove,
     required this.sellBelow,
     required this.note,
+    this.last,
+    this.changePercent,
+    this.closes = const [],
   });
+
+  /// Intraday momentum from -1 (strongly down) to 1 (strongly up): the move
+  /// from today's open, where ±1% maps to the ends of the gauge.
+  double get momentum {
+    if (closes.length < 2 || closes.first == 0) return 0;
+    final pct = (closes.last - closes.first) / closes.first * 100;
+    return pct.clamp(-1.0, 1.0).toDouble();
+  }
 
   /// Derives the bias from today's candles (oldest first): bullish if the last
   /// close is more than 0.2% above the open, bearish if more than 0.2% below.
@@ -23,6 +43,7 @@ class MarketOverview {
     required List<double> highs,
     required List<double> lows,
     required List<double> closes,
+    double? previousClose,
   }) {
     if (opens.isEmpty || highs.isEmpty || lows.isEmpty || closes.isEmpty) {
       return MarketOverview(
@@ -71,6 +92,11 @@ class MarketOverview {
       buyAbove: buyAbove,
       sellBelow: sellBelow,
       note: note,
+      last: last,
+      changePercent: previousClose == null || previousClose == 0
+          ? null
+          : (last - previousClose) / previousClose * 100,
+      closes: closes,
     );
   }
 }

@@ -1,36 +1,57 @@
-import '/core/export.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
+import '/core/settings/app_settings.dart';
+import '/core/ui/ui.dart';
+import '../../algorithm_engine/data/providers/other_assets_provider.dart';
+import '../providers/home_screen_providers.dart';
 import 'widgets/indices_widget.dart';
 import 'widgets/ipos_widget.dart';
 import 'widgets/top_stocks_widget.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
+  Future<void> _refresh(WidgetRef ref) async {
+    ref.invalidate(marketOverviewProvider);
+    ref.invalidate(ipoProvider);
+    ref.invalidate(topTradesProvider);
+    try {
+      await ref.read(marketOverviewProvider.future);
+    } catch (_) {
+      // The card shows the error; the indicator just needs to finish.
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      body: Container(
-        decoration: AppDecorations.screenBackground,
+      body: AppBackground(
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          bottom: false,
+          child: RefreshIndicator(
+            onRefresh: () => _refresh(ref),
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: AppSpacing.navClearance),
               children: [
                 const SizedBox(height: 8),
-                const _HomeHeader(),
+                const _HomeHeader().entrance(context),
                 const SizedBox(height: AppSpacing.sectionGap),
-                const _SectionHeader(
-                  title: 'Market Pulse',
-                  subtitle: 'Bias, triggers, and key levels for today',
-                ).px(AppSpacing.screenPadding),
+                const Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.screenPadding,
+                  ),
+                  child: SectionHeader(
+                    title: 'Market Pulse',
+                    subtitle: 'Nifty 50 bias and key levels for today',
+                  ),
+                ).entrance(context, index: 1),
                 const SizedBox(height: AppSpacing.itemGap),
-                const MarketOverviewCard(),
-                const SizedBox(height: AppSpacing.sectionGap),
+                const MarketOverviewCard().entrance(context, index: 2),
+                const SizedBox(height: AppSpacing.sectionGap + 8),
                 const TopIPOsSection(),
-                const SizedBox(height: AppSpacing.innerGap),
+                const SizedBox(height: AppSpacing.sectionGap),
                 const TopTradesSection(),
               ],
             ),
@@ -41,95 +62,52 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _HomeHeader extends StatelessWidget {
+class _HomeHeader extends ConsumerWidget {
   const _HomeHeader();
 
   String _greeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good Morning';
-    if (hour < 17) return 'Good Afternoon';
-    return 'Good Evening';
-  }
-
-  String _formattedDate() {
-    final now = DateTime.now();
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final t = context.type;
+    final date = DateFormat('EEE, d MMM').format(DateTime.now());
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
       child: Row(
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _greeting(),
-                style: AppTextTheme.size14Normal.copyWith(
-                  color: AppColors.grey,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text('Signals', style: AppTextTheme.size24Bold),
-            ],
-          ),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(AppRadius.chip),
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.calendar_today_rounded,
-                  size: 14,
-                  color: AppColors.primaryPurple,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  _formattedDate(),
-                  style: AppTextTheme.size12Bold.copyWith(
-                    color: AppColors.darkGrey,
+                Text('${_greeting()} · $date', style: t.dim(t.bodySmall)),
+                const SizedBox(height: 2),
+                ShaderMask(
+                  shaderCallback: (r) => p.brandGradient.createShader(r),
+                  child: Text(
+                    'Signals',
+                    style: t.display.copyWith(color: Colors.white),
                   ),
                 ),
               ],
             ),
           ),
+          CircleIconButton(
+            icon: p.isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+            tooltip: p.isDark
+                ? 'Switch to light theme'
+                : 'Switch to dark theme',
+            onPressed: () => ref
+                .read(themeModeProvider.notifier)
+                .set(p.isDark ? ThemeMode.light : ThemeMode.dark),
+          ),
         ],
       ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final String subtitle;
-
-  const _SectionHeader({required this.title, required this.subtitle});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: AppTextTheme.size20Bold),
-        const SizedBox(height: AppSpacing.tinyGap),
-        Text(
-          subtitle,
-          style: AppTextTheme.size14Normal.copyWith(color: AppColors.grey),
-        ),
-      ],
     );
   }
 }
