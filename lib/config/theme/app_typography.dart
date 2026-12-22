@@ -78,11 +78,12 @@ class AppTypography extends ThemeExtension<AppTypography> {
       bodySmall: inter(13, FontWeight.w400, height: 1.45),
       label: inter(12, FontWeight.w600, height: 1.3, ls: 0.1),
       caption: inter(11, FontWeight.w500, height: 1.3, ls: 0.2),
-      numLarge: grotesk(
+      // Inter, not Space Grotesk: its "1" has a slab foot that blurs prices.
+      numLarge: inter(
         28,
         FontWeight.w700,
         height: 1.1,
-        ls: -0.5,
+        ls: -0.6,
       ).copyWith(fontFeatures: _tabular),
       num: inter(16, FontWeight.w700).copyWith(fontFeatures: _tabular),
       numSmall: inter(13, FontWeight.w600).copyWith(fontFeatures: _tabular),

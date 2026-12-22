@@ -11,6 +11,7 @@ class AppSettings {
   static const _experienceKey = 'experience';
   static const _interestsKey = 'interests';
   static const _riskKey = 'risk';
+  static const _recentKey = 'recentSearches';
 
   final Box _box;
 
@@ -37,6 +38,13 @@ class AppSettings {
     _box.get(_interestsKey, defaultValue: const <String>[]),
   );
   String? get risk => _box.get(_riskKey) as String?;
+
+  /// Recently opened symbols, newest first, as raw JSON maps.
+  List<Map> get recentSearches =>
+      List<Map>.from(_box.get(_recentKey, defaultValue: const <Map>[]) as List);
+
+  Future<void> setRecentSearches(List<Map> items) =>
+      _box.put(_recentKey, items);
 
   Future<void> completeOnboarding({
     required String experience,

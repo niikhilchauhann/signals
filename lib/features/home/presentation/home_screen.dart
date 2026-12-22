@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '/core/settings/app_settings.dart';
+import '/core/app_structure.dart' show showAppInfoSheet;
 import '/core/ui/ui.dart';
 import '../../algorithm_engine/data/providers/other_assets_provider.dart';
 import '../providers/home_screen_providers.dart';
+import '/features/market/presentation/search_screen.dart';
+import '/features/market/market_providers.dart';
+import '/features/market/presentation/widgets/home_market_sections.dart';
 import 'widgets/indices_widget.dart';
 import 'widgets/ipos_widget.dart';
 import 'widgets/top_stocks_widget.dart';
@@ -17,6 +20,10 @@ class HomeScreen extends ConsumerWidget {
     ref.invalidate(marketOverviewProvider);
     ref.invalidate(ipoProvider);
     ref.invalidate(topTradesProvider);
+    ref.invalidate(indexStripProvider);
+    ref.invalidate(sectorQuotesProvider);
+    ref.invalidate(globalQuotesProvider);
+    ref.invalidate(universeProvider);
     try {
       await ref.read(marketOverviewProvider.future);
     } catch (_) {
@@ -38,6 +45,8 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
                 const _HomeHeader().entrance(context),
                 const SizedBox(height: AppSpacing.sectionGap),
+                const IndexStrip(),
+                const SizedBox(height: AppSpacing.sectionGap + 4),
                 const Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: AppSpacing.screenPadding,
@@ -49,6 +58,12 @@ class HomeScreen extends ConsumerWidget {
                 ).entrance(context, index: 1),
                 const SizedBox(height: AppSpacing.itemGap),
                 const MarketOverviewCard().entrance(context, index: 2),
+                const SizedBox(height: AppSpacing.sectionGap + 8),
+                const SectorHeatmap(),
+                const SizedBox(height: AppSpacing.sectionGap + 8),
+                const LargeCapMovers(),
+                const SizedBox(height: AppSpacing.sectionGap + 8),
+                const GlobalCues(),
                 const SizedBox(height: AppSpacing.sectionGap + 8),
                 const TopIPOsSection(),
                 const SizedBox(height: AppSpacing.sectionGap),
@@ -98,13 +113,18 @@ class _HomeHeader extends ConsumerWidget {
             ),
           ),
           CircleIconButton(
-            icon: p.isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-            tooltip: p.isDark
-                ? 'Switch to light theme'
-                : 'Switch to dark theme',
-            onPressed: () => ref
-                .read(themeModeProvider.notifier)
-                .set(p.isDark ? ThemeMode.light : ThemeMode.dark),
+            icon: Icons.search_rounded,
+            tooltip: 'Search stocks',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SearchScreen()),
+            ),
+          ),
+          const SizedBox(width: 8),
+          CircleIconButton(
+            icon: Icons.tune_rounded,
+            tooltip: 'Appearance and about',
+            onPressed: () => showAppInfoSheet(context),
           ),
         ],
       ),

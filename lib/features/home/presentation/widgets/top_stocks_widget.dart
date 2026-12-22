@@ -5,32 +5,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '/core/ui/ui.dart';
 import '../../data/models/trade_setup_model.dart';
-import '../../providers/home_screen_providers.dart';
-import '../all_trades_screen.dart';
+import '/core/navigation.dart';
+import '/features/market/domain/technical_analysis.dart';
+import '/features/market/market_providers.dart';
+import '/features/market/presentation/widgets/universe_widgets.dart';
 
-/// The three highest-scoring trade setups, with a link to the full list.
+/// The three strongest setups among the 50 large caps (no API key needed),
+/// with a link to the Signals tab.
 class TopTradesSection extends ConsumerWidget {
   const TopTradesSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final trades = ref.watch(topTradesProvider);
+    final summaries = ref.watch(universeSummariesProvider);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeader(
-            title: 'Top trade setups',
-            subtitle: 'Highest-scoring technical signals today',
-            actionLabel: 'See all',
-            onAction: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const AllTradesScreen()),
-            ),
+            title: 'Top setups',
+            subtitle: 'Strongest technical reads among 50 large caps',
+            actionLabel: 'Signals',
+            onAction: () =>
+                ref.read(currentTabProvider.notifier).go(AppTab.signals),
           ),
           const SizedBox(height: AppSpacing.itemGap),
-          trades.when(
+          summaries.when(
             loading: () => const SkeletonList(
               count: 3,
               itemHeight: 150,
@@ -39,32 +40,31 @@ class TopTradesSection extends ConsumerWidget {
             error: (error, _) => ErrorStateView(
               error: error,
               compact: true,
-              onRetry: () => ref.invalidate(topTradesProvider),
+              onRetry: () => ref.invalidate(universeProvider),
             ),
-            data: (data) {
-              if (data.isEmpty) {
+            data: (list) {
+              final top = list
+                  .where((s) => s.bias == Bias.bullish)
+                  .take(3)
+                  .toList();
+              if (top.isEmpty) {
                 return const AppCard(
                   child: EmptyStateView(
                     icon: Icons.hourglass_empty_rounded,
-                    title: 'No strong setups today',
+                    title: 'No bullish setups today',
                     message:
-                        'Nothing passed the filters. Check back after the next session.',
+                        'None of the 50 large caps has a clearly bullish read.',
                   ),
                 );
               }
-              final top = (List<TradeSetup>.of(
-                data,
-              )..sort((a, b) => b.score.compareTo(a.score))).take(3).toList();
               return Column(
                 children: [
-                  for (final (i, trade) in top.indexed)
+                  for (final (i, s) in top.indexed)
                     Padding(
                       padding: const EdgeInsets.only(
                         bottom: AppSpacing.itemGap,
                       ),
-                      child: TradeCard(
-                        trade: trade,
-                      ).entrance(context, index: i),
+                      child: SetupCard(summary: s).entrance(context, index: i),
                     ),
                 ],
               );

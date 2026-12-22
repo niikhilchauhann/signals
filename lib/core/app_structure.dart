@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/discover/discover_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/lens/lens_screen.dart';
+import '../features/market/presentation/signals_hub_screen.dart';
 import '../features/watchlist/watchlist_screen.dart';
+import 'navigation.dart';
 import 'settings/app_settings.dart';
 import 'ui/ui.dart';
 
@@ -28,16 +30,14 @@ const _tabs = [
   _Tab('Watchlist', Icons.bookmark_border_rounded, Icons.bookmark_rounded),
 ];
 
-class AppStructure extends StatefulWidget {
+class AppStructure extends ConsumerStatefulWidget {
   const AppStructure({super.key});
 
   @override
-  State<AppStructure> createState() => _AppStructureState();
+  ConsumerState<AppStructure> createState() => _AppStructureState();
 }
 
-class _AppStructureState extends State<AppStructure> {
-  int _index = 0;
-
+class _AppStructureState extends ConsumerState<AppStructure> {
   /// Tabs are built the first time they are opened (so their network calls
   /// don't all fire at launch), then kept alive by the IndexedStack.
   final Set<int> _visited = {0};
@@ -47,44 +47,34 @@ class _AppStructureState extends State<AppStructure> {
     1 => const DiscoverScreen(),
     3 => const LensScreen(),
     4 => const WatchlistScreen(),
-    _ => const SizedBox.shrink(), // 2: centre button opens a sheet instead
+    _ => const SignalsHubScreen(),
   };
 
   void _onTap(int index) {
-    if (index == 2) {
-      Haptics.heavy();
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => const _SignalsSheet(),
-      );
-      return;
-    }
-    if (index == _index) return;
-    Haptics.tap();
-    setState(() {
-      _visited.add(index);
-      _index = index;
-    });
+    if (index == ref.read(currentTabProvider)) return;
+    index == AppTab.signals ? Haptics.heavy() : Haptics.tap();
+    ref.read(currentTabProvider.notifier).go(index);
   }
 
   @override
   Widget build(BuildContext context) {
+    final index = ref.watch(currentTabProvider);
+    _visited.add(index);
     return Scaffold(
       extendBody: true,
       body: IndexedStack(
-        index: _index,
+        index: index,
         children: [
           for (var i = 0; i < _tabs.length; i++)
             _TabFade(
-              active: i == _index,
+              active: i == index,
               child: _visited.contains(i)
                   ? _buildTab(i)
                   : const SizedBox.shrink(),
             ),
         ],
       ),
-      bottomNavigationBar: _NavBar(index: _index, onTap: _onTap),
+      bottomNavigationBar: _NavBar(index: index, onTap: _onTap),
     );
   }
 }
@@ -245,7 +235,7 @@ class _CentreButton extends StatelessWidget {
     final p = context.palette;
     return Semantics(
       button: true,
-      label: 'Signals menu',
+      label: 'Signals',
       excludeSemantics: true,
       child: PressableScale(
         onTap: onTap,
@@ -266,9 +256,15 @@ class _CentreButton extends StatelessWidget {
   }
 }
 
-/// Centre-button sheet: what Signals offers, appearance, and the disclaimer.
-class _SignalsSheet extends ConsumerWidget {
-  const _SignalsSheet();
+/// Opens the About & Appearance sheet.
+void showAppInfoSheet(BuildContext context) => showModalBottomSheet(
+  context: context,
+  isScrollControlled: true,
+  builder: (_) => const AppInfoSheet(),
+);
+
+class AppInfoSheet extends ConsumerWidget {
+  const AppInfoSheet({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

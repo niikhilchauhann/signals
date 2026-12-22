@@ -142,6 +142,129 @@ abstract final class Indicators {
     return vol == 0 ? null : pv / vol;
   }
 
+  // ── Series (aligned with the input; leading entries are null) ──────────
+
+  /// Simple moving average series.
+  static List<double?> smaSeries(List<double> values, int period) {
+    _checkPeriod(period);
+    final out = List<double?>.filled(values.length, null);
+    var sum = 0.0;
+    for (var i = 0; i < values.length; i++) {
+      sum += values[i];
+      if (i >= period) sum -= values[i - period];
+      if (i >= period - 1) out[i] = sum / period;
+    }
+    return out;
+  }
+
+  /// Wilder RSI at every candle.
+  static List<double?> rsiSeries(List<double> closes, {int period = 14}) {
+    _checkPeriod(period);
+    final out = List<double?>.filled(closes.length, null);
+    if (closes.length < period + 1) return out;
+    var avgGain = 0.0, avgLoss = 0.0;
+    for (var i = 1; i <= period; i++) {
+      final ch = closes[i] - closes[i - 1];
+      if (ch > 0) {
+        avgGain += ch;
+      } else {
+        avgLoss -= ch;
+      }
+    }
+    avgGain /= period;
+    avgLoss /= period;
+    double value() {
+      if (avgGain == 0 && avgLoss == 0) return 50;
+      if (avgLoss == 0) return 100;
+      return 100 - 100 / (1 + avgGain / avgLoss);
+    }
+
+    out[period] = value();
+    for (var i = period + 1; i < closes.length; i++) {
+      final ch = closes[i] - closes[i - 1];
+      avgGain = (avgGain * (period - 1) + (ch > 0 ? ch : 0)) / period;
+      avgLoss = (avgLoss * (period - 1) + (ch < 0 ? -ch : 0)) / period;
+      out[i] = value();
+    }
+    return out;
+  }
+
+  /// MACD line (fast EMA − slow EMA), its signal EMA and the histogram.
+  static ({List<double?> macd, List<double?> signal, List<double?> histogram})
+  macd(
+    List<double> closes, {
+    int fast = 12,
+    int slow = 26,
+    int signalPeriod = 9,
+  }) {
+    final f = emaSeries(closes, fast);
+    final s = emaSeries(closes, slow);
+    final line = [
+      for (var i = 0; i < closes.length; i++)
+        f[i] != null && s[i] != null ? f[i]! - s[i]! : null,
+    ];
+    final start = line.indexWhere((v) => v != null);
+    final signal = List<double?>.filled(closes.length, null);
+    if (start >= 0) {
+      final tail = line.sublist(start).cast<double>();
+      final sig = emaSeries(tail, signalPeriod);
+      for (var i = 0; i < sig.length; i++) {
+        signal[start + i] = sig[i];
+      }
+    }
+    final hist = [
+      for (var i = 0; i < closes.length; i++)
+        line[i] != null && signal[i] != null ? line[i]! - signal[i]! : null,
+    ];
+    return (macd: line, signal: signal, histogram: hist);
+  }
+
+  /// Bollinger Bands: middle SMA and upper/lower at [k] standard deviations.
+  static ({List<double?> upper, List<double?> middle, List<double?> lower})
+  bollinger(List<double> closes, {int period = 20, double k = 2}) {
+    final mid = smaSeries(closes, period);
+    final up = List<double?>.filled(closes.length, null);
+    final lo = List<double?>.filled(closes.length, null);
+    for (var i = period - 1; i < closes.length; i++) {
+      final m = mid[i]!;
+      var variance = 0.0;
+      for (var j = i - period + 1; j <= i; j++) {
+        variance += (closes[j] - m) * (closes[j] - m);
+      }
+      final sd = math.sqrt(variance / period);
+      up[i] = m + k * sd;
+      lo[i] = m - k * sd;
+    }
+    return (upper: up, middle: mid, lower: lo);
+  }
+
+  /// Running VWAP that restarts whenever [sessionOf] changes (pass the
+  /// trading date, so each day starts fresh).
+  static List<double?> vwapSeries(
+    List<double> highs,
+    List<double> lows,
+    List<double> closes,
+    List<num> volumes, {
+    required Object Function(int index) sessionOf,
+  }) {
+    _checkSameLength([highs, lows, closes, volumes]);
+    final out = List<double?>.filled(closes.length, null);
+    var pv = 0.0, vol = 0.0;
+    Object? session;
+    for (var i = 0; i < closes.length; i++) {
+      final s = sessionOf(i);
+      if (s != session) {
+        session = s;
+        pv = 0;
+        vol = 0;
+      }
+      pv += (highs[i] + lows[i] + closes[i]) / 3 * volumes[i];
+      vol += volumes[i];
+      out[i] = vol == 0 ? null : pv / vol;
+    }
+    return out;
+  }
+
   static void _checkPeriod(int period) {
     if (period <= 0) {
       throw ArgumentError.value(period, 'period', 'must be positive');

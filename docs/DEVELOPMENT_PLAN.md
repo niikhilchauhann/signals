@@ -294,6 +294,25 @@ Each phase is self-contained and ends in a shippable, tested build. The **prompt
 - **Markets tab:** indices heatmap, sector performance, top gainers and losers, FII/DII flows, global cues (GIFT Nifty, Dow, crude, USD/INR), commodities, and a market-hours banner.
 - **Watchlist v2:** multiple named lists, live prices for every symbol, reordering, swipe actions, sorting.
 
+**Status (23 Dec 2026, branch `phase-2-market`):**
+
+- **Done:**
+  - `MarketDataSource` interface (Yahoo implementation) and universal search with recent searches.
+  - Stock detail: an interactive candle/line chart from 1D to 5Y with EMA 20/50/200, Bollinger, VWAP, and volume/RSI/MACD panes; crosshair with haptics; key stats and a 52-week bar; a plain-language technical read with ATR levels.
+  - Signals hub on the centre tab: market breadth, strongest and weakest setups, and 9 preset scans, each with a 2-year historical hit rate.
+  - Screener with presets and a custom filter.
+  - Home market sections: index strip, sector heatmap, large-cap movers, global cues.
+  - Watchlist v2: named lists, migration, reorder, swipe with undo, sorting, refresh every 15 s while the market is open.
+- **Built differently from the plan:**
+  - No licensed feed yet. Everything runs on Yahoo's public endpoints over a 50-stock large-cap universe, so it needs no key.
+  - Live prices use 15-second polling, not WebSocket.
+  - Markets content lives on Home instead of a separate tab.
+  - The old IndianAPI picks are linked from the Signals hub.
+- **Not possible without a licensed feed or a paid source:**
+  - Fundamentals (P/E, market cap): Yahoo returns `401` without its cookie.
+  - FII/DII flows and GIFT Nifty.
+  - Stock-specific news, which needs the NewsAPI key.
+
 > **Prompt (Phase 2):**
 > "Read docs/DEVELOPMENT_PLAN.md. Do Phase 2 of Signals. Add a market-data abstraction (`MarketDataSource` interface with quote, candles, search and stream methods) behind the backend proxy, with a mock implementation for tests. Build: universal symbol search; a stock detail screen with an interactive candlestick chart (timeframes 1D to 5Y, indicator overlays EMA, RSI, MACD, Bollinger and VWAP from the Indicators class, crosshair with haptics), key stats, fundamentals and stock news; a Signals hub screen on the centre nav button showing setups with plain-language reasons, entry, target, stop and risk:reward; a screener with preset scans; a Markets tab with an index and sector heatmap and global cues; and Watchlist v2 with multiple lists and live prices. Use the Phase 1 design system. Write unit tests for indicators and scans and widget tests for the new screens. Verify on the Pixel_8_API36 emulator."
 

@@ -24,6 +24,9 @@ class YahooChart {
   final List<double> closes;
   final List<int> volumes;
 
+  /// Candle start times (UTC), aligned with [closes].
+  final List<DateTime> times;
+
   const YahooChart({
     required this.symbol,
     this.name,
@@ -39,6 +42,7 @@ class YahooChart {
     this.lows = const [],
     this.closes = const [],
     this.volumes = const [],
+    this.times = const [],
   });
 
   double? get change =>
@@ -69,6 +73,8 @@ class YahooChart {
     final lows = <double>[];
     final closes = <double>[];
     final volumes = <int>[];
+    final times = <DateTime>[];
+    final stamps = (result['timestamp'] as List?) ?? const [];
 
     final quote = (result['indicators']?['quote'] as List?)?.firstOrNull;
     if (quote is Map) {
@@ -89,6 +95,15 @@ class YahooChart {
         closes.add(ci);
         final vi = i < v.length ? v[i] : null;
         volumes.add(vi is num ? vi.toInt() : 0);
+        final ts = i < stamps.length ? stamps[i] : null;
+        times.add(
+          ts is num
+              ? DateTime.fromMillisecondsSinceEpoch(
+                  ts.toInt() * 1000,
+                  isUtc: true,
+                )
+              : DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+        );
       }
     }
 
@@ -107,6 +122,7 @@ class YahooChart {
       lows: lows,
       closes: closes,
       volumes: volumes,
+      times: times,
     );
   }
 }
@@ -142,6 +158,83 @@ class YahooClient {
       return YahooChart.fromJson(body, symbol);
     } catch (e) {
       throw AppException.from(e, source: source);
+    }
+  }
+}
+
+/// One search result from Yahoo's symbol search.
+class YahooSearchHit {
+  final String symbol;
+  final String name;
+  final String exchange; // NSE, BSE, …
+  final String type; // EQUITY, INDEX, ETF, MUTUALFUND
+  final String? sector;
+  final String? industry;
+
+  const YahooSearchHit({
+    required this.symbol,
+    required this.name,
+    required this.exchange,
+    required this.type,
+    this.sector,
+    this.industry,
+  });
+
+  factory YahooSearchHit.fromJson(Map<String, dynamic> j) => YahooSearchHit(
+    symbol: j['symbol'] as String,
+    name: (j['longname'] ?? j['shortname'] ?? j['symbol']) as String,
+    exchange: (j['exchDisp'] ?? j['exchange'] ?? '') as String,
+    type: (j['quoteType'] ?? '') as String,
+    sector: j['sectorDisp'] as String?,
+    industry: j['industryDisp'] as String?,
+  );
+}
+
+extension YahooSearch on YahooClient {
+  /// Indian stocks, ETFs and indices matching [query] (NSE first).
+  Future<List<YahooSearchHit>> search(String query) async {
+    final uri = Uri.https('query1.finance.yahoo.com', '/v1/finance/search', {
+      'q': query,
+      'quotesCount': '15',
+      'newsCount': '0',
+    });
+    try {
+      final response = await _http
+          .get(uri)
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) {
+        throw AppException.fromStatus(
+          response.statusCode,
+          source: YahooClient.source,
+        );
+      }
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+      final hits = ((body['quotes'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .where((q) => q['symbol'] is String)
+          .map(YahooSearchHit.fromJson)
+          .where(
+            (h) =>
+                h.symbol.endsWith('.NS') ||
+                h.symbol.endsWith('.BO') ||
+                h.symbol.startsWith('^'),
+          )
+          .toList();
+      // NSE before BSE, and drop the BSE duplicate of an NSE listing.
+      final nse = {
+        for (final h in hits)
+          if (h.symbol.endsWith('.NS')) h.symbol.replaceAll('.NS', ''),
+      };
+      return [
+        ...hits.where((h) => !h.symbol.endsWith('.BO')),
+        ...hits.where(
+          (h) =>
+              h.symbol.endsWith('.BO') &&
+              !nse.contains(h.symbol.replaceAll('.BO', '')),
+        ),
+      ];
+    } catch (e) {
+      throw AppException.from(e, source: YahooClient.source);
     }
   }
 }
