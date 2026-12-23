@@ -32,7 +32,9 @@ class ErrorStateView extends StatelessWidget {
     final isMissingKey =
         error is AppException &&
         (error as AppException).kind == AppErrorKind.missingKey;
-    final icon = isMissingKey ? PhosphorIconsDuotone.key : PhosphorIconsDuotone.cloudSlash;
+    final icon = isMissingKey
+        ? PhosphorIconsDuotone.key
+        : PhosphorIconsDuotone.cloudSlash;
     final color = isMissingKey ? p.warn : p.loss;
 
     final content = Column(

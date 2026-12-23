@@ -448,3 +448,16 @@ backend/            # Firebase Functions (TypeScript): data proxy, AI, paper-tra
 ```
 
 Use Riverpod `Notifier` and `AsyncNotifier` everywhere (drop the legacy providers), `go_router` with deep links, `freezed` and `json_serializable` for models, and `dio` with interceptors (auth, retry, logging).
+
+---
+
+## Phase 7: Visual and UX pass (done, v2.1.0)
+
+- Phosphor icon set across the app (two-tone style), with colored icon tiles.
+- 18 animated illustrations (LottieFiles, free licence) on onboarding, empty
+  states, errors, hero cards, the quiz result and order confirmations.
+- Logo-style badges for every stock, sector icons, country flags for global
+  markets, and publisher logos on news.
+- Home: search bar, practice-trading hero card, 8-tool grid, section icons.
+- Learn: gradient level card, colored learning paths and practice cards.
+- Ask AI: suggestion rows with icons; orders and passed quizzes celebrate.

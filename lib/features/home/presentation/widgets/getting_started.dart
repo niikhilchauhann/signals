@@ -137,7 +137,11 @@ class GettingStartedCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Getting started', style: t.title),
+                      IconTitle(
+                        PhosphorIconsDuotone.flag,
+                        'Getting started',
+                        accent: Accent.violet,
+                      ),
                       Text(
                         '$done of ${items.length} done · learn the app by '
                         'using it',
@@ -203,7 +207,10 @@ class GettingStartedCard extends ConsumerWidget {
                           ),
                         ),
                         if (!item.done)
-                          PhosphorIcon(PhosphorIconsBold.caretRight, color: p.textDim),
+                          PhosphorIcon(
+                            PhosphorIconsBold.caretRight,
+                            color: p.textDim,
+                          ),
                       ],
                     ),
                   ),

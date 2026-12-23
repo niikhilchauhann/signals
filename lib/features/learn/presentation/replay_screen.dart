@@ -198,7 +198,11 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
       children: [
         Row(
           children: [
-            PhosphorIcon(PhosphorIconsDuotone.clockCounterClockwise, size: 16, color: p.textDim),
+            PhosphorIcon(
+              PhosphorIconsDuotone.clockCounterClockwise,
+              size: 16,
+              color: p.textDim,
+            ),
             const SizedBox(width: 6),
             Text('$day · $clock', style: t.dim(t.label)),
             const Spacer(),
@@ -439,7 +443,11 @@ class _Summary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Day complete', style: t.title),
+          IconTitle(
+            PhosphorIconsDuotone.trophy,
+            'Day complete',
+            accent: Accent.amber,
+          ),
           const SizedBox(height: 12),
           Text(
             _signed(pnl),

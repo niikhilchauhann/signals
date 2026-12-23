@@ -78,6 +78,9 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
               PageHeader(
                 title: ticker,
                 subtitle: q?.name ?? info.name,
+                leading: info.isIndex
+                    ? MarketBadge(info.name, size: 40)
+                    : StockLogo(ticker, size: 40),
                 trailing: info.isIndex
                     ? null
                     : CircleIconButton(
@@ -347,7 +350,12 @@ class _Stats extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Key stats', style: t.titleSmall),
+          IconTitle(
+            PhosphorIconsDuotone.chartBar,
+            'Key stats',
+            accent: Accent.blue,
+            style: t.titleSmall,
+          ),
           const SizedBox(height: 12),
           GridView.count(
             padding: EdgeInsets.zero,

@@ -164,7 +164,11 @@ class PracticeHeroCard extends ConsumerWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.card + 4),
               gradient: const LinearGradient(
-                colors: [Color(0xFF4C1D95), Color(0xFF6D28D9), Color(0xFF0E7490)],
+                colors: [
+                  Color(0xFF4C1D95),
+                  Color(0xFF6D28D9),
+                  Color(0xFF0E7490),
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -304,14 +308,54 @@ class HomeTools extends ConsumerWidget {
         Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
     void tab(int i) => ref.read(currentTabProvider.notifier).go(i);
     final tools = <(IconData, String, Color, VoidCallback)>[
-      (PhosphorIconsDuotone.sparkle, 'Ask AI', p.orange, () => go(const CopilotScreen())),
-      (PhosphorIconsDuotone.lightning, 'Signals', p.violet, () => tab(AppTab.signals)),
-      (PhosphorIconsDuotone.funnel, 'Screener', p.blue, () => go(const ScreenerScreen())),
-      (PhosphorIconsDuotone.scan, 'Chart Lens', p.pink, () => go(const LensScreen())),
-      (PhosphorIconsDuotone.newspaper, 'News', p.red, () => go(const NewsScreen())),
-      (PhosphorIconsDuotone.rocketLaunch, 'IPOs', p.green, () => go(const IpoScreen())),
-      (PhosphorIconsDuotone.clockCounterClockwise, 'Replay', p.teal, () => go(const ReplayScreen())),
-      (PhosphorIconsDuotone.graduationCap, 'Learn', p.indigo, () => tab(AppTab.learn)),
+      (
+        PhosphorIconsDuotone.sparkle,
+        'Ask AI',
+        p.orange,
+        () => go(const CopilotScreen()),
+      ),
+      (
+        PhosphorIconsDuotone.lightning,
+        'Signals',
+        p.violet,
+        () => tab(AppTab.signals),
+      ),
+      (
+        PhosphorIconsDuotone.funnel,
+        'Screener',
+        p.blue,
+        () => go(const ScreenerScreen()),
+      ),
+      (
+        PhosphorIconsDuotone.scan,
+        'Chart Lens',
+        p.pink,
+        () => go(const LensScreen()),
+      ),
+      (
+        PhosphorIconsDuotone.newspaper,
+        'News',
+        p.red,
+        () => go(const NewsScreen()),
+      ),
+      (
+        PhosphorIconsDuotone.rocketLaunch,
+        'IPOs',
+        p.green,
+        () => go(const IpoScreen()),
+      ),
+      (
+        PhosphorIconsDuotone.clockCounterClockwise,
+        'Replay',
+        p.teal,
+        () => go(const ReplayScreen()),
+      ),
+      (
+        PhosphorIconsDuotone.graduationCap,
+        'Learn',
+        p.indigo,
+        () => tab(AppTab.learn),
+      ),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),

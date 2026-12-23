@@ -203,11 +203,24 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
       key: const ValueKey('summary'),
       padding: const EdgeInsets.all(AppSpacing.screenPadding),
       children: [
-        const SizedBox(height: 24),
         Center(
           child: SizedBox(
-            width: 150,
             height: 150,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (passed)
+                  const AppLottie(Art.confetti, size: 180, repeat: false),
+                AppLottie(passed ? Art.trophy : Art.books, size: 130),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: SizedBox(
+            width: 120,
+            height: 120,
             child: TweenAnimationBuilder<double>(
               tween: Tween(
                 begin: context.reduceMotion ? _correct / total : 0,
@@ -304,7 +317,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
         const SizedBox(height: 32),
         GradientButton(
           label: passed ? 'Continue' : 'Back to the guide',
-          icon: passed ? PhosphorIconsBold.check : PhosphorIconsDuotone.bookOpenText,
+          icon: passed
+              ? PhosphorIconsBold.check
+              : PhosphorIconsDuotone.bookOpenText,
           onPressed: () => Navigator.pop(context, passed),
         ),
         const SizedBox(height: 10),

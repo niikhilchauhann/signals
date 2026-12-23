@@ -487,7 +487,11 @@ class _ResultCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    PhosphorIcon(PhosphorIconsDuotone.warning, color: p.warn, size: 20),
+                    PhosphorIcon(
+                      PhosphorIconsDuotone.warning,
+                      color: p.warn,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Text('Risks to watch', style: t.titleSmall),
                   ],
@@ -608,12 +612,20 @@ class _HowItWorks extends StatelessWidget {
         'Let the AI read it',
         'Trend, signal and confidence',
       ),
-      (PhosphorIconsDuotone.graduationCap, 'Learn from it', 'Risks and a suggested approach'),
+      (
+        PhosphorIconsDuotone.graduationCap,
+        'Learn from it',
+        'Risks and a suggested approach',
+      ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('How it works', style: t.title),
+        IconTitle(
+          PhosphorIconsDuotone.lightbulb,
+          'How it works',
+          accent: Accent.amber,
+        ),
         const SizedBox(height: 12),
         for (final (i, s) in steps.indexed)
           Padding(

@@ -274,7 +274,11 @@ class _PatternDetail extends StatelessWidget {
         ],
         if (pattern.detailedDescription != null) ...[
           const SizedBox(height: 20),
-          Text('How it works', style: t.title),
+          IconTitle(
+            PhosphorIconsDuotone.lightbulb,
+            'How it works',
+            accent: Accent.amber,
+          ),
           const SizedBox(height: 8),
           Text(
             pattern.detailedDescription!,
@@ -283,14 +287,26 @@ class _PatternDetail extends StatelessWidget {
         ],
         if (pattern.tradingTips?.isNotEmpty ?? false) ...[
           const SizedBox(height: 20),
-          Text('Trading tips', style: t.title),
+          IconTitle(
+            PhosphorIconsDuotone.checkCircle,
+            'Trading tips',
+            accent: Accent.green,
+          ),
           const SizedBox(height: 8),
           for (final tip in pattern.tradingTips!)
-            _Bullet(text: tip, icon: PhosphorIconsDuotone.checkCircle, color: p.gain),
+            _Bullet(
+              text: tip,
+              icon: PhosphorIconsDuotone.checkCircle,
+              color: p.gain,
+            ),
         ],
         if (pattern.commonMistakes?.isNotEmpty ?? false) ...[
           const SizedBox(height: 20),
-          Text('Common mistakes', style: t.title),
+          IconTitle(
+            PhosphorIconsDuotone.warning,
+            'Common mistakes',
+            accent: Accent.red,
+          ),
           const SizedBox(height: 8),
           for (final m in pattern.commonMistakes!)
             _Bullet(text: m, icon: PhosphorIconsDuotone.xCircle, color: p.loss),

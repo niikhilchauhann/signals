@@ -62,7 +62,12 @@ class LearnHub extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sectionGap - AppSpacing.itemGap),
-        const SectionHeader(icon: PhosphorIconsDuotone.puzzlePiece,accent: Accent.pink,title: 'Practice', subtitle: 'Learn by doing'),
+        const SectionHeader(
+          icon: PhosphorIconsDuotone.puzzlePiece,
+          accent: Accent.pink,
+          title: 'Practice',
+          subtitle: 'Learn by doing',
+        ),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -411,7 +416,10 @@ class _PracticeCard extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       glow: color,
-      color: Color.alphaBlend(context.palette.tint(color), context.palette.surface),
+      color: Color.alphaBlend(
+        context.palette.tint(color),
+        context.palette.surface,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -463,7 +471,11 @@ class _PatternOfTheDay extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    PhosphorIcon(PhosphorIconsDuotone.sun, size: 14, color: p.warn),
+                    PhosphorIcon(
+                      PhosphorIconsDuotone.sun,
+                      size: 14,
+                      color: p.warn,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'PATTERN OF THE DAY',
@@ -586,7 +598,8 @@ class _BadgeRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (earned) PhosphorIcon(PhosphorIconsDuotone.checkCircle, color: p.gain),
+            if (earned)
+              PhosphorIcon(PhosphorIconsDuotone.checkCircle, color: p.gain),
           ],
         ),
       ),

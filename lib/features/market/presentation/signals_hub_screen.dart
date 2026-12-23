@@ -113,9 +113,7 @@ class SignalsHubScreen extends ConsumerWidget {
                     ),
                     child: Row(
                       children: [
-                        const IconTile(
-                          icon: PhosphorIconsDuotone.fire,
-                        ),
+                        const IconTile(icon: PhosphorIconsDuotone.fire),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(

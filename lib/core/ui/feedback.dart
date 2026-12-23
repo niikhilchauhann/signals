@@ -131,3 +131,55 @@ class EmptyStateView extends StatelessWidget {
     );
   }
 }
+
+/// A short celebration: success tick over confetti, a title, a message and
+/// a Done button. Use for milestones such as a filled order or a passed quiz.
+Future<void> showCelebration(
+  BuildContext context, {
+  required String title,
+  required String message,
+  Art art = Art.success,
+}) {
+  return showDialog<void>(
+    context: context,
+    builder: (context) {
+      final t = context.type;
+      return Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: 150,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    const AppLottie(Art.confetti, size: 170, repeat: false),
+                    AppLottie(art, size: 110, repeat: false),
+                  ],
+                ),
+              ),
+              Text(title, style: t.title, textAlign: TextAlign.center),
+              const SizedBox(height: 6),
+              Text(
+                message,
+                style: t.dim(t.bodySmall),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Done'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}

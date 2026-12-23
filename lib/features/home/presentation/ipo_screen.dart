@@ -42,7 +42,9 @@ class _IpoScreenState extends ConsumerState<IpoScreen> {
                 title: 'IPO tracker',
                 subtitle: 'Mainboard and SME issues',
                 trailing: CircleIconButton(
-                  icon: latestFirst ? PhosphorIconsBold.arrowDown : PhosphorIconsBold.arrowUp,
+                  icon: latestFirst
+                      ? PhosphorIconsBold.arrowDown
+                      : PhosphorIconsBold.arrowUp,
                   tooltip: latestFirst
                       ? 'Latest first. Show oldest first'
                       : 'Oldest first. Show latest first',
@@ -211,6 +213,8 @@ class _IpoDetailCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              StockLogo(item.name, size: 42),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

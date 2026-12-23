@@ -229,7 +229,11 @@ class CompanyNewsSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader(icon: PhosphorIconsDuotone.newspaper,accent: Accent.red,title: 'Latest news'),
+        const SectionHeader(
+          icon: PhosphorIconsDuotone.newspaper,
+          accent: Accent.red,
+          title: 'Latest news',
+        ),
         const SizedBox(height: 12),
         news.when(
           loading: () => const SkeletonList(count: 2, padding: EdgeInsets.zero),

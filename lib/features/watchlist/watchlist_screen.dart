@@ -454,7 +454,10 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                     if (explore == null)
                       PopupMenuButton<_Sort>(
                         tooltip: 'Sort',
-                        icon: PhosphorIcon(PhosphorIconsBold.sortAscending, color: p.text),
+                        icon: PhosphorIcon(
+                          PhosphorIconsBold.sortAscending,
+                          color: p.text,
+                        ),
                         initialValue: _sort,
                         onSelected: (s) => setState(() => _sort = s),
                         itemBuilder: (_) => const [
@@ -475,7 +478,10 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                       ),
                     PopupMenuButton<String>(
                       tooltip: 'List options',
-                      icon: PhosphorIcon(PhosphorIconsBold.dotsThreeVertical, color: p.text),
+                      icon: PhosphorIcon(
+                        PhosphorIconsBold.dotsThreeVertical,
+                        color: p.text,
+                      ),
                       onSelected: _listMenu,
                       itemBuilder: (_) => [
                         const PopupMenuItem(
@@ -533,7 +539,11 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                 },
                 options: [
                   for (final name in lists.names)
-                    ChipOption(name, name, icon: PhosphorIconsDuotone.bookmarkSimple),
+                    ChipOption(
+                      name,
+                      name,
+                      icon: PhosphorIconsDuotone.bookmarkSimple,
+                    ),
                   for (final e in ExploreList.values)
                     ChipOption(
                       '$_explorePrefix${e.name}',
@@ -656,7 +666,10 @@ class _StockRow extends StatelessWidget {
               index: dragIndex!,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: PhosphorIcon(PhosphorIconsBold.dotsSixVertical, color: p.textDim),
+                child: PhosphorIcon(
+                  PhosphorIconsBold.dotsSixVertical,
+                  color: p.textDim,
+                ),
               ),
             )
           else

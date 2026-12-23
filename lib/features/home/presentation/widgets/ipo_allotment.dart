@@ -73,7 +73,10 @@ void showAllotmentChecker(BuildContext context) => showModalBottomSheet(
                           ],
                         ),
                       ),
-                      PhosphorIcon(PhosphorIconsBold.arrowSquareOut, color: p.textDim),
+                      PhosphorIcon(
+                        PhosphorIconsBold.arrowSquareOut,
+                        color: p.textDim,
+                      ),
                     ],
                   ),
                 ),

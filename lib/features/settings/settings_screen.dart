@@ -18,7 +18,7 @@ import '/features/watchlist/domain/repository/watchlist_repository.dart';
 import 'legal.dart';
 
 /// The app version shown in Settings. Keep in step with pubspec.yaml.
-const appVersion = '2.0.0';
+const appVersion = '2.1.0';
 
 /// Appearance, profile, notifications, data, legal and about.
 class SettingsScreen extends ConsumerWidget {
@@ -64,7 +64,9 @@ class SettingsScreen extends ConsumerWidget {
                           ),
                           ButtonSegment(
                             value: ThemeMode.system,
-                            icon: PhosphorIcon(PhosphorIconsDuotone.deviceMobile),
+                            icon: PhosphorIcon(
+                              PhosphorIconsDuotone.deviceMobile,
+                            ),
                             label: Text('Auto'),
                           ),
                         ],
@@ -138,7 +140,7 @@ class SettingsScreen extends ConsumerWidget {
                         children: [
                           IconTile(
                             icon: PhosphorIconsDuotone.cloudSlash,
-                            color: p.textDim,
+                            color: p.indigo,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -242,14 +244,14 @@ class SettingsScreen extends ConsumerWidget {
                     const _Label('About'),
                     _Tile(
                       icon: PhosphorIconsRegular.bug,
-                      color: p.textDim,
+                      color: p.pink,
                       title: 'Crash log',
                       subtitle: 'Errors recorded on this phone',
                       onTap: () => push(const CrashLogScreen()),
                     ),
                     _Tile(
                       icon: PhosphorIconsRegular.fileText,
-                      color: p.textDim,
+                      color: p.blue,
                       title: 'Open-source licences',
                       onTap: () => showLicensePage(
                         context: context,

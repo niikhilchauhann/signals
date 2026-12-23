@@ -21,8 +21,16 @@ class _Tab {
 
 const _tabs = [
   _Tab('Home', PhosphorIconsRegular.house, PhosphorIconsFill.house),
-  _Tab('Learn', PhosphorIconsRegular.graduationCap, PhosphorIconsFill.graduationCap),
-  _Tab('Signals', PhosphorIconsFill.lightning, PhosphorIconsFill.lightning), // centre button
+  _Tab(
+    'Learn',
+    PhosphorIconsRegular.graduationCap,
+    PhosphorIconsFill.graduationCap,
+  ),
+  _Tab(
+    'Signals',
+    PhosphorIconsFill.lightning,
+    PhosphorIconsFill.lightning,
+  ), // centre button
   _Tab('Portfolio', PhosphorIconsRegular.wallet, PhosphorIconsFill.wallet),
   _Tab(
     'Watchlist',

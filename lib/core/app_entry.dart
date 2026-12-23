@@ -66,7 +66,11 @@ class SplashView extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         boxShadow: p.glow(p.primary, strength: 1.6),
       ),
-      child: const PhosphorIcon(PhosphorIconsDuotone.lightning, color: Colors.white, size: 54),
+      child: const PhosphorIcon(
+        PhosphorIconsDuotone.lightning,
+        color: Colors.white,
+        size: 54,
+      ),
     );
     Widget words = Column(
       children: [

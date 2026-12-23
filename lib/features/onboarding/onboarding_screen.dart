@@ -21,8 +21,15 @@ class _Step {
   final String subtitle;
   final List<_Option> options;
   final bool multi;
+  final Art art;
 
-  const _Step(this.title, this.subtitle, this.options, {this.multi = false});
+  const _Step(
+    this.title,
+    this.subtitle,
+    this.options, {
+    this.multi = false,
+    this.art = Art.trader,
+  });
 }
 
 const _steps = [
@@ -50,44 +57,50 @@ const _steps = [
       ),
     ],
   ),
-  _Step('What are you interested in?', 'Pick as many as you like.', [
-    _Option(
-      'stocks',
-      'Stock signals',
-      'Daily setups with clear reasons',
-      PhosphorIconsDuotone.lightning,
-    ),
-    _Option(
-      'ipos',
-      'IPOs',
-      'Upcoming listings and sentiment',
-      PhosphorIconsDuotone.rocket,
-    ),
-    _Option(
-      'learning',
-      'Learning',
-      'Guides, patterns and quizzes',
-      PhosphorIconsDuotone.graduationCap,
-    ),
-    _Option(
-      'charts',
-      'Chart reading',
-      'AI help with chart screenshots',
-      PhosphorIconsDuotone.chartLine,
-    ),
-    _Option(
-      'practice',
-      'Paper trading',
-      'Practise with ₹10 lakh of virtual money',
-      PhosphorIconsDuotone.wallet,
-    ),
-    _Option(
-      'news',
-      'News and daily brief',
-      'What moved the market, in plain words',
-      PhosphorIconsDuotone.newspaper,
-    ),
-  ], multi: true),
+  _Step(
+    'What are you interested in?',
+    'Pick as many as you like.',
+    [
+      _Option(
+        'stocks',
+        'Stock signals',
+        'Daily setups with clear reasons',
+        PhosphorIconsDuotone.lightning,
+      ),
+      _Option(
+        'ipos',
+        'IPOs',
+        'Upcoming listings and sentiment',
+        PhosphorIconsDuotone.rocket,
+      ),
+      _Option(
+        'learning',
+        'Learning',
+        'Guides, patterns and quizzes',
+        PhosphorIconsDuotone.graduationCap,
+      ),
+      _Option(
+        'charts',
+        'Chart reading',
+        'AI help with chart screenshots',
+        PhosphorIconsDuotone.chartLine,
+      ),
+      _Option(
+        'practice',
+        'Paper trading',
+        'Practise with ₹10 lakh of virtual money',
+        PhosphorIconsDuotone.wallet,
+      ),
+      _Option(
+        'news',
+        'News and daily brief',
+        'What moved the market, in plain words',
+        PhosphorIconsDuotone.newspaper,
+      ),
+    ],
+    multi: true,
+    art: Art.investor,
+  ),
   _Step(
     'How do you feel about risk?',
     'This shapes which setups we highlight.',
@@ -111,6 +124,7 @@ const _steps = [
         PhosphorIconsDuotone.fire,
       ),
     ],
+    art: Art.piggy,
   ),
 ];
 
@@ -283,6 +297,8 @@ class _StepView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(top: 16, bottom: 16),
       children: [
+        Center(child: AppLottie(step.art, size: 150)).entrance(context),
+        const SizedBox(height: 8),
         Text(step.title, style: t.headline).entrance(context),
         const SizedBox(height: 8),
         Text(step.subtitle, style: t.dim(t.body)).entrance(context, index: 1),
@@ -298,7 +314,12 @@ class _StepView extends StatelessWidget {
                 glow: selected.contains(o.id) ? p.primary : null,
                 child: Row(
                   children: [
-                    IconTile(icon: o.icon, size: 44),
+                    IconTile(
+                      icon: o.icon,
+                      size: 44,
+                      color: p.accentFor(o.id),
+                      filled: selected.contains(o.id),
+                    ),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(

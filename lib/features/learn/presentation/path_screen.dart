@@ -196,9 +196,17 @@ class _LessonRow extends StatelessWidget {
                         : null,
                   ),
                   child: passed
-                      ? PhosphorIcon(PhosphorIconsBold.check, color: p.bg, size: 20)
+                      ? PhosphorIcon(
+                          PhosphorIconsBold.check,
+                          color: p.bg,
+                          size: 20,
+                        )
                       : locked
-                      ? PhosphorIcon(PhosphorIconsDuotone.lock, color: p.textDim, size: 16)
+                      ? PhosphorIcon(
+                          PhosphorIconsDuotone.lock,
+                          color: p.textDim,
+                          size: 16,
+                        )
                       : Text(
                           '$number',
                           style: t.label.copyWith(

@@ -1007,34 +1007,42 @@ class ArticleRepository {
       ),
 
       // More categories with placeholder articles
-      ..._generateCategoryArticles('Options Basics', PhosphorIconsDuotone.arrowsSplit, [
-        (
-          'Understanding Calls & Puts',
-          'The building blocks of options trading.',
-          5,
-          Difficulty.intermediate,
-        ),
-        (
-          'Option Greeks Simplified',
-          'Delta, Gamma, Theta, and Vega explained.',
-          6,
-          Difficulty.advanced,
-        ),
-      ]),
-      ..._generateCategoryArticles('Swing Trading', PhosphorIconsBold.arrowsLeftRight, [
-        (
-          'Swing Trading Fundamentals',
-          'Multi-day momentum strategies.',
-          5,
-          Difficulty.intermediate,
-        ),
-        (
-          'Finding Swing Setups',
-          'Screens, patterns, and entry timing.',
-          4,
-          Difficulty.intermediate,
-        ),
-      ]),
+      ..._generateCategoryArticles(
+        'Options Basics',
+        PhosphorIconsDuotone.arrowsSplit,
+        [
+          (
+            'Understanding Calls & Puts',
+            'The building blocks of options trading.',
+            5,
+            Difficulty.intermediate,
+          ),
+          (
+            'Option Greeks Simplified',
+            'Delta, Gamma, Theta, and Vega explained.',
+            6,
+            Difficulty.advanced,
+          ),
+        ],
+      ),
+      ..._generateCategoryArticles(
+        'Swing Trading',
+        PhosphorIconsBold.arrowsLeftRight,
+        [
+          (
+            'Swing Trading Fundamentals',
+            'Multi-day momentum strategies.',
+            5,
+            Difficulty.intermediate,
+          ),
+          (
+            'Finding Swing Setups',
+            'Screens, patterns, and entry timing.',
+            4,
+            Difficulty.intermediate,
+          ),
+        ],
+      ),
       ..._generateCategoryArticles('Intraday', PhosphorIconsDuotone.gauge, [
         (
           'Intraday Trading Basics',
@@ -1049,20 +1057,24 @@ class ArticleRepository {
           Difficulty.intermediate,
         ),
       ]),
-      ..._generateCategoryArticles('Investing', PhosphorIconsDuotone.piggyBank, [
-        (
-          'Value vs Growth Investing',
-          'Two fundamental approaches to stock picking.',
-          5,
-          Difficulty.beginner,
-        ),
-        (
-          'SIP and Compounding',
-          'The power of systematic investment.',
-          4,
-          Difficulty.beginner,
-        ),
-      ]),
+      ..._generateCategoryArticles(
+        'Investing',
+        PhosphorIconsDuotone.piggyBank,
+        [
+          (
+            'Value vs Growth Investing',
+            'Two fundamental approaches to stock picking.',
+            5,
+            Difficulty.beginner,
+          ),
+          (
+            'SIP and Compounding',
+            'The power of systematic investment.',
+            4,
+            Difficulty.beginner,
+          ),
+        ],
+      ),
       ..._generateCategoryArticles(
         'Moving Averages',
         PhosphorIconsDuotone.chartLineUp,
@@ -1113,34 +1125,42 @@ class ArticleRepository {
           ),
         ],
       ),
-      ..._generateCategoryArticles('Volume Analysis', PhosphorIconsDuotone.chartBar, [
-        (
-          'Volume Price Analysis',
-          'Reading what volume tells you about price.',
-          5,
-          Difficulty.intermediate,
-        ),
-        (
-          'Volume Indicators',
-          'OBV, VWAP, and Volume Profile.',
-          5,
-          Difficulty.advanced,
-        ),
-      ]),
-      ..._generateCategoryArticles('Fibonacci', PhosphorIconsDuotone.chartLine, [
-        (
-          'Fibonacci Retracements',
-          'Key levels: 23.6%, 38.2%, 50%, 61.8%.',
-          5,
-          Difficulty.intermediate,
-        ),
-        (
-          'Fibonacci Extensions',
-          'Projecting price targets using extensions.',
-          4,
-          Difficulty.advanced,
-        ),
-      ]),
+      ..._generateCategoryArticles(
+        'Volume Analysis',
+        PhosphorIconsDuotone.chartBar,
+        [
+          (
+            'Volume Price Analysis',
+            'Reading what volume tells you about price.',
+            5,
+            Difficulty.intermediate,
+          ),
+          (
+            'Volume Indicators',
+            'OBV, VWAP, and Volume Profile.',
+            5,
+            Difficulty.advanced,
+          ),
+        ],
+      ),
+      ..._generateCategoryArticles(
+        'Fibonacci',
+        PhosphorIconsDuotone.chartLine,
+        [
+          (
+            'Fibonacci Retracements',
+            'Key levels: 23.6%, 38.2%, 50%, 61.8%.',
+            5,
+            Difficulty.intermediate,
+          ),
+          (
+            'Fibonacci Extensions',
+            'Projecting price targets using extensions.',
+            4,
+            Difficulty.advanced,
+          ),
+        ],
+      ),
       ..._generateCategoryArticles(
         'Common Mistakes',
         PhosphorIconsDuotone.warning,

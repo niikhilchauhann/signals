@@ -75,11 +75,8 @@ extension GlowPulse on Widget {
   /// Still when the user prefers reduced motion.
   Widget glowPulse(BuildContext context) {
     if (context.reduceMotion) return this;
-    return animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(
-      begin: 1,
-      end: 1.06,
-      duration: 1400.ms,
-      curve: Curves.easeInOut,
-    );
+    return animate(
+      onPlay: (c) => c.repeat(reverse: true),
+    ).scaleXY(begin: 1, end: 1.06, duration: 1400.ms, curve: Curves.easeInOut);
   }
 }

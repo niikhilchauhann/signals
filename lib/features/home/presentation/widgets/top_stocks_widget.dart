@@ -149,7 +149,11 @@ class TradeCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PhosphorIcon(PhosphorIconsDuotone.presentationChart, size: 16, color: p.textDim),
+              PhosphorIcon(
+                PhosphorIconsDuotone.presentationChart,
+                size: 16,
+                color: p.textDim,
+              ),
               const SizedBox(width: 8),
               Expanded(child: Text(trade.signals, style: t.dim(t.bodySmall))),
             ],

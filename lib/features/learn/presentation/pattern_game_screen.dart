@@ -316,7 +316,9 @@ class _Choice extends StatelessWidget {
             Expanded(child: Text(label, style: t.body)),
             if (accent != null)
               PhosphorIcon(
-                state! ? PhosphorIconsDuotone.checkCircle : PhosphorIconsDuotone.xCircle,
+                state!
+                    ? PhosphorIconsDuotone.checkCircle
+                    : PhosphorIconsDuotone.xCircle,
                 color: accent,
               ),
           ],

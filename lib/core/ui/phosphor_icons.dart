@@ -108,11 +108,6 @@ abstract final class PhosphorIconsDuotone {
     fontFamily: 'PhosphorDuotone',
     fontPackage: _pkg,
   );
-  static const briefcase = IconData(
-    0xe0ef,
-    fontFamily: 'PhosphorDuotone',
-    fontPackage: _pkg,
-  );
   static const broom = IconData(
     0xec55,
     fontFamily: 'PhosphorDuotone',
@@ -810,7 +805,6 @@ const _duotoneSecondary = <int, IconData>{
   0xe0eb: IconData(0xe0ea, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
   0xe759: IconData(0xe758, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
   0xe74f: IconData(0xe74e, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
-  0xe0ef: IconData(0xe0ee, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
   0xec55: IconData(0xec54, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
   0xe105: IconData(0xe102, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
   0xe713: IconData(0xe712, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),

@@ -68,15 +68,18 @@ class AppLottie extends StatelessWidget {
 /// Bright accent colors for icons and tiles, tuned per theme so an accent
 /// icon on its own tint stays readable.
 extension AccentColors on AppPalette {
-  Color get violet => isDark ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9);
+  Color get violet =>
+      isDark ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9);
   Color get blue => isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB);
   Color get teal => isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0F766E);
   Color get green => isDark ? const Color(0xFF4ADE80) : const Color(0xFF15803D);
   Color get amber => isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309);
-  Color get orange => isDark ? const Color(0xFFFB923C) : const Color(0xFFC2410C);
+  Color get orange =>
+      isDark ? const Color(0xFFFB923C) : const Color(0xFFC2410C);
   Color get pink => isDark ? const Color(0xFFF472B6) : const Color(0xFFBE185D);
   Color get red => isDark ? const Color(0xFFF87171) : const Color(0xFFB91C1C);
-  Color get indigo => isDark ? const Color(0xFF818CF8) : const Color(0xFF4338CA);
+  Color get indigo =>
+      isDark ? const Color(0xFF818CF8) : const Color(0xFF4338CA);
   Color get cyan => isDark ? const Color(0xFF22D3EE) : const Color(0xFF0E7490);
 
   List<Color> get accents => [
@@ -155,27 +158,33 @@ class StockLogo extends StatelessWidget {
 /// Icon and color for an NSE sector name such as "IT" or "PSU Bank".
 ({IconData icon, Color color}) sectorVisual(AppPalette p, String name) {
   final n = name.toLowerCase();
-  if (n.contains('psu')) return (icon: PhosphorIconsDuotone.bank, color: p.indigo);
-  if (n.contains('bank')) return (icon: PhosphorIconsDuotone.bank, color: p.blue);
+  if (n.contains('psu'))
+    return (icon: PhosphorIconsDuotone.bank, color: p.indigo);
+  if (n.contains('bank'))
+    return (icon: PhosphorIconsDuotone.bank, color: p.blue);
   if (n == 'it' || n.contains('tech')) {
     return (icon: PhosphorIconsDuotone.cpu, color: p.cyan);
   }
   if (n.contains('pharma') || n.contains('health')) {
     return (icon: PhosphorIconsDuotone.pill, color: p.pink);
   }
-  if (n.contains('auto')) return (icon: PhosphorIconsDuotone.car, color: p.orange);
+  if (n.contains('auto'))
+    return (icon: PhosphorIconsDuotone.car, color: p.orange);
   if (n.contains('fmcg') || n.contains('consum')) {
     return (icon: PhosphorIconsDuotone.shoppingCart, color: p.green);
   }
-  if (n.contains('metal')) return (icon: PhosphorIconsDuotone.cube, color: p.amber);
+  if (n.contains('metal'))
+    return (icon: PhosphorIconsDuotone.cube, color: p.amber);
   if (n.contains('energy') || n.contains('power') || n.contains('oil')) {
     return (icon: PhosphorIconsDuotone.lightning, color: p.amber);
   }
   if (n.contains('realty') || n.contains('real')) {
     return (icon: PhosphorIconsDuotone.buildings, color: p.violet);
   }
-  if (n.contains('infra')) return (icon: PhosphorIconsDuotone.crane, color: p.teal);
-  if (n.contains('media')) return (icon: PhosphorIconsDuotone.filmSlate, color: p.red);
+  if (n.contains('infra'))
+    return (icon: PhosphorIconsDuotone.crane, color: p.teal);
+  if (n.contains('media'))
+    return (icon: PhosphorIconsDuotone.filmSlate, color: p.red);
   if (n.contains('financ')) {
     return (icon: PhosphorIconsDuotone.handCoins, color: p.teal);
   }
@@ -240,7 +249,10 @@ class MarketBadge extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: p.tint(v.color), shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: p.tint(v.color),
+          shape: BoxShape.circle,
+        ),
         child: v.flag != null
             ? Text(v.flag!, style: TextStyle(fontSize: size * 0.55, height: 1))
             : PhosphorIcon(v.icon!, size: size * 0.58, color: v.color),

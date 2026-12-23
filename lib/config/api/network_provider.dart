@@ -54,7 +54,11 @@ class ConnectivityWrapper extends ConsumerWidget {
           SnackBar(
             content: Row(
               children: [
-                PhosphorIcon(PhosphorIconsDuotone.wifiSlash, color: p.warn, size: 18),
+                PhosphorIcon(
+                  PhosphorIconsDuotone.wifiSlash,
+                  color: p.warn,
+                  size: 18,
+                ),
                 const SizedBox(width: 10),
                 const Expanded(
                   child: Text(

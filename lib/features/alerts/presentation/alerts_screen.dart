@@ -201,7 +201,11 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                             const SizedBox(height: AppSpacing.sectionGap),
                           ],
                           if (fired.isNotEmpty) ...[
-                            const SectionHeader(icon: PhosphorIconsDuotone.bellRinging,accent: Accent.orange,title: 'Triggered'),
+                            const SectionHeader(
+                              icon: PhosphorIconsDuotone.bellRinging,
+                              accent: Accent.orange,
+                              title: 'Triggered',
+                            ),
                             const SizedBox(height: 10),
                             for (final (i, a) in fired.indexed)
                               _AlertTile(alert: a).entrance(context, index: i),

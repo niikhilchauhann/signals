@@ -140,7 +140,11 @@ class _PulseCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                PhosphorIcon(PhosphorIconsDuotone.lightbulb, size: 18, color: biasColor),
+                PhosphorIcon(
+                  PhosphorIconsDuotone.lightbulb,
+                  size: 18,
+                  color: biasColor,
+                ),
                 const SizedBox(width: 10),
                 Expanded(child: Text(m.note, style: t.bodySmall)),
               ],

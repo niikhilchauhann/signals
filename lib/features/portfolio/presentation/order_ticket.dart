@@ -122,18 +122,19 @@ class _OrderTicketState extends ConsumerState<_OrderTicket> {
         .read(paperAccountProvider)
         .orders
         .firstWhere((o) => o.id == order.id);
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          filled.status == OrderStatus.executed
-              ? '${_side == Side.buy ? 'Bought' : 'Sold'} $_quantity '
-                    '${widget.info.ticker} at ${Fmt.price(filled.fillPrice)} '
-                    '(paper trade)'
-              : '${_type.label} order placed. It fills when the price '
-                    'reaches ${Fmt.price(_enteredPrice)}.',
-        ),
-      ),
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    final executed = filled.status == OrderStatus.executed;
+    showCelebration(
+      navigator.context,
+      title: executed
+          ? '${_side == Side.buy ? 'Bought' : 'Sold'} ${widget.info.ticker}'
+          : 'Order placed',
+      message: executed
+          ? '$_quantity shares at ${Fmt.price(filled.fillPrice)}. '
+                'Paper trade: no real money moved.'
+          : '${_type.label} order placed. It fills when the price '
+                'reaches ${Fmt.price(_enteredPrice)}.',
     );
   }
 

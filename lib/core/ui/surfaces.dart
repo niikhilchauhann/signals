@@ -122,7 +122,9 @@ class IconTile extends StatelessWidget {
           ? BoxDecoration(
               borderRadius: radius,
               gradient: LinearGradient(
-                colors: [Color.lerp(c, Colors.white, 0.18)!, c],
+                colors: p.isDark
+                    ? [c, Color.lerp(c, Colors.black, 0.38)!]
+                    : [Color.lerp(c, Colors.white, 0.18)!, c],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -341,11 +343,15 @@ class PageHeader extends StatelessWidget {
   final String? subtitle;
   final Widget? trailing;
 
+  /// Shown between the back button and the title, e.g. a [StockLogo].
+  final Widget? leading;
+
   const PageHeader({
     super.key,
     required this.title,
     this.subtitle,
     this.trailing,
+    this.leading,
   });
 
   @override
@@ -375,11 +381,16 @@ class PageHeader extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: p.border),
                 ),
-                child: PhosphorIcon(PhosphorIconsBold.arrowLeft, size: 20, color: p.text),
+                child: PhosphorIcon(
+                  PhosphorIconsBold.arrowLeft,
+                  size: 20,
+                  color: p.text,
+                ),
               ),
             ),
           ),
           const SizedBox(width: 12),
+          if (leading != null) ...[leading!, const SizedBox(width: 10)],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -403,6 +414,33 @@ class PageHeader extends StatelessWidget {
           ?trailing,
         ],
       ),
+    );
+  }
+}
+
+/// A card title with a small colored icon tile in front.
+class IconTitle extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final Accent accent;
+  final TextStyle? style;
+
+  const IconTitle(
+    this.icon,
+    this.text, {
+    super.key,
+    this.accent = Accent.violet,
+    this.style,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        IconTile(icon: icon, color: accent.of(context.palette), size: 30),
+        const SizedBox(width: 10),
+        Flexible(child: Text(text, style: style ?? context.type.title)),
+      ],
     );
   }
 }

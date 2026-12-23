@@ -45,12 +45,12 @@ class _CopilotScreenState extends ConsumerState<CopilotScreen> {
   bool _thinking = false;
 
   static const _suggestions = [
-    'How is the market today?',
-    'Why is Infosys down today?',
-    'Tell me about Reliance',
-    'What is RSI?',
-    'Explain a hammer candle',
-    'How is my portfolio doing?',
+    (PhosphorIconsDuotone.chartLineUp, Accent.blue, 'How is the market today?'),
+    (PhosphorIconsDuotone.trendDown, Accent.red, 'Why is Infosys down today?'),
+    (PhosphorIconsDuotone.buildings, Accent.violet, 'Tell me about Reliance'),
+    (PhosphorIconsDuotone.gauge, Accent.teal, 'What is RSI?'),
+    (PhosphorIconsDuotone.chartBar, Accent.orange, 'Explain a hammer candle'),
+    (PhosphorIconsDuotone.wallet, Accent.green, 'How is my portfolio doing?'),
   ];
 
   @override
@@ -154,12 +154,24 @@ class _CopilotScreenState extends ConsumerState<CopilotScreen> {
                           children: [
                             Row(
                               children: [
-                                PhosphorIcon(
-                                  PhosphorIconsDuotone.sparkle,
-                                  color: p.primaryText,
+                                const AppLottie(Art.robot, size: 72),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Ask me anything', style: t.title),
+                                      Text(
+                                        'Your AI market explainer',
+                                        style: t.caption.copyWith(
+                                          color: p.primaryText,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                const SizedBox(width: 8),
-                                Text('Ask me anything', style: t.title),
                               ],
                             ),
                             const SizedBox(height: 8),
@@ -176,17 +188,33 @@ class _CopilotScreenState extends ConsumerState<CopilotScreen> {
                       const SizedBox(height: 16),
                       Text('Try asking', style: t.dim(t.label)),
                       const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final (i, s) in _suggestions.indexed)
-                            ActionChip(
-                              label: Text(s),
-                              onPressed: () => _ask(s),
-                            ).entrance(context, index: i + 1),
-                        ],
-                      ),
+                      for (final (i, (icon, accent, s)) in _suggestions.indexed)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: AppCard(
+                            onTap: () => _ask(s),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            child: Row(
+                              children: [
+                                IconTile(
+                                  icon: icon,
+                                  color: accent.of(p),
+                                  size: 34,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(child: Text(s, style: t.bodySmall)),
+                                PhosphorIcon(
+                                  PhosphorIconsBold.arrowUpRight,
+                                  size: 16,
+                                  color: p.textDim,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ).entrance(context, index: i + 1),
                     ],
                     for (final m in _messages)
                       _Bubble(message: m, onSource: _openSource),

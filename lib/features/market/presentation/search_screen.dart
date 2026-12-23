@@ -60,7 +60,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final t = context.type;
     final recent = ref.watch(recentSearchesProvider);
     final searching = _query.trim().length >= 2;
@@ -95,7 +94,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         onChanged: (v) => setState(() => _query = v),
                         decoration: InputDecoration(
                           hintText: 'Search stocks, e.g. TCS, HDFC',
-                          prefixIcon: const PhosphorIcon(PhosphorIconsBold.magnifyingGlass),
+                          prefixIcon: const PhosphorIcon(
+                            PhosphorIconsBold.magnifyingGlass,
+                          ),
                           suffixIcon: _query.isEmpty
                               ? null
                               : IconButton(
@@ -128,7 +129,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             data: (hits) => hits.isEmpty
                                 ? const EmptyStateView(
                                     art: Art.searchEmpty,
-                                    icon: PhosphorIconsDuotone.magnifyingGlassMinus,
+                                    icon: PhosphorIconsDuotone
+                                        .magnifyingGlassMinus,
                                     title: 'No matches',
                                     message:
                                         'Try the NSE symbol or part of the company name.',
@@ -175,12 +177,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                 child: SymbolRow(
                                   info: s,
                                   onTap: () => _open(s),
-                                  icon: PhosphorIconsDuotone.clockCounterClockwise,
+                                  trailing: PhosphorIcon(
+                                    PhosphorIconsDuotone.clockCounterClockwise,
+                                    size: 18,
+                                    color: context.palette.textDim,
+                                  ),
                                 ),
                               ),
                             const SizedBox(height: 12),
                           ],
-                          Text('Indices', style: t.title),
+                          IconTitle(
+                            PhosphorIconsDuotone.chartLineUp,
+                            'Indices',
+                            accent: Accent.teal,
+                          ),
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 8,
@@ -189,17 +199,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               for (final s in indianIndices)
                                 ActionChip(
                                   label: Text(s.name),
-                                  avatar: PhosphorIcon(
-                                    PhosphorIconsDuotone.chartLineUp,
-                                    size: 16,
-                                    color: p.accent,
-                                  ),
+                                  avatar: MarketBadge(s.name, size: 22),
                                   onPressed: () => _open(s),
                                 ),
                             ],
                           ),
                           const SizedBox(height: 20),
-                          Text('Popular stocks', style: t.title),
+                          IconTitle(
+                            PhosphorIconsDuotone.fire,
+                            'Popular stocks',
+                            accent: Accent.orange,
+                          ),
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 8,
@@ -207,10 +217,31 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             children: [
                               for (final s in largeCapUniverse.take(12))
                                 ActionChip(
+                                  avatar: StockLogo(s.ticker, size: 22),
                                   label: Text(s.ticker),
                                   onPressed: () => _open(s),
                                 ),
                             ],
+                          ),
+                          const SizedBox(height: 28),
+                          Center(
+                            child: Column(
+                              children: [
+                                const AppLottie(Art.investor, size: 180),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Search by company name or ticker',
+                                  style: t.titleSmall,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Every NSE and BSE stock, with charts,'
+                                  ' news and a plain-language technical read.',
+                                  textAlign: TextAlign.center,
+                                  style: t.dim(t.bodySmall),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -247,14 +278,12 @@ class SymbolRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
-          IconTile(
-            icon:
-                icon ??
-                (info.isIndex
-                    ? PhosphorIconsDuotone.chartLineUp
-                    : PhosphorIconsDuotone.briefcase),
-            color: info.isIndex ? p.accent : p.primaryText,
-          ),
+          if (icon != null)
+            IconTile(icon: icon!, color: p.textDim)
+          else if (info.isIndex)
+            MarketBadge(info.name, size: 40)
+          else
+            StockLogo(info.ticker, size: 40),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -274,7 +303,8 @@ class SymbolRow extends StatelessWidget {
               ],
             ),
           ),
-          trailing ?? PhosphorIcon(PhosphorIconsBold.caretRight, color: p.textDim),
+          trailing ??
+              PhosphorIcon(PhosphorIconsBold.caretRight, color: p.textDim),
         ],
       ),
     );

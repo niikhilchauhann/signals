@@ -187,7 +187,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 const SliverPadding(
                   padding: pad,
                   sliver: SliverToBoxAdapter(
-                    child: SectionHeader(icon: PhosphorIconsDuotone.squaresFour,accent: Accent.violet,title: 'All topics'),
+                    child: SectionHeader(
+                      icon: PhosphorIconsDuotone.squaresFour,
+                      accent: Accent.violet,
+                      title: 'All topics',
+                    ),
                   ),
                 ),
                 SliverPadding(

@@ -44,7 +44,11 @@ class _ScreenerScreenState extends ConsumerState<ScreenerScreen> {
                 selected: _selected,
                 onSelected: (id) => setState(() => _selected = id),
                 options: [
-                  const ChipOption(_custom, 'Custom', icon: PhosphorIconsDuotone.slidersHorizontal),
+                  const ChipOption(
+                    _custom,
+                    'Custom',
+                    icon: PhosphorIconsDuotone.slidersHorizontal,
+                  ),
                   for (final s in presetScans) ChipOption(s.id, s.title),
                 ],
               ),
@@ -215,7 +219,11 @@ class _FilterPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Build your screen', style: t.title),
+          IconTitle(
+            PhosphorIconsDuotone.funnel,
+            'Build your screen',
+            accent: Accent.blue,
+          ),
           const SizedBox(height: 12),
           label(
             'RSI (14)',

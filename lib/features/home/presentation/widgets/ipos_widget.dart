@@ -143,6 +143,8 @@ class IpoCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                StockLogo(ipo.name, size: 40),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     ipo.name,

@@ -681,7 +681,11 @@ class _JournalView extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Your stats', style: t.title),
+              IconTitle(
+                PhosphorIconsDuotone.chartPie,
+                'Your stats',
+                accent: Accent.violet,
+              ),
               const SizedBox(height: 10),
               Row(
                 children: [
