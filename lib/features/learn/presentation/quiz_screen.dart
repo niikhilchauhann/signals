@@ -209,8 +209,6 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                if (passed)
-                  const AppLottie(Art.confetti, size: 180, repeat: false),
                 AppLottie(passed ? Art.trophy : Art.books, size: 130),
               ],
             ),

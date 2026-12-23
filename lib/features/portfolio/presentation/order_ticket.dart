@@ -131,7 +131,7 @@ class _OrderTicketState extends ConsumerState<_OrderTicket> {
           ? '${_side == Side.buy ? 'Bought' : 'Sold'} ${widget.info.ticker}'
           : 'Order placed',
       message: executed
-          ? '$_quantity shares at ${Fmt.price(filled.fillPrice)}. '
+          ? '$_quantity ${_quantity == 1 ? 'share' : 'shares'} at ${Fmt.price(filled.fillPrice)}. '
                 'Paper trade: no real money moved.'
           : '${_type.label} order placed. It fills when the price '
                 'reaches ${Fmt.price(_enteredPrice)}.',

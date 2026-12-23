@@ -132,7 +132,7 @@ class EmptyStateView extends StatelessWidget {
   }
 }
 
-/// A short celebration: success tick over confetti, a title, a message and
+/// A short celebration: an animated success tick, a title, a message and
 /// a Done button. Use for milestones such as a filled order or a passed quiz.
 Future<void> showCelebration(
   BuildContext context, {
@@ -156,8 +156,7 @@ Future<void> showCelebration(
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    const AppLottie(Art.confetti, size: 170, repeat: false),
-                    AppLottie(art, size: 110, repeat: false),
+                    AppLottie(art, size: 120, repeat: false),
                   ],
                 ),
               ),

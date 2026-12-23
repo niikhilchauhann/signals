@@ -20,7 +20,6 @@ enum Art {
   news('news'),
   robot('robot'),
   trophy('trophy'),
-  confetti('confetti'),
   wallet('wallet'),
   piggy('piggy'),
   rocket('rocket'),
