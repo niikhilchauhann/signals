@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -106,7 +107,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                       ),
                     ),
                     CircleIconButton(
-                      icon: Icons.help_outline_rounded,
+                      icon: PhosphorIconsRegular.question,
                       tooltip: 'How paper trading works',
                       onPressed: () => _showHelp(context),
                     ),
@@ -120,7 +121,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                 const SizedBox(height: 12),
                 GradientButton(
                   label: 'Find a stock to trade',
-                  icon: Icons.search_rounded,
+                  icon: PhosphorIconsBold.magnifyingGlass,
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const SearchScreen()),
@@ -163,9 +164,10 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   Widget _positions(List<Position> list, Map<String, Quote> quotes) {
     if (list.isEmpty) {
       return EmptyStateView(
+        art: Art.trader,
         icon: _view == _View.holdings
-            ? Icons.account_balance_wallet_outlined
-            : Icons.speed_rounded,
+            ? PhosphorIconsRegular.wallet
+            : PhosphorIconsDuotone.gauge,
         title: _view == _View.holdings
             ? 'No holdings yet'
             : 'No intraday positions',
@@ -188,7 +190,8 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   Widget _orders(List<PaperOrder> orders) {
     if (orders.isEmpty) {
       return const EmptyStateView(
-        icon: Icons.receipt_long_outlined,
+        art: Art.emptyBox,
+        icon: PhosphorIconsRegular.receipt,
         title: 'No orders yet',
         message: 'Orders you place appear here with their status.',
       );
@@ -258,7 +261,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
             if (account.trades.isNotEmpty || account.positions.isNotEmpty)
               SoftButton(
                 label: 'Reset account to ₹10 lakh',
-                icon: Icons.restart_alt_rounded,
+                icon: PhosphorIconsBold.arrowCounterClockwise,
                 onPressed: () async {
                   final ok = await showDialog<bool>(
                     context: context,
@@ -316,50 +319,73 @@ class _SummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Account value', style: t.dim(t.label)),
-          const SizedBox(height: 4),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: PriceText(equity, style: t.numLarge),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Account value', style: t.dim(t.label)),
+                    const SizedBox(height: 4),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: PriceText(equity, style: t.numLarge),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        ChangePill(pct),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            '${signedRupees(total)} since start',
+                            style: t.bodySmall.copyWith(
+                              color: p.changeColor(total),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 10),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: ChangePill(pct),
-              ),
+              const AppLottie(Art.wallet, size: 84),
             ],
-          ),
-          Text(
-            '${signedRupees(total)} since you started',
-            style: t.bodySmall.copyWith(color: p.changeColor(total)),
           ),
           const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
                 child: StatTile(
+                  icon: PhosphorIconsDuotone.chartLineUp,
                   label: 'Open P&L',
                   value: signedRupees(open),
-                  color: p.changeColor(open),
+                  color: p.violet,
+                  valueColor: p.changeColor(open),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: StatTile(
+                  icon: PhosphorIconsDuotone.sealCheck,
                   label: 'Booked P&L',
                   value: signedRupees(account.realizedPnl),
-                  color: p.changeColor(account.realizedPnl),
+                  color: p.teal,
+                  valueColor: p.changeColor(account.realizedPnl),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          StatTile(label: 'Cash available', value: Fmt.price(account.cash)),
+          StatTile(
+            icon: PhosphorIconsDuotone.piggyBank,
+            label: 'Cash available',
+            value: Fmt.price(account.cash),
+            color: p.blue,
+          ),
         ],
       ),
     );
@@ -397,6 +423,8 @@ class _PositionTile extends StatelessWidget {
         onTap: () => _actions(context, info, price),
         child: Row(
           children: [
+            StockLogo(pos.symbol, size: 42),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -458,7 +486,7 @@ class _PositionTile extends StatelessWidget {
               const SizedBox(height: 16),
               GradientButton(
                 label: 'Exit position (${position.quantity.abs()})',
-                icon: Icons.logout_rounded,
+                icon: PhosphorIconsDuotone.signOut,
                 onPressed: () {
                   Navigator.pop(sheet);
                   showOrderTicket(
@@ -474,7 +502,7 @@ class _PositionTile extends StatelessWidget {
               const SizedBox(height: 10),
               SoftButton(
                 label: position.isLong ? 'Buy more' : 'Add to short',
-                icon: Icons.add_rounded,
+                icon: PhosphorIconsBold.plus,
                 onPressed: () {
                   Navigator.pop(sheet);
                   showOrderTicket(
@@ -489,7 +517,7 @@ class _PositionTile extends StatelessWidget {
               const SizedBox(height: 10),
               SoftButton(
                 label: 'Open chart',
-                icon: Icons.candlestick_chart_rounded,
+                icon: PhosphorIconsDuotone.chartBar,
                 onPressed: () {
                   Navigator.pop(sheet);
                   openStock(context, info: info);
@@ -534,6 +562,14 @@ class _OrderTile extends ConsumerWidget {
           children: [
             Row(
               children: [
+                IconTile(
+                  icon: o.side == Side.buy
+                      ? PhosphorIconsDuotone.arrowCircleUp
+                      : PhosphorIconsDuotone.arrowCircleDown,
+                  color: o.side == Side.buy ? p.gain : p.loss,
+                  size: 36,
+                ),
+                const SizedBox(width: 10),
                 Text(
                   o.side == Side.buy ? 'BUY' : 'SELL',
                   style: t.label.copyWith(
@@ -593,7 +629,7 @@ class _OrderTile extends ConsumerWidget {
                     Haptics.tap();
                     ref.read(paperAccountProvider.notifier).cancel(o.id);
                   },
-                  icon: const Icon(Icons.close_rounded, size: 18),
+                  icon: const PhosphorIcon(PhosphorIconsBold.x, size: 18),
                   label: const Text('Cancel order'),
                 ),
               ),
@@ -625,7 +661,8 @@ class _JournalView extends ConsumerWidget {
     final t = context.type;
     if (trades.isEmpty) {
       return const EmptyStateView(
-        icon: Icons.menu_book_outlined,
+        art: Art.books,
+        icon: PhosphorIconsRegular.bookOpenText,
         title: 'Your journal is empty',
         message:
             'When you close a trade it appears here. Tag how you felt to '
@@ -731,6 +768,8 @@ class _TradeTile extends StatelessWidget {
           children: [
             Row(
               children: [
+                StockLogo(x.symbol, size: 36),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     '${x.long ? 'Long' : 'Short'} ${x.quantity} '
@@ -866,7 +905,7 @@ class _JournalSheetState extends ConsumerState<_JournalSheet> {
             const SizedBox(height: 18),
             GradientButton(
               label: 'Save',
-              icon: Icons.check_rounded,
+              icon: PhosphorIconsBold.check,
               onPressed: () async {
                 await ref
                     .read(paperAccountProvider.notifier)

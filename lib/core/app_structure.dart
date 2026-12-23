@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,15 +20,15 @@ class _Tab {
 }
 
 const _tabs = [
-  _Tab('Home', Icons.home_outlined, Icons.home_rounded),
-  _Tab('Learn', Icons.explore_outlined, Icons.explore_rounded),
-  _Tab('Signals', Icons.bolt_rounded, Icons.bolt_rounded), // centre button
+  _Tab('Home', PhosphorIconsRegular.house, PhosphorIconsFill.house),
+  _Tab('Learn', PhosphorIconsRegular.graduationCap, PhosphorIconsFill.graduationCap),
+  _Tab('Signals', PhosphorIconsFill.lightning, PhosphorIconsFill.lightning), // centre button
+  _Tab('Portfolio', PhosphorIconsRegular.wallet, PhosphorIconsFill.wallet),
   _Tab(
-    'Portfolio',
-    Icons.account_balance_wallet_outlined,
-    Icons.account_balance_wallet_rounded,
+    'Watchlist',
+    PhosphorIconsRegular.bookmarkSimple,
+    PhosphorIconsFill.bookmarkSimple,
   ),
-  _Tab('Watchlist', Icons.bookmark_border_rounded, Icons.bookmark_rounded),
 ];
 
 class AppStructure extends ConsumerStatefulWidget {
@@ -213,10 +214,15 @@ class _NavItem extends StatelessWidget {
                 color: selected ? p.tint(p.primaryText) : Colors.transparent,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(
-                selected ? tab.activeIcon : tab.icon,
-                color: color,
-                size: 22,
+              child: AnimatedScale(
+                scale: selected ? 1.12 : 1,
+                duration: Motion.of(context, Motion.slow),
+                curve: Motion.spring,
+                child: PhosphorIcon(
+                  selected ? tab.activeIcon : tab.icon,
+                  color: color,
+                  size: 22,
+                ),
               ),
             ),
             const SizedBox(height: 4),
@@ -259,8 +265,12 @@ class _CentreButton extends StatelessWidget {
             border: Border.all(color: p.bg, width: 4),
             boxShadow: p.glow(p.primary, strength: 1.4),
           ),
-          child: const Icon(Icons.bolt_rounded, color: Colors.white, size: 28),
-        ),
+          child: const PhosphorIcon(
+            PhosphorIconsFill.lightning,
+            color: Colors.white,
+            size: 28,
+          ),
+        ).glowPulse(context),
       ),
     );
   }

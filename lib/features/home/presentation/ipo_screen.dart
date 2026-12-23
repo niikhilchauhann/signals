@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -41,7 +42,7 @@ class _IpoScreenState extends ConsumerState<IpoScreen> {
                 title: 'IPO tracker',
                 subtitle: 'Mainboard and SME issues',
                 trailing: CircleIconButton(
-                  icon: latestFirst ? Icons.south_rounded : Icons.north_rounded,
+                  icon: latestFirst ? PhosphorIconsBold.arrowDown : PhosphorIconsBold.arrowUp,
                   tooltip: latestFirst
                       ? 'Latest first. Show oldest first'
                       : 'Oldest first. Show latest first',
@@ -68,22 +69,22 @@ class _IpoScreenState extends ConsumerState<IpoScreen> {
                   ChipOption(
                     'upcoming',
                     'Upcoming ${lists?.upcoming.length ?? ''}'.trim(),
-                    icon: Icons.schedule_rounded,
+                    icon: PhosphorIconsDuotone.clock,
                   ),
                   ChipOption(
                     'active',
                     'Open ${lists?.active.length ?? ''}'.trim(),
-                    icon: Icons.bolt_rounded,
+                    icon: PhosphorIconsDuotone.lightning,
                   ),
                   ChipOption(
                     'listed',
                     'Listed ${lists?.listed.length ?? ''}'.trim(),
-                    icon: Icons.verified_rounded,
+                    icon: PhosphorIconsDuotone.sealCheck,
                   ),
                   ChipOption(
                     'closed',
                     'Closed ${lists?.closed.length ?? ''}'.trim(),
-                    icon: Icons.lock_clock_rounded,
+                    icon: PhosphorIconsDuotone.lockKey,
                   ),
                 ],
               ),
@@ -107,7 +108,8 @@ class _IpoScreenState extends ConsumerState<IpoScreen> {
                     );
                     if (list.isEmpty) {
                       return const EmptyStateView(
-                        icon: Icons.event_busy_rounded,
+                        art: Art.emptyBox,
+                        icon: PhosphorIconsDuotone.calendarX,
                         title: 'Nothing here yet',
                         message: 'No IPOs match this filter right now.',
                       );

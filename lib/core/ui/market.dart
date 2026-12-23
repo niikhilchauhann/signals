@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import '/config/theme/design_constants.dart';
 import '/config/theme/theme_context.dart';
 import '/core/utils/format.dart';
+import 'surfaces.dart';
 
 /// A price in tabular figures that briefly flashes green or red when it
 /// changes, so live updates are easy to notice.
@@ -109,9 +111,9 @@ class SignalBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final (color, icon) = switch (kind) {
-      SignalKind.bullish => (p.gain, Icons.trending_up_rounded),
-      SignalKind.neutral => (p.warn, Icons.visibility_rounded),
-      SignalKind.bearish => (p.loss, Icons.trending_down_rounded),
+      SignalKind.bullish => (p.gain, PhosphorIconsDuotone.trendUp),
+      SignalKind.neutral => (p.warn, PhosphorIconsDuotone.eye),
+      SignalKind.bearish => (p.loss, PhosphorIconsDuotone.trendDown),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -123,7 +125,7 @@ class SignalBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color),
+          PhosphorIcon(icon, size: 14, color: color),
           const SizedBox(width: 5),
           Text(
             label.toUpperCase(),
@@ -146,12 +148,16 @@ class StatTile extends StatelessWidget {
   final IconData? icon;
   final Color? color;
 
+  /// Color for the value text, e.g. green or red for P&L.
+  final Color? valueColor;
+
   const StatTile({
     super.key,
     required this.label,
     required this.value,
     this.icon,
     this.color,
+    this.valueColor,
   });
 
   @override
@@ -168,7 +174,7 @@ class StatTile extends StatelessWidget {
       child: Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: c),
+            IconTile(icon: icon!, color: c, size: 34),
             const SizedBox(width: 10),
           ],
           Expanded(
@@ -180,7 +186,10 @@ class StatTile extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(value, style: t.num),
+                  child: Text(
+                    value,
+                    style: t.num.copyWith(color: valueColor ?? p.text),
+                  ),
                 ),
               ],
             ),

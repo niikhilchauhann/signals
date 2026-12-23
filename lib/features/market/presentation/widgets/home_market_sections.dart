@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,24 +26,41 @@ class IndexStrip extends ConsumerWidget {
       children: [
         Padding(
           padding: _pad,
-          child: Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: open ? p.gain : p.textDim,
-                  shape: BoxShape.circle,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: p.tint(open ? p.gain : p.textDim),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                open
+                    ? Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: p.gain,
+                          shape: BoxShape.circle,
+                        ),
+                      ).glowPulse(context)
+                    : PhosphorIcon(
+                        PhosphorIconsDuotone.moon,
+                        size: 14,
+                        color: p.textDim,
+                      ),
+                const SizedBox(width: 6),
+                Text(
+                  MarketHours.status(DateTime.now()),
+                  style: t.label.copyWith(color: open ? p.gain : p.textDim),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(MarketHours.status(DateTime.now()), style: t.dim(t.label)),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 118,
+          height: 128,
           child: rows.when(
             loading: () => ListView.separated(
               scrollDirection: Axis.horizontal,
@@ -51,7 +69,7 @@ class IndexStrip extends ConsumerWidget {
               separatorBuilder: (_, _) => const SizedBox(width: 10),
               itemBuilder: (_, _) => const SkeletonBox(
                 width: 160,
-                height: 118,
+                height: 128,
                 radius: AppRadius.card,
               ),
             ),
@@ -78,8 +96,21 @@ class IndexStrip extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(q.name, style: t.dim(t.label), maxLines: 1),
-                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            MarketBadge(q.name, size: 22),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                q.name,
+                                style: t.dim(t.label),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
                         Text(Fmt.decimal(q.price), style: t.num),
                         const SizedBox(height: 2),
                         ChangePill(q.changePercent, compact: true),
@@ -118,7 +149,9 @@ class SectorHeatmap extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(
+          SectionHeader(
+            icon: PhosphorIconsDuotone.squaresFour,
+            iconColor: context.palette.blue,
             title: 'Sectors today',
             subtitle: 'NSE sector indices',
           ),
@@ -145,7 +178,7 @@ class SectorHeatmap extends ConsumerWidget {
                   crossAxisCount: 3,
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
-                  mainAxisExtent: 70,
+                  mainAxisExtent: 78,
                 ),
                 itemCount: sorted.length,
                 itemBuilder: (context, i) => HeatTile(
@@ -202,13 +235,25 @@ class HeatTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                label,
-                style: t.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              Row(
+                children: [
+                  PhosphorIcon(
+                    sectorVisual(p, label).icon,
+                    size: 16,
+                    color: sectorVisual(p, label).color,
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: t.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               Text(
                 '${c > 0 ? '▲' : (c < 0 ? '▼' : '')} ${Fmt.percent(change)}',
                 style: t.numSmall.copyWith(color: p.text),
@@ -241,9 +286,11 @@ class _LargeCapMoversState extends ConsumerState<LargeCapMovers> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: _pad,
           child: SectionHeader(
+            icon: PhosphorIconsDuotone.rocketLaunch,
+            iconColor: context.palette.orange,
             title: 'Large-cap movers',
             subtitle: 'Biggest moves among 50 large caps',
           ),
@@ -256,12 +303,12 @@ class _LargeCapMoversState extends ConsumerState<LargeCapMovers> {
             ChipOption(
               _Movers.gainers,
               'Top gainers',
-              icon: Icons.trending_up_rounded,
+              icon: PhosphorIconsDuotone.trendUp,
             ),
             ChipOption(
               _Movers.losers,
               'Top losers',
-              icon: Icons.trending_down_rounded,
+              icon: PhosphorIconsDuotone.trendDown,
             ),
           ],
         ),
@@ -290,7 +337,7 @@ class _LargeCapMoversState extends ConsumerState<LargeCapMovers> {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Column(
                   children: [
-                    for (final (i, s) in shown.indexed)
+                    for (final s in shown)
                       InkWell(
                         onTap: () => openStock(context, info: s.info),
                         child: Padding(
@@ -300,13 +347,8 @@ class _LargeCapMoversState extends ConsumerState<LargeCapMovers> {
                           ),
                           child: Row(
                             children: [
-                              SizedBox(
-                                width: 22,
-                                child: Text(
-                                  '${i + 1}',
-                                  style: t.dim(t.numSmall),
-                                ),
-                              ),
+                              StockLogo(s.info.ticker, size: 40),
+                              const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,7 +402,9 @@ class GlobalCues extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(
+          SectionHeader(
+            icon: PhosphorIconsDuotone.globeHemisphereEast,
+            iconColor: context.palette.teal,
             title: 'Global cues',
             subtitle: 'World markets, oil, gold and the rupee',
           ),
@@ -381,7 +425,7 @@ class GlobalCues extends ConsumerWidget {
                 crossAxisCount: 3,
                 mainAxisSpacing: 8,
                 crossAxisSpacing: 8,
-                mainAxisExtent: 84,
+                mainAxisExtent: 92,
               ),
               itemCount: list.length,
               itemBuilder: (context, i) {
@@ -392,13 +436,21 @@ class GlobalCues extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        q.name,
-                        style: t.dim(t.caption),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      Row(
+                        children: [
+                          MarketBadge(q.name, size: 20),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              q.name,
+                              style: t.dim(t.caption),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,

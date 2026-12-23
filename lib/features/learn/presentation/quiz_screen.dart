@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,10 +150,10 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
+                    PhosphorIcon(
                       _picked == q.answer
-                          ? Icons.check_circle_rounded
-                          : Icons.lightbulb_rounded,
+                          ? PhosphorIconsDuotone.checkCircle
+                          : PhosphorIconsDuotone.lightbulb,
                       color: _picked == q.answer ? p.gain : p.warn,
                     ),
                     const SizedBox(width: 12),
@@ -183,7 +184,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
           const SizedBox(height: 18),
           GradientButton(
             label: _index < _quiz.length - 1 ? 'Next question' : 'See result',
-            icon: Icons.arrow_forward_rounded,
+            icon: PhosphorIconsBold.arrowRight,
             onPressed: _next,
           ),
         ],
@@ -279,8 +280,8 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.bolt_rounded,
+                          PhosphorIcon(
+                            PhosphorIconsDuotone.lightning,
                             color: p.onPrimary,
                             size: 20,
                           ),
@@ -303,13 +304,13 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
         const SizedBox(height: 32),
         GradientButton(
           label: passed ? 'Continue' : 'Back to the guide',
-          icon: passed ? Icons.check_rounded : Icons.menu_book_rounded,
+          icon: passed ? PhosphorIconsBold.check : PhosphorIconsDuotone.bookOpenText,
           onPressed: () => Navigator.pop(context, passed),
         ),
         const SizedBox(height: 10),
         SoftButton(
           label: 'Retake quiz',
-          icon: Icons.refresh_rounded,
+          icon: PhosphorIconsBold.arrowsClockwise,
           onPressed: _retry,
         ),
       ],
@@ -372,10 +373,10 @@ class _OptionTile extends StatelessWidget {
                 ),
                 child: accent == null
                     ? Text(letter, style: t.label)
-                    : Icon(
+                    : PhosphorIcon(
                         state == _OptionState.correct
-                            ? Icons.check_rounded
-                            : Icons.close_rounded,
+                            ? PhosphorIconsBold.check
+                            : PhosphorIconsBold.x,
                         size: 18,
                         color: p.bg,
                       ),

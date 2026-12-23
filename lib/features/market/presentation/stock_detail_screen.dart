@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -81,8 +82,8 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
                     ? null
                     : CircleIconButton(
                         icon: inWatchlist
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_add_outlined,
+                            ? PhosphorIconsDuotone.bookmarkSimple
+                            : PhosphorIconsRegular.bookmarkSimple,
                         tooltip: inWatchlist
                             ? 'Remove from watchlist'
                             : 'Add to watchlist',
@@ -149,8 +150,8 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
                           const SizedBox(width: 8),
                           CircleIconButton(
                             icon: _mode == ChartMode.candles
-                                ? Icons.show_chart_rounded
-                                : Icons.candlestick_chart_rounded,
+                                ? PhosphorIconsDuotone.chartLineUp
+                                : PhosphorIconsDuotone.chartBar,
                             tooltip: _mode == ChartMode.candles
                                 ? 'Line chart'
                                 : 'Candle chart',
@@ -236,6 +237,8 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
                       if (!info.isIndex) ...[
                         const SizedBox(height: AppSpacing.sectionGap),
                         const SectionHeader(
+                          icon: PhosphorIconsDuotone.chartLineUp,
+                          accent: Accent.violet,
                           title: 'Technical read',
                           subtitle: 'Daily chart, explained in plain language',
                         ),
@@ -262,7 +265,7 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
                         const SizedBox(height: 12),
                         SoftButton(
                           label: 'Ask why ${info.ticker} is moving',
-                          icon: Icons.auto_awesome_rounded,
+                          icon: PhosphorIconsDuotone.sparkle,
                           onPressed: () => openCopilot(
                             context,
                             question: 'Why is ${info.name} moving today?',
@@ -277,7 +280,7 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
                           child: Row(
                             children: [
                               IconTile(
-                                icon: Icons.business_rounded,
+                                icon: PhosphorIconsDuotone.buildings,
                                 color: p.accent,
                               ),
                               const SizedBox(width: 12),
@@ -448,7 +451,7 @@ class _TradeBar extends StatelessWidget {
         child: Row(
           children: [
             CircleIconButton(
-              icon: Icons.notifications_active_outlined,
+              icon: PhosphorIconsRegular.bellRinging,
               tooltip: 'Set a price alert',
               onPressed: () =>
                   showAlertSheet(context, info: info, price: price),

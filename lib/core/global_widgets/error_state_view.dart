@@ -1,8 +1,10 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 
 import '/config/theme/design_constants.dart';
 import '/config/theme/theme_context.dart';
 import '/core/errors/app_exception.dart';
+import '/core/ui/visuals.dart';
 
 /// Explains why data failed to load, with an optional retry button.
 ///
@@ -30,21 +32,24 @@ class ErrorStateView extends StatelessWidget {
     final isMissingKey =
         error is AppException &&
         (error as AppException).kind == AppErrorKind.missingKey;
-    final icon = isMissingKey ? Icons.key_off_rounded : Icons.cloud_off_rounded;
+    final icon = isMissingKey ? PhosphorIconsDuotone.key : PhosphorIconsDuotone.cloudSlash;
     final color = isMissingKey ? p.warn : p.loss;
 
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: compact ? 48 : 64,
-          height: compact ? 48 : 64,
-          decoration: BoxDecoration(
-            color: p.tint(color),
-            shape: BoxShape.circle,
+        if (!compact && !isMissingKey)
+          const AppLottie(Art.offline, size: 130)
+        else
+          Container(
+            width: compact ? 48 : 64,
+            height: compact ? 48 : 64,
+            decoration: BoxDecoration(
+              color: p.tint(color),
+              shape: BoxShape.circle,
+            ),
+            child: PhosphorIcon(icon, size: compact ? 24 : 30, color: color),
           ),
-          child: Icon(icon, size: compact ? 24 : 30, color: color),
-        ),
         SizedBox(height: compact ? 10 : 14),
         Text(title, textAlign: TextAlign.center, style: t.titleSmall),
         const SizedBox(height: 6),
@@ -53,7 +58,7 @@ class ErrorStateView extends StatelessWidget {
           SizedBox(height: compact ? 6 : 12),
           TextButton.icon(
             onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const PhosphorIcon(PhosphorIconsBold.arrowsClockwise),
             label: const Text('Try again'),
           ),
         ],

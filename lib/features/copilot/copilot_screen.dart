@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -153,8 +154,8 @@ class _CopilotScreenState extends ConsumerState<CopilotScreen> {
                           children: [
                             Row(
                               children: [
-                                Icon(
-                                  Icons.auto_awesome_rounded,
+                                PhosphorIcon(
+                                  PhosphorIconsDuotone.sparkle,
                                   color: p.primaryText,
                                 ),
                                 const SizedBox(width: 8),
@@ -216,7 +217,7 @@ class _CopilotScreenState extends ConsumerState<CopilotScreen> {
                     ),
                     const SizedBox(width: 8),
                     CircleIconButton(
-                      icon: Icons.send_rounded,
+                      icon: PhosphorIconsFill.paperPlaneRight,
                       tooltip: 'Send',
                       onPressed: () => _ask(_input.text),
                     ),
@@ -278,10 +279,10 @@ class _Bubble extends StatelessWidget {
               children: [
                 for (final s in answer.sources)
                   ActionChip(
-                    avatar: Icon(switch (s.kind) {
-                      SourceKind.stock => Icons.candlestick_chart_rounded,
-                      SourceKind.news => Icons.newspaper_rounded,
-                      SourceKind.article => Icons.menu_book_rounded,
+                    avatar: PhosphorIcon(switch (s.kind) {
+                      SourceKind.stock => PhosphorIconsDuotone.chartBar,
+                      SourceKind.news => PhosphorIconsDuotone.newspaper,
+                      SourceKind.article => PhosphorIconsDuotone.bookOpenText,
                     }, size: 16),
                     label: Text(s.label),
                     onPressed: () => onSource(s),

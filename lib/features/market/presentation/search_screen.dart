@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -79,7 +80,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 child: Row(
                   children: [
                     CircleIconButton(
-                      icon: Icons.arrow_back_rounded,
+                      icon: PhosphorIconsBold.arrowLeft,
                       tooltip: 'Back',
                       onPressed: () => Navigator.maybePop(context),
                     ),
@@ -94,12 +95,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         onChanged: (v) => setState(() => _query = v),
                         decoration: InputDecoration(
                           hintText: 'Search stocks, e.g. TCS, HDFC',
-                          prefixIcon: const Icon(Icons.search_rounded),
+                          prefixIcon: const PhosphorIcon(PhosphorIconsBold.magnifyingGlass),
                           suffixIcon: _query.isEmpty
                               ? null
                               : IconButton(
                                   tooltip: 'Clear',
-                                  icon: const Icon(Icons.close_rounded),
+                                  icon: const PhosphorIcon(PhosphorIconsBold.x),
                                   onPressed: () {
                                     _controller.clear();
                                     setState(() => _query = '');
@@ -126,7 +127,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             ),
                             data: (hits) => hits.isEmpty
                                 ? const EmptyStateView(
-                                    icon: Icons.search_off_rounded,
+                                    art: Art.searchEmpty,
+                                    icon: PhosphorIconsDuotone.magnifyingGlassMinus,
                                     title: 'No matches',
                                     message:
                                         'Try the NSE symbol or part of the company name.',
@@ -173,7 +175,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                 child: SymbolRow(
                                   info: s,
                                   onTap: () => _open(s),
-                                  icon: Icons.history_rounded,
+                                  icon: PhosphorIconsDuotone.clockCounterClockwise,
                                 ),
                               ),
                             const SizedBox(height: 12),
@@ -187,8 +189,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               for (final s in indianIndices)
                                 ActionChip(
                                   label: Text(s.name),
-                                  avatar: Icon(
-                                    Icons.show_chart_rounded,
+                                  avatar: PhosphorIcon(
+                                    PhosphorIconsDuotone.chartLineUp,
                                     size: 16,
                                     color: p.accent,
                                   ),
@@ -249,8 +251,8 @@ class SymbolRow extends StatelessWidget {
             icon:
                 icon ??
                 (info.isIndex
-                    ? Icons.show_chart_rounded
-                    : Icons.business_center_rounded),
+                    ? PhosphorIconsDuotone.chartLineUp
+                    : PhosphorIconsDuotone.briefcase),
             color: info.isIndex ? p.accent : p.primaryText,
           ),
           const SizedBox(width: 12),
@@ -272,7 +274,7 @@ class SymbolRow extends StatelessWidget {
               ],
             ),
           ),
-          trailing ?? Icon(Icons.chevron_right_rounded, color: p.textDim),
+          trailing ?? PhosphorIcon(PhosphorIconsBold.caretRight, color: p.textDim),
         ],
       ),
     );

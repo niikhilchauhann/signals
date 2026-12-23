@@ -1,6 +1,7 @@
 @Tags(['golden'])
 library;
 
+import 'package:signals/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -85,7 +86,7 @@ void main() {
           const SizedBox(height: 12),
           const GradientButton(
             label: 'Start exploring',
-            icon: Icons.bolt_rounded,
+            icon: PhosphorIconsDuotone.lightning,
             onPressed: _noop,
           ),
         ],

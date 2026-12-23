@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,7 +66,7 @@ class SplashView extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         boxShadow: p.glow(p.primary, strength: 1.6),
       ),
-      child: const Icon(Icons.bolt_rounded, color: Colors.white, size: 54),
+      child: const PhosphorIcon(PhosphorIconsDuotone.lightning, color: Colors.white, size: 54),
     );
     Widget words = Column(
       children: [

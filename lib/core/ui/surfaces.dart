@@ -1,8 +1,10 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 
 import '/config/theme/design_constants.dart';
 import '/config/theme/theme_context.dart';
 import 'motion.dart';
+import 'visuals.dart';
 
 /// Full-screen page background with the theme's top glow.
 ///
@@ -90,26 +92,55 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Rounded square with a tinted background and a colored icon.
+/// Rounded square holding a colored two-tone icon.
+///
+/// * default: soft tint of [color] behind the icon.
+/// * [filled]: a gradient of [color] with a white icon, for primary actions.
 class IconTile extends StatelessWidget {
   final IconData icon;
   final Color? color;
   final double size;
+  final bool filled;
 
-  const IconTile({super.key, required this.icon, this.color, this.size = 40});
+  const IconTile({
+    super.key,
+    required this.icon,
+    this.color,
+    this.size = 40,
+    this.filled = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final c = color ?? p.primaryText;
+    final radius = BorderRadius.circular(size * 0.32);
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: p.tint(c),
-        borderRadius: BorderRadius.circular(size * 0.3),
+      decoration: filled
+          ? BoxDecoration(
+              borderRadius: radius,
+              gradient: LinearGradient(
+                colors: [Color.lerp(c, Colors.white, 0.18)!, c],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: c.withValues(alpha: p.isDark ? 0.35 : 0.28),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            )
+          : BoxDecoration(color: p.tint(c), borderRadius: radius),
+      child: PhosphorIcon(
+        icon,
+        color: filled ? Colors.white : c,
+        size: size * 0.54,
+        duotoneSecondaryOpacity: filled ? 0.35 : 0.28,
       ),
-      child: Icon(icon, color: c, size: size * 0.5),
     );
   }
 }
@@ -118,6 +149,9 @@ class IconTile extends StatelessWidget {
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
+  final IconData? icon;
+  final Color? iconColor;
+  final Accent? accent;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -125,6 +159,9 @@ class SectionHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.icon,
+    this.iconColor,
+    this.accent,
     this.actionLabel,
     this.onAction,
   });
@@ -133,8 +170,16 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.type;
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        if (icon != null) ...[
+          IconTile(
+            icon: icon!,
+            color: iconColor ?? accent?.of(context.palette),
+            size: 36,
+          ),
+          const SizedBox(width: 12),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,7 +204,7 @@ class SectionHeader extends StatelessWidget {
               children: [
                 Text(actionLabel!),
                 const SizedBox(width: 2),
-                const Icon(Icons.chevron_right_rounded, size: 18),
+                const PhosphorIcon(PhosphorIconsBold.caretRight, size: 18),
               ],
             ),
           ),
@@ -233,7 +278,7 @@ class AppChipBar<T> extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (o.icon != null) ...[
-                      Icon(o.icon, size: 16, color: fg),
+                      PhosphorIcon(o.icon, size: 16, color: fg),
                       const SizedBox(width: 6),
                     ],
                     Text(o.label, style: t.label.copyWith(color: fg)),
@@ -272,12 +317,12 @@ class AppSearchField extends StatelessWidget {
         style: context.type.body,
         decoration: InputDecoration(
           hintText: hint,
-          prefixIcon: const Icon(Icons.search_rounded),
+          prefixIcon: const PhosphorIcon(PhosphorIconsBold.magnifyingGlass),
           suffixIcon: value.text.isEmpty
               ? null
               : IconButton(
                   tooltip: 'Clear',
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const PhosphorIcon(PhosphorIconsBold.x),
                   onPressed: () {
                     controller.clear();
                     onChanged('');
@@ -330,7 +375,7 @@ class PageHeader extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: p.border),
                 ),
-                child: Icon(Icons.arrow_back_rounded, size: 20, color: p.text),
+                child: PhosphorIcon(PhosphorIconsBold.arrowLeft, size: 20, color: p.text),
               ),
             ),
           ),

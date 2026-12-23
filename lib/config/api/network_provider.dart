@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -53,7 +54,7 @@ class ConnectivityWrapper extends ConsumerWidget {
           SnackBar(
             content: Row(
               children: [
-                Icon(Icons.wifi_off_rounded, color: p.warn, size: 18),
+                PhosphorIcon(PhosphorIconsDuotone.wifiSlash, color: p.warn, size: 18),
                 const SizedBox(width: 10),
                 const Expanded(
                   child: Text(

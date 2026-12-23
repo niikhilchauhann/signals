@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,19 +34,19 @@ const _steps = [
         'beginner',
         'Just starting',
         'New to stocks and charts',
-        Icons.eco_rounded,
+        PhosphorIconsDuotone.leaf,
       ),
       _Option(
         'intermediate',
         'Some experience',
         'I know the basics and trade sometimes',
-        Icons.show_chart_rounded,
+        PhosphorIconsDuotone.chartLineUp,
       ),
       _Option(
         'advanced',
         'Experienced',
         'I trade regularly and read charts',
-        Icons.rocket_launch_rounded,
+        PhosphorIconsDuotone.rocketLaunch,
       ),
     ],
   ),
@@ -54,37 +55,37 @@ const _steps = [
       'stocks',
       'Stock signals',
       'Daily setups with clear reasons',
-      Icons.bolt_rounded,
+      PhosphorIconsDuotone.lightning,
     ),
     _Option(
       'ipos',
       'IPOs',
       'Upcoming listings and sentiment',
-      Icons.rocket_rounded,
+      PhosphorIconsDuotone.rocket,
     ),
     _Option(
       'learning',
       'Learning',
       'Guides, patterns and quizzes',
-      Icons.school_rounded,
+      PhosphorIconsDuotone.graduationCap,
     ),
     _Option(
       'charts',
       'Chart reading',
       'AI help with chart screenshots',
-      Icons.auto_graph_rounded,
+      PhosphorIconsDuotone.chartLine,
     ),
     _Option(
       'practice',
       'Paper trading',
       'Practise with ₹10 lakh of virtual money',
-      Icons.account_balance_wallet_rounded,
+      PhosphorIconsDuotone.wallet,
     ),
     _Option(
       'news',
       'News and daily brief',
       'What moved the market, in plain words',
-      Icons.newspaper_rounded,
+      PhosphorIconsDuotone.newspaper,
     ),
   ], multi: true),
   _Step(
@@ -95,19 +96,19 @@ const _steps = [
         'conservative',
         'Play it safe',
         'Protect capital, fewer trades',
-        Icons.shield_rounded,
+        PhosphorIconsDuotone.shieldCheck,
       ),
       _Option(
         'balanced',
         'Balanced',
         'Reasonable risk for reasonable reward',
-        Icons.balance_rounded,
+        PhosphorIconsDuotone.scales,
       ),
       _Option(
         'aggressive',
         'Go for growth',
         'Accept bigger swings for bigger moves',
-        Icons.local_fire_department_rounded,
+        PhosphorIconsDuotone.fire,
       ),
     ],
   ),
@@ -230,8 +231,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 GradientButton(
                   label: _isLast ? 'Start exploring' : 'Continue',
                   icon: _isLast
-                      ? Icons.bolt_rounded
-                      : Icons.arrow_forward_rounded,
+                      ? PhosphorIconsDuotone.lightning
+                      : PhosphorIconsBold.arrowRight,
                   onPressed: _canContinue ? _next : null,
                 ),
                 if (_isLast) ...[
@@ -311,10 +312,10 @@ class _StepView extends StatelessWidget {
                     ),
                     AnimatedSwitcher(
                       duration: Motion.of(context, Motion.fast),
-                      child: Icon(
+                      child: PhosphorIcon(
                         selected.contains(o.id)
-                            ? Icons.check_circle_rounded
-                            : Icons.circle_outlined,
+                            ? PhosphorIconsDuotone.checkCircle
+                            : PhosphorIconsRegular.circle,
                         key: ValueKey(selected.contains(o.id)),
                         color: selected.contains(o.id)
                             ? p.primaryText

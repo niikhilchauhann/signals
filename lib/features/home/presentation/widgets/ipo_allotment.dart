@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 
 import '/core/ui/ui.dart';
@@ -58,7 +59,7 @@ void showAllotmentChecker(BuildContext context) => showModalBottomSheet(
                   child: Row(
                     children: [
                       IconTile(
-                        icon: Icons.verified_user_outlined,
+                        icon: PhosphorIconsRegular.shieldCheck,
                         color: p.accent,
                         size: 36,
                       ),
@@ -72,7 +73,7 @@ void showAllotmentChecker(BuildContext context) => showModalBottomSheet(
                           ],
                         ),
                       ),
-                      Icon(Icons.open_in_new_rounded, color: p.textDim),
+                      PhosphorIcon(PhosphorIconsBold.arrowSquareOut, color: p.textDim),
                     ],
                   ),
                 ),

@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -168,7 +169,7 @@ class _BriefScreenState extends ConsumerState<BriefScreen> {
                   alignment: Alignment.centerRight,
                   child: IconButton(
                     tooltip: 'Close',
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const PhosphorIcon(PhosphorIconsBold.x),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
@@ -285,16 +286,13 @@ class BriefCardEntry extends ConsumerWidget {
         child: Row(
           children: [
             Container(
-              width: 48,
-              height: 48,
+              width: 64,
+              height: 64,
               decoration: BoxDecoration(
-                gradient: p.buttonGradient,
-                shape: BoxShape.circle,
+                color: p.tint(p.orange),
+                borderRadius: BorderRadius.circular(18),
               ),
-              child: const Icon(
-                Icons.auto_stories_rounded,
-                color: Colors.white,
-              ),
+              child: const AppLottie(Art.news, size: 64),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -302,6 +300,7 @@ class BriefCardEntry extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: t.titleSmall),
+                  const SizedBox(height: 2),
                   Text(
                     'The market in 6 quick cards · 1 min',
                     style: t.dim(t.caption),
@@ -309,8 +308,8 @@ class BriefCardEntry extends ConsumerWidget {
                 ],
               ),
             ),
-            Icon(
-              Icons.play_circle_fill_rounded,
+            PhosphorIcon(
+              PhosphorIconsFill.playCircle,
               color: p.primaryText,
               size: 32,
             ),

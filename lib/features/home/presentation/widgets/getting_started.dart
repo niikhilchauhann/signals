@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -43,8 +44,16 @@ class _Item {
   final IconData icon;
   final bool done;
   final void Function(BuildContext) go;
+  final Accent accent;
 
-  const _Item(this.title, this.hint, this.icon, this.done, this.go);
+  const _Item(
+    this.title,
+    this.hint,
+    this.icon,
+    this.done,
+    this.go, {
+    this.accent = Accent.violet,
+  });
 }
 
 /// A short "Getting started" list on Home that teaches each feature by
@@ -67,44 +76,50 @@ class GettingStartedCard extends ConsumerWidget {
       _Item(
         'Read today\'s brief',
         'The market in one minute',
-        Icons.auto_stories_rounded,
+        PhosphorIconsDuotone.books,
         flags['brief'] == true,
         (c) => push(c, const BriefScreen()),
+        accent: Accent.orange,
       ),
       _Item(
         'Open a stock chart',
         'Search any NSE stock',
-        Icons.candlestick_chart_rounded,
+        PhosphorIconsDuotone.chartBar,
         flags['chart'] == true,
         (c) => push(c, const SearchScreen()),
+        accent: Accent.blue,
       ),
       _Item(
         'Add a stock to your watchlist',
         'Tap the bookmark on a stock page',
-        Icons.bookmark_add_rounded,
+        PhosphorIconsDuotone.bookmarkSimple,
         ref.watch(watchlistsProvider).lists.values.any((l) => l.isNotEmpty),
         (_) => tab(AppTab.watchlist),
+        accent: Accent.pink,
       ),
       _Item(
         'Place a paper trade',
         'Practise with virtual money',
-        Icons.account_balance_wallet_rounded,
+        PhosphorIconsDuotone.wallet,
         ref.watch(paperAccountProvider).orders.isNotEmpty,
         (_) => tab(AppTab.portfolio),
+        accent: Accent.green,
       ),
       _Item(
         'Set a price alert',
         'Tap the bell on a stock page',
-        Icons.notifications_active_rounded,
+        PhosphorIconsDuotone.bellRinging,
         ref.watch(alertsProvider).isNotEmpty,
         (c) => push(c, const SearchScreen()),
+        accent: Accent.amber,
       ),
       _Item(
         'Pass your first lesson',
         'Learn tab → Beginner path',
-        Icons.school_rounded,
+        PhosphorIconsDuotone.graduationCap,
         ref.watch(learnProgressProvider).passed.isNotEmpty,
         (_) => tab(AppTab.learn),
+        accent: Accent.indigo,
       ),
     ];
     final done = items.where((i) => i.done).length;
@@ -162,19 +177,10 @@ class GettingStartedCard extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Row(
                       children: [
-                        AnimatedContainer(
-                          duration: Motion.of(context, Motion.medium),
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: item.done ? p.gain : p.tint(p.primaryText),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            item.done ? Icons.check_rounded : item.icon,
-                            size: 16,
-                            color: item.done ? p.bg : p.primaryText,
-                          ),
+                        IconTile(
+                          icon: item.icon,
+                          color: item.accent.of(p),
+                          size: 38,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -197,7 +203,7 @@ class GettingStartedCard extends ConsumerWidget {
                           ),
                         ),
                         if (!item.done)
-                          Icon(Icons.chevron_right_rounded, color: p.textDim),
+                          PhosphorIcon(PhosphorIconsBold.caretRight, color: p.textDim),
                       ],
                     ),
                   ),

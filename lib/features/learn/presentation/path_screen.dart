@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,7 +26,7 @@ Future<void> openLesson(
         article: article,
         footer: GradientButton(
           label: 'Take the quiz · ${lesson.quiz.length} questions',
-          icon: Icons.quiz_rounded,
+          icon: PhosphorIconsDuotone.question,
           onPressed: () async {
             final passed = await Navigator.push<bool>(
               context,
@@ -93,10 +94,10 @@ class PathScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(width: 16),
-                          Icon(
+                          PhosphorIcon(
                             next == null
-                                ? Icons.emoji_events_rounded
-                                : Icons.flag_rounded,
+                                ? PhosphorIconsDuotone.trophy
+                                : PhosphorIconsDuotone.flag,
                             color: next == null ? p.warn : p.primaryText,
                             size: 32,
                           ),
@@ -195,9 +196,9 @@ class _LessonRow extends StatelessWidget {
                         : null,
                   ),
                   child: passed
-                      ? Icon(Icons.check_rounded, color: p.bg, size: 20)
+                      ? PhosphorIcon(PhosphorIconsBold.check, color: p.bg, size: 20)
                       : locked
-                      ? Icon(Icons.lock_rounded, color: p.textDim, size: 16)
+                      ? PhosphorIcon(PhosphorIconsDuotone.lock, color: p.textDim, size: 16)
                       : Text(
                           '$number',
                           style: t.label.copyWith(
@@ -238,16 +239,16 @@ class _LessonRow extends StatelessWidget {
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            Icon(
-                              Icons.schedule_rounded,
+                            PhosphorIcon(
+                              PhosphorIconsDuotone.clock,
                               size: 14,
                               color: p.textDim,
                             ),
                             const SizedBox(width: 4),
                             Text('$minutes min', style: t.dim(t.caption)),
                             const SizedBox(width: 12),
-                            Icon(
-                              Icons.quiz_outlined,
+                            PhosphorIcon(
+                              PhosphorIconsRegular.question,
                               size: 14,
                               color: p.textDim,
                             ),

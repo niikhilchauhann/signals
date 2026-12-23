@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -28,6 +29,8 @@ class TopIPOsSection extends ConsumerWidget {
         Padding(
           padding: pad,
           child: SectionHeader(
+            icon: PhosphorIconsDuotone.rocketLaunch,
+            accent: Accent.green,
             title: 'Open IPOs',
             subtitle: 'Live subscriptions with news sentiment',
             actionLabel: 'See all',
@@ -38,7 +41,7 @@ class TopIPOsSection extends ConsumerWidget {
           padding: const EdgeInsets.only(left: 4),
           child: TextButton.icon(
             onPressed: () => showAllotmentChecker(context),
-            icon: const Icon(Icons.fact_check_outlined, size: 18),
+            icon: const PhosphorIcon(PhosphorIconsRegular.listChecks, size: 18),
             label: const Text('Check your IPO allotment'),
           ),
         ),
@@ -73,7 +76,7 @@ class TopIPOsSection extends ConsumerWidget {
                   onTap: () => _openAll(context),
                   child: Row(
                     children: [
-                      const IconTile(icon: Icons.event_available_rounded),
+                      const IconTile(icon: PhosphorIconsDuotone.calendarCheck),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(

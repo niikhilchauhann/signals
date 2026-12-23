@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:signals/core/ui/phosphor_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:signals/core/errors/app_exception.dart';
 import 'package:signals/core/global_widgets/error_state_view.dart';
@@ -18,7 +18,7 @@ void main() {
 
     expect(find.text('API key not set'), findsOneWidget);
     expect(find.textContaining('IndianAPI'), findsOneWidget);
-    expect(find.byIcon(Icons.key_off_rounded), findsOneWidget);
+    expect(find.byIcon(PhosphorIconsDuotone.key), findsOneWidget);
 
     await tester.tap(find.text('Try again'));
     expect(retried, 1);

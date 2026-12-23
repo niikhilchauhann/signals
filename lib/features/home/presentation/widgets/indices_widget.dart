@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -92,7 +93,7 @@ class _PulseCard extends StatelessWidget {
                 child: StatTile(
                   label: 'Intraday high',
                   value: Fmt.whole(m.intradayHigh),
-                  icon: Icons.north_rounded,
+                  icon: PhosphorIconsBold.arrowUp,
                   color: p.gain,
                 ),
               ),
@@ -101,7 +102,7 @@ class _PulseCard extends StatelessWidget {
                 child: StatTile(
                   label: 'Intraday low',
                   value: Fmt.whole(m.intradayLow),
-                  icon: Icons.south_rounded,
+                  icon: PhosphorIconsBold.arrowDown,
                   color: p.loss,
                 ),
               ),
@@ -114,7 +115,7 @@ class _PulseCard extends StatelessWidget {
                 child: StatTile(
                   label: 'Upper level',
                   value: Fmt.whole(m.buyAbove),
-                  icon: Icons.trending_up_rounded,
+                  icon: PhosphorIconsDuotone.trendUp,
                   color: p.gain,
                 ),
               ),
@@ -123,7 +124,7 @@ class _PulseCard extends StatelessWidget {
                 child: StatTile(
                   label: 'Lower level',
                   value: Fmt.whole(m.sellBelow),
-                  icon: Icons.trending_down_rounded,
+                  icon: PhosphorIconsDuotone.trendDown,
                   color: p.loss,
                 ),
               ),
@@ -139,7 +140,7 @@ class _PulseCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.lightbulb_rounded, size: 18, color: biasColor),
+                PhosphorIcon(PhosphorIconsDuotone.lightbulb, size: 18, color: biasColor),
                 const SizedBox(width: 10),
                 Expanded(child: Text(m.note, style: t.bodySmall)),
               ],
@@ -163,7 +164,7 @@ class _ClosedCard extends StatelessWidget {
     return AppCard(
       child: Row(
         children: [
-          IconTile(icon: Icons.nightlight_round, color: p.accent, size: 48),
+          IconTile(icon: PhosphorIconsDuotone.moon, color: p.accent, size: 48),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

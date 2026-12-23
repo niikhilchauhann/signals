@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,7 +126,7 @@ class _AlertSheetState extends ConsumerState<_AlertSheet> {
             const SizedBox(height: 20),
             GradientButton(
               label: 'Set alert',
-              icon: Icons.notifications_active_rounded,
+              icon: PhosphorIconsDuotone.bellRinging,
               onPressed: _save,
             ),
           ],
@@ -170,7 +171,8 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               Expanded(
                 child: alerts.isEmpty
                     ? const EmptyStateView(
-                        icon: Icons.notifications_none_rounded,
+                        art: Art.bell,
+                        icon: PhosphorIconsDuotone.bell,
                         title: 'No alerts yet',
                         message:
                             'Open any stock and tap the bell to be told when '
@@ -186,6 +188,8 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                         children: [
                           if (active.isNotEmpty) ...[
                             SectionHeader(
+                              icon: PhosphorIconsDuotone.eye,
+                              accent: Accent.blue,
                               title: 'Watching',
                               subtitle:
                                   '${active.length} active · checked every '
@@ -197,7 +201,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                             const SizedBox(height: AppSpacing.sectionGap),
                           ],
                           if (fired.isNotEmpty) ...[
-                            const SectionHeader(title: 'Triggered'),
+                            const SectionHeader(icon: PhosphorIconsDuotone.bellRinging,accent: Accent.orange,title: 'Triggered'),
                             const SizedBox(height: 10),
                             for (final (i, a) in fired.indexed)
                               _AlertTile(alert: a).entrance(context, index: i),
@@ -246,7 +250,7 @@ class _AlertTile extends ConsumerWidget {
             color: p.tint(p.loss),
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: Icon(Icons.delete_outline_rounded, color: p.loss),
+          child: PhosphorIcon(PhosphorIconsRegular.trash, color: p.loss),
         ),
         onDismissed: (_) => ref.read(alertsProvider.notifier).remove(a.id),
         child: AppCard(
@@ -255,8 +259,8 @@ class _AlertTile extends ConsumerWidget {
             children: [
               IconTile(
                 icon: a.active
-                    ? Icons.notifications_active_outlined
-                    : Icons.notifications_rounded,
+                    ? PhosphorIconsRegular.bellRinging
+                    : PhosphorIconsDuotone.bell,
                 color: color,
               ),
               const SizedBox(width: 12),
@@ -275,7 +279,7 @@ class _AlertTile extends ConsumerWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: p.textDim),
+              PhosphorIcon(PhosphorIconsBold.caretRight, color: p.textDim),
             ],
           ),
         ),

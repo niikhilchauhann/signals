@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,13 +64,13 @@ class SignalsHubScreen extends ConsumerWidget {
                         ),
                       ),
                       CircleIconButton(
-                        icon: Icons.auto_awesome_rounded,
+                        icon: PhosphorIconsDuotone.sparkle,
                         tooltip: 'Ask Signals',
                         onPressed: () => openCopilot(context),
                       ),
                       const SizedBox(width: 8),
                       CircleIconButton(
-                        icon: Icons.tune_rounded,
+                        icon: PhosphorIconsDuotone.slidersHorizontal,
                         tooltip: 'Open screener',
                         onPressed: () => _openScreener(context),
                       ),
@@ -113,7 +114,7 @@ class SignalsHubScreen extends ConsumerWidget {
                     child: Row(
                       children: [
                         const IconTile(
-                          icon: Icons.local_fire_department_rounded,
+                          icon: PhosphorIconsDuotone.fire,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -128,7 +129,7 @@ class SignalsHubScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        const Icon(Icons.chevron_right_rounded),
+                        const PhosphorIcon(PhosphorIconsBold.caretRight),
                       ],
                     ),
                   ),
@@ -229,6 +230,8 @@ class SignalsHubScreen extends ConsumerWidget {
       const Padding(
         padding: pad,
         child: SectionHeader(
+          icon: PhosphorIconsDuotone.trendUp,
+          accent: Accent.green,
           title: 'Strongest setups',
           subtitle: 'Most bullish technical reads right now',
         ),
@@ -239,7 +242,8 @@ class SignalsHubScreen extends ConsumerWidget {
           padding: pad,
           child: AppCard(
             child: EmptyStateView(
-              icon: Icons.hourglass_empty_rounded,
+              art: Art.candles,
+              icon: PhosphorIconsDuotone.hourglass,
               title: 'No bullish setups',
               message:
                   'None of the 50 stocks has a clearly bullish read today.',
@@ -260,6 +264,8 @@ class SignalsHubScreen extends ConsumerWidget {
       Padding(
         padding: pad,
         child: SectionHeader(
+          icon: PhosphorIconsDuotone.funnel,
+          accent: Accent.blue,
           title: 'Scans',
           subtitle:
               'Hit rate = how often price moved the expected way 10 days later, over 2 years',
@@ -299,6 +305,8 @@ class SignalsHubScreen extends ConsumerWidget {
         const Padding(
           padding: pad,
           child: SectionHeader(
+            icon: PhosphorIconsDuotone.trendDown,
+            accent: Accent.red,
             title: 'Weakest charts',
             subtitle: 'Most bearish reads: handle with care',
           ),
@@ -372,6 +380,16 @@ class ScanTile extends StatelessWidget {
         children: [
           Row(
             children: [
+              IconTile(
+                icon: switch (scan.bias) {
+                  Bias.bullish => PhosphorIconsDuotone.trendUp,
+                  Bias.bearish => PhosphorIconsDuotone.trendDown,
+                  _ => PhosphorIconsDuotone.waveform,
+                },
+                color: color,
+                size: 28,
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   scan.title,

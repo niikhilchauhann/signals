@@ -1,8 +1,11 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '/config/theme/design_constants.dart';
 import '/config/theme/theme_context.dart';
+import 'surfaces.dart';
+import 'visuals.dart';
 
 /// Shimmering placeholder block shown while content loads.
 class SkeletonBox extends StatelessWidget {
@@ -77,6 +80,7 @@ class SkeletonList extends StatelessWidget {
 /// Friendly message for a list with nothing in it.
 class EmptyStateView extends StatelessWidget {
   final IconData icon;
+  final Art? art;
   final String title;
   final String message;
   final String? actionLabel;
@@ -85,6 +89,7 @@ class EmptyStateView extends StatelessWidget {
   const EmptyStateView({
     super.key,
     required this.icon,
+    this.art,
     required this.title,
     required this.message,
     this.actionLabel,
@@ -93,7 +98,6 @@ class EmptyStateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final t = context.type;
     return Center(
       child: Padding(
@@ -101,16 +105,11 @@ class EmptyStateView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: p.tint(p.primaryText),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 34, color: p.primaryText),
-            ),
-            const SizedBox(height: 16),
+            if (art != null)
+              AppLottie(art!, size: 150)
+            else
+              IconTile(icon: icon, size: 72),
+            const SizedBox(height: 12),
             Text(title, style: t.titleSmall, textAlign: TextAlign.center),
             const SizedBox(height: 6),
             Text(
@@ -120,9 +119,9 @@ class EmptyStateView extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 16),
-              TextButton.icon(
+              FilledButton.icon(
                 onPressed: onAction,
-                icon: const Icon(Icons.add_rounded),
+                icon: const PhosphorIcon(PhosphorIconsBold.plus, size: 18),
                 label: Text(actionLabel!),
               ),
             ],

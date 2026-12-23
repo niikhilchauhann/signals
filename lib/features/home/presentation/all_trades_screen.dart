@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -85,8 +86,8 @@ class _AllTradesScreenState extends ConsumerState<AllTradesScreen> {
                     : 'Scoring stocks…',
                 trailing: CircleIconButton(
                   icon: _byScore
-                      ? Icons.sort_rounded
-                      : Icons.sort_by_alpha_rounded,
+                      ? PhosphorIconsBold.sortAscending
+                      : PhosphorIconsDuotone.textAa,
                   tooltip: _byScore
                       ? 'Sorted by score. Sort by name'
                       : 'Sorted by name. Sort by score',
@@ -112,17 +113,17 @@ class _AllTradesScreenState extends ConsumerState<AllTradesScreen> {
                   ChipOption(
                     _Filter.buy,
                     'Buy ${count(_Filter.buy)}'.trim(),
-                    icon: Icons.trending_up_rounded,
+                    icon: PhosphorIconsDuotone.trendUp,
                   ),
                   ChipOption(
                     _Filter.watch,
                     'Watch ${count(_Filter.watch)}'.trim(),
-                    icon: Icons.visibility_rounded,
+                    icon: PhosphorIconsDuotone.eye,
                   ),
                   ChipOption(
                     _Filter.avoid,
                     'Avoid ${count(_Filter.avoid)}'.trim(),
-                    icon: Icons.trending_down_rounded,
+                    icon: PhosphorIconsDuotone.trendDown,
                   ),
                 ],
               ),
@@ -146,7 +147,8 @@ class _AllTradesScreenState extends ConsumerState<AllTradesScreen> {
                               children: const [
                                 SizedBox(height: 60),
                                 EmptyStateView(
-                                  icon: Icons.filter_alt_off_rounded,
+                                  art: Art.searchEmpty,
+                                  icon: PhosphorIconsDuotone.funnelX,
                                   title: 'No matching setups',
                                   message: 'Try another filter or search term.',
                                 ),

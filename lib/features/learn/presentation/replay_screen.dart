@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -138,7 +139,7 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
                 title: 'Market replay',
                 subtitle: _stock.name,
                 trailing: CircleIconButton(
-                  icon: Icons.shuffle_rounded,
+                  icon: PhosphorIconsBold.shuffle,
                   tooltip: 'Another stock',
                   onPressed: () => _reset(newStock: true),
                 ),
@@ -155,7 +156,8 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
                     if (_session == null) _pickSession(candles);
                     if (_session == null) {
                       return EmptyStateView(
-                        icon: Icons.history_toggle_off_rounded,
+                        art: Art.candles,
+                        icon: PhosphorIconsDuotone.clockCountdown,
                         title: 'No full trading day found',
                         message: 'Try another stock.',
                         actionLabel: 'Shuffle',
@@ -196,7 +198,7 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
       children: [
         Row(
           children: [
-            Icon(Icons.history_rounded, size: 16, color: p.textDim),
+            PhosphorIcon(PhosphorIconsDuotone.clockCounterClockwise, size: 16, color: p.textDim),
             const SizedBox(width: 6),
             Text('$day · $clock', style: t.dim(t.label)),
             const Spacer(),
@@ -245,8 +247,8 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
                 child: SoftButton(
                   label: _timer == null ? 'Play' : 'Pause',
                   icon: _timer == null
-                      ? Icons.play_arrow_rounded
-                      : Icons.pause_rounded,
+                      ? PhosphorIconsFill.play
+                      : PhosphorIconsFill.pause,
                   onPressed: _togglePlay,
                 ),
               ),
@@ -259,7 +261,7 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
               Expanded(
                 child: SoftButton(
                   label: 'Next',
-                  icon: Icons.skip_next_rounded,
+                  icon: PhosphorIconsFill.skipForward,
                   onPressed: _timer == null ? _step : null,
                 ),
               ),
@@ -275,7 +277,7 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
                   child: _TradeButton(
                     label: 'Buy',
                     color: p.gain,
-                    icon: Icons.north_east_rounded,
+                    icon: PhosphorIconsBold.arrowUpRight,
                     onPressed: () => _trade((b) => b.buy(_price)),
                   ),
                 ),
@@ -284,7 +286,7 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
                   child: _TradeButton(
                     label: 'Sell short',
                     color: p.loss,
-                    icon: Icons.south_east_rounded,
+                    icon: PhosphorIconsBold.arrowDownRight,
                     onPressed: () => _trade((b) => b.short(_price)),
                   ),
                 ),
@@ -294,13 +296,13 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
             _TradeButton(
               label: 'Exit at ${Fmt.price(_price)}',
               color: p.primaryText,
-              icon: Icons.logout_rounded,
+              icon: PhosphorIconsDuotone.signOut,
               onPressed: () => _trade((b) => b.exit(_price)),
             ),
           const SizedBox(height: 10),
           SoftButton(
             label: 'Skip to the close',
-            icon: Icons.fast_forward_rounded,
+            icon: PhosphorIconsFill.fastForward,
             onPressed: _finish,
           ),
         ],
@@ -399,7 +401,7 @@ class _TradeButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: color, size: 20),
+              PhosphorIcon(icon, color: color, size: 20),
               const SizedBox(width: 8),
               Text(label, style: t.titleSmall.copyWith(color: color)),
             ],
@@ -489,13 +491,13 @@ class _Summary extends StatelessWidget {
           const SizedBox(height: 16),
           GradientButton(
             label: 'Replay another day',
-            icon: Icons.replay_rounded,
+            icon: PhosphorIconsBold.arrowCounterClockwise,
             onPressed: onNewDay,
           ),
           const SizedBox(height: 10),
           SoftButton(
             label: 'Try a different stock',
-            icon: Icons.shuffle_rounded,
+            icon: PhosphorIconsBold.shuffle,
             onPressed: onNewStock,
           ),
         ],

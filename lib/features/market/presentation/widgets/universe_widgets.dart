@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 
 import '/core/ui/ui.dart';
@@ -25,6 +26,8 @@ class UniverseRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
+          StockLogo(s.info.ticker, size: 40),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,7 +60,7 @@ class UniverseRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
-          Icon(Icons.chevron_right_rounded, color: p.textDim),
+          PhosphorIcon(PhosphorIconsBold.caretRight, color: p.textDim),
         ],
       ),
     );
@@ -89,6 +92,8 @@ class SetupCard extends StatelessWidget {
         children: [
           Row(
             children: [
+              StockLogo(s.info.ticker, size: 44),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +139,7 @@ class SetupCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.check_rounded, size: 16, color: color),
+                  PhosphorIcon(PhosphorIconsBold.check, size: 16, color: color),
                   const SizedBox(width: 8),
                   Expanded(child: Text(r.text, style: t.dim(t.bodySmall))),
                 ],

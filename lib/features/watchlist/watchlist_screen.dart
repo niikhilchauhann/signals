@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -345,7 +346,8 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
       body = _Fill(
         child: explore == null && _search.isEmpty
             ? EmptyStateView(
-                icon: Icons.bookmark_add_rounded,
+                art: Art.emptyBox,
+                icon: PhosphorIconsDuotone.bookmarkSimple,
                 title: '${lists.active} is empty',
                 message:
                     'Add NSE symbols, or tap the bookmark on any stock page.',
@@ -353,7 +355,8 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                 onAction: _addSymbol,
               )
             : const EmptyStateView(
-                icon: Icons.search_off_rounded,
+                art: Art.searchEmpty,
+                icon: PhosphorIconsDuotone.magnifyingGlassMinus,
                 title: 'No results',
                 message: 'Try another search.',
               ),
@@ -451,7 +454,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                     if (explore == null)
                       PopupMenuButton<_Sort>(
                         tooltip: 'Sort',
-                        icon: Icon(Icons.sort_rounded, color: p.text),
+                        icon: PhosphorIcon(PhosphorIconsBold.sortAscending, color: p.text),
                         initialValue: _sort,
                         onSelected: (s) => setState(() => _sort = s),
                         itemBuilder: (_) => const [
@@ -472,7 +475,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                       ),
                     PopupMenuButton<String>(
                       tooltip: 'List options',
-                      icon: Icon(Icons.more_vert_rounded, color: p.text),
+                      icon: PhosphorIcon(PhosphorIconsBold.dotsThreeVertical, color: p.text),
                       onSelected: _listMenu,
                       itemBuilder: (_) => [
                         const PopupMenuItem(
@@ -494,7 +497,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                     const SizedBox(width: 4),
                     GradientButton(
                       label: 'Add',
-                      icon: Icons.add_rounded,
+                      icon: PhosphorIconsBold.plus,
                       expand: false,
                       onPressed: _addSymbol,
                     ),
@@ -530,12 +533,12 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                 },
                 options: [
                   for (final name in lists.names)
-                    ChipOption(name, name, icon: Icons.bookmark_rounded),
+                    ChipOption(name, name, icon: PhosphorIconsDuotone.bookmarkSimple),
                   for (final e in ExploreList.values)
                     ChipOption(
                       '$_explorePrefix${e.name}',
                       e.label,
-                      icon: Icons.travel_explore_rounded,
+                      icon: PhosphorIconsDuotone.globeHemisphereEast,
                     ),
                 ],
               ),
@@ -568,7 +571,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
           color: p.tint(p.loss),
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
-        child: Icon(Icons.delete_rounded, color: p.loss),
+        child: PhosphorIcon(PhosphorIconsDuotone.trash, color: p.loss),
       ),
       child: child,
     );
@@ -597,34 +600,13 @@ class _StockRow extends StatelessWidget {
     final pct = Fmt.parse(stock.percentChange);
     final high = Fmt.parse(stock.high);
     final low = Fmt.parse(stock.low);
-    final initials = stock.tickerId.replaceAll(RegExp(r'[^A-Za-z]'), '');
-    final changeColor = p.changeColor(pct);
 
     return AppCard(
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
       child: Row(
         children: [
-          Container(
-            width: 42,
-            height: 42,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: p.tint(changeColor),
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: Text(
-              initials.isEmpty
-                  ? '•'
-                  : initials
-                        .substring(0, initials.length.clamp(1, 2))
-                        .toUpperCase(),
-              style: t.label.copyWith(
-                color: changeColor,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
+          StockLogo(stock.tickerId, size: 42),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -662,10 +644,10 @@ class _StockRow extends StatelessWidget {
                   ? 'Remove from watchlist'
                   : 'Add to watchlist',
               onPressed: onBookmark,
-              icon: Icon(
+              icon: PhosphorIcon(
                 bookmarked == true
-                    ? Icons.bookmark_rounded
-                    : Icons.bookmark_add_outlined,
+                    ? PhosphorIconsDuotone.bookmarkSimple
+                    : PhosphorIconsRegular.bookmarkSimple,
                 color: bookmarked == true ? p.primaryText : p.textDim,
               ),
             )
@@ -674,7 +656,7 @@ class _StockRow extends StatelessWidget {
               index: dragIndex!,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Icon(Icons.drag_indicator_rounded, color: p.textDim),
+                child: PhosphorIcon(PhosphorIconsBold.dotsSixVertical, color: p.textDim),
               ),
             )
           else

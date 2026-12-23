@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -9,7 +10,6 @@ import '/features/news/presentation/brief_screen.dart';
 import '/features/news/presentation/news_widgets.dart';
 import '../../algorithm_engine/data/providers/other_assets_provider.dart';
 import '../providers/home_screen_providers.dart';
-import '/features/market/presentation/search_screen.dart';
 import '/features/market/market_providers.dart';
 import '/features/market/presentation/widgets/home_market_sections.dart';
 import 'widgets/getting_started.dart';
@@ -50,6 +50,10 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 const SizedBox(height: 8),
                 const _HomeHeader().entrance(context),
+                const SizedBox(height: 14),
+                const HomeSearchBar().entrance(context),
+                const SizedBox(height: AppSpacing.sectionGap),
+                const PracticeHeroCard().entrance(context, index: 1),
                 const SizedBox(height: AppSpacing.sectionGap),
                 const HomeTools(),
                 const SizedBox(height: AppSpacing.sectionGap),
@@ -64,6 +68,7 @@ class HomeScreen extends ConsumerWidget {
                     horizontal: AppSpacing.screenPadding,
                   ),
                   child: SectionHeader(
+                    icon: PhosphorIconsDuotone.gauge,
                     title: 'Market Pulse',
                     subtitle: 'Nifty 50 bias and key levels for today',
                   ),
@@ -126,19 +131,10 @@ class _HomeHeader extends ConsumerWidget {
               ],
             ),
           ),
-          CircleIconButton(
-            icon: Icons.search_rounded,
-            tooltip: 'Search stocks',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const SearchScreen()),
-            ),
-          ),
-          const SizedBox(width: 8),
           const AlertsBell(),
           const SizedBox(width: 8),
           CircleIconButton(
-            icon: Icons.settings_outlined,
+            icon: PhosphorIconsRegular.gear,
             tooltip: 'Settings',
             onPressed: () => Navigator.push(
               context,

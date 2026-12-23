@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -101,7 +102,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 if (results.isEmpty)
                   const SliverToBoxAdapter(
                     child: EmptyStateView(
-                      icon: Icons.search_off_rounded,
+                      art: Art.searchEmpty,
+                      icon: PhosphorIconsDuotone.magnifyingGlassMinus,
                       title: 'No guides found',
                       message: 'Try a broader term like "chart" or "risk".',
                     ),
@@ -152,6 +154,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   padding: pad,
                   sliver: SliverToBoxAdapter(
                     child: SectionHeader(
+                      icon: PhosphorIconsDuotone.star,
+                      accent: Accent.amber,
                       title: 'Featured guides',
                       subtitle: 'Start here',
                     ),
@@ -183,7 +187,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 const SliverPadding(
                   padding: pad,
                   sliver: SliverToBoxAdapter(
-                    child: SectionHeader(title: 'All topics'),
+                    child: SectionHeader(icon: PhosphorIconsDuotone.squaresFour,accent: Accent.violet,title: 'All topics'),
                   ),
                 ),
                 SliverPadding(
@@ -256,8 +260,8 @@ class _PatternLibraryCard extends StatelessWidget {
                       style: t.label.copyWith(color: p.primaryText),
                     ),
                     const SizedBox(width: 4),
-                    Icon(
-                      Icons.arrow_forward_rounded,
+                    PhosphorIcon(
+                      PhosphorIconsBold.arrowRight,
                       size: 16,
                       color: p.primaryText,
                     ),
@@ -303,7 +307,10 @@ class _FeaturedCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                IconTile(icon: article.icon),
+                IconTile(
+                  icon: article.icon,
+                  color: context.palette.accentFor(article.category),
+                ),
                 const Spacer(),
                 DifficultyBadge(difficulty: article.difficulty),
               ],
@@ -341,7 +348,11 @@ class _CategoryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              IconTile(icon: category.icon, color: p.accent),
+              IconTile(
+                icon: category.icon,
+                color: p.accentFor(category.name),
+                filled: true,
+              ),
               const Spacer(),
               Text('${category.articleCount}', style: t.dim(t.numSmall)),
             ],
@@ -409,7 +420,7 @@ class ReadingTime extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.schedule_rounded, size: 14, color: p.textDim),
+        PhosphorIcon(PhosphorIconsDuotone.clock, size: 14, color: p.textDim),
         const SizedBox(width: 4),
         Text('$minutes min read', style: t.dim(t.caption)),
       ],
@@ -435,7 +446,11 @@ class ArticleListCard extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          IconTile(icon: article.icon, size: 46),
+          IconTile(
+            icon: article.icon,
+            size: 46,
+            color: context.palette.accentFor(article.category),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -493,7 +508,8 @@ class _CategoryScreen extends StatelessWidget {
               Expanded(
                 child: articles.isEmpty
                     ? const EmptyStateView(
-                        icon: Icons.menu_book_rounded,
+                        art: Art.books,
+                        icon: PhosphorIconsDuotone.bookOpenText,
                         title: 'Guides coming soon',
                         message: 'We are still writing this topic.',
                       )

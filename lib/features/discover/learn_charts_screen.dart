@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -44,12 +45,12 @@ class _LearnChartsScreenState extends ConsumerState<LearnChartsScreen> {
                   ChipOption(
                     _Kind.chart,
                     'Chart patterns',
-                    icon: Icons.show_chart_rounded,
+                    icon: PhosphorIconsDuotone.chartLineUp,
                   ),
                   ChipOption(
                     _Kind.candle,
                     'Candlesticks',
-                    icon: Icons.candlestick_chart_rounded,
+                    icon: PhosphorIconsDuotone.chartBar,
                   ),
                 ],
               ),
@@ -285,14 +286,14 @@ class _PatternDetail extends StatelessWidget {
           Text('Trading tips', style: t.title),
           const SizedBox(height: 8),
           for (final tip in pattern.tradingTips!)
-            _Bullet(text: tip, icon: Icons.check_circle_rounded, color: p.gain),
+            _Bullet(text: tip, icon: PhosphorIconsDuotone.checkCircle, color: p.gain),
         ],
         if (pattern.commonMistakes?.isNotEmpty ?? false) ...[
           const SizedBox(height: 20),
           Text('Common mistakes', style: t.title),
           const SizedBox(height: 8),
           for (final m in pattern.commonMistakes!)
-            _Bullet(text: m, icon: Icons.cancel_rounded, color: p.loss),
+            _Bullet(text: m, icon: PhosphorIconsDuotone.xCircle, color: p.loss),
         ],
       ],
     );
@@ -312,7 +313,7 @@ class _Bullet extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: color),
+        PhosphorIcon(icon, size: 18, color: color),
         const SizedBox(width: 10),
         Expanded(child: Text(text, style: context.type.body)),
       ],

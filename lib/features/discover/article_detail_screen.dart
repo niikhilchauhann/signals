@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 
 import '/core/ui/ui.dart';
@@ -152,8 +153,8 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
                       ),
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.info_outline_rounded,
+                          PhosphorIcon(
+                            PhosphorIconsRegular.info,
                             size: 18,
                             color: p.textDim,
                           ),

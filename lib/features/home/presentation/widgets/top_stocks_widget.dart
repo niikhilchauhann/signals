@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -24,6 +25,8 @@ class TopTradesSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeader(
+            icon: PhosphorIconsDuotone.lightning,
+            accent: Accent.violet,
             title: 'Top setups',
             subtitle: 'Strongest technical reads among 50 large caps',
             actionLabel: 'Signals',
@@ -50,7 +53,8 @@ class TopTradesSection extends ConsumerWidget {
               if (top.isEmpty) {
                 return const AppCard(
                   child: EmptyStateView(
-                    icon: Icons.hourglass_empty_rounded,
+                    art: Art.candles,
+                    icon: PhosphorIconsDuotone.hourglass,
                     title: 'No bullish setups today',
                     message:
                         'None of the 50 large caps has a clearly bullish read.',
@@ -145,7 +149,7 @@ class TradeCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.insights_rounded, size: 16, color: p.textDim),
+              PhosphorIcon(PhosphorIconsDuotone.presentationChart, size: 16, color: p.textDim),
               const SizedBox(width: 8),
               Expanded(child: Text(trade.signals, style: t.dim(t.bodySmall))),
             ],

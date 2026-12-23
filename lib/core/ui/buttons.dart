@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 
 import '/config/theme/design_constants.dart';
@@ -38,7 +39,7 @@ class GradientButton extends StatelessWidget {
             ),
           )
         else if (icon != null)
-          Icon(icon, size: 20, color: p.onPrimary),
+          PhosphorIcon(icon, size: 20, color: p.onPrimary),
         if (loading || icon != null) const SizedBox(width: 10),
         Flexible(
           child: Text(
@@ -119,7 +120,7 @@ class SoftButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 20, color: p.text),
+                  PhosphorIcon(icon, size: 20, color: p.text),
                   const SizedBox(width: 10),
                 ],
                 Text(label, style: context.type.label.copyWith(fontSize: 15)),
@@ -164,7 +165,7 @@ class CircleIconButton extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: p.border),
             ),
-            child: Icon(icon, size: 20, color: p.text),
+            child: PhosphorIcon(icon, size: 20, color: p.text),
           ),
         ),
       ),

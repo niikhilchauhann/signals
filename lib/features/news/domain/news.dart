@@ -8,11 +8,15 @@ class NewsItem {
   final String link;
   final DateTime published;
 
+  /// The publisher's web domain, e.g. "livemint.com", when the feed gives it.
+  final String? sourceDomain;
+
   const NewsItem({
     required this.title,
     required this.source,
     required this.link,
     required this.published,
+    this.sourceDomain,
   });
 
   NewsTone get tone => toneOf(title);
@@ -114,6 +118,12 @@ String? _tag(String item, String tag) {
   return m == null ? null : _unescape(m.group(1)!);
 }
 
+/// Host of the <source url="..."> attribute, without "www.".
+String? _sourceDomain(String item) {
+  final m = RegExp(r'<source[^>]*url="https?://([^"/]+)').firstMatch(item);
+  return m?.group(1)?.replaceFirst(RegExp(r'^www\.'), '');
+}
+
 /// Parses a Google News RSS feed. Titles there end in " - Source"; that
 /// suffix is moved into [NewsItem.source]. Items are de-duplicated by title
 /// and returned newest first.
@@ -138,6 +148,7 @@ List<NewsItem> parseRss(String xml) {
         title: title,
         source: source,
         link: link,
+        sourceDomain: _sourceDomain(body),
         published:
             _parseRfc822(_tag(body, 'pubDate')) ??
             DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),

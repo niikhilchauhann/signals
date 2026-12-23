@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 
 import '/core/ui/ui.dart';
@@ -125,11 +126,11 @@ class TechnicalReadCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
+                  PhosphorIcon(
                     switch (insight.bias) {
-                      Bias.bullish => Icons.arrow_circle_up_rounded,
-                      Bias.bearish => Icons.arrow_circle_down_rounded,
-                      Bias.neutral => Icons.remove_circle_outline_rounded,
+                      Bias.bullish => PhosphorIconsDuotone.arrowCircleUp,
+                      Bias.bearish => PhosphorIconsDuotone.arrowCircleDown,
+                      Bias.neutral => PhosphorIconsRegular.minusCircle,
                     },
                     size: 18,
                     color: biasColor(context, insight.bias),

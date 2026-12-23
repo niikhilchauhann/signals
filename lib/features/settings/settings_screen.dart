@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -53,17 +54,17 @@ class SettingsScreen extends ConsumerWidget {
                         segments: const [
                           ButtonSegment(
                             value: ThemeMode.dark,
-                            icon: Icon(Icons.dark_mode_rounded),
+                            icon: PhosphorIcon(PhosphorIconsDuotone.moon),
                             label: Text('Dark'),
                           ),
                           ButtonSegment(
                             value: ThemeMode.light,
-                            icon: Icon(Icons.light_mode_rounded),
+                            icon: PhosphorIcon(PhosphorIconsDuotone.sun),
                             label: Text('Light'),
                           ),
                           ButtonSegment(
                             value: ThemeMode.system,
-                            icon: Icon(Icons.phone_android_rounded),
+                            icon: PhosphorIcon(PhosphorIconsDuotone.deviceMobile),
                             label: Text('Auto'),
                           ),
                         ],
@@ -110,7 +111,7 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     const _Label('Notifications'),
                     _Tile(
-                      icon: Icons.notifications_active_rounded,
+                      icon: PhosphorIconsDuotone.bellRinging,
                       color: p.warn,
                       title: 'Allow notifications',
                       subtitle:
@@ -136,7 +137,7 @@ class SettingsScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           IconTile(
-                            icon: Icons.cloud_off_rounded,
+                            icon: PhosphorIconsDuotone.cloudSlash,
                             color: p.textDim,
                           ),
                           const SizedBox(width: 12),
@@ -164,7 +165,7 @@ class SettingsScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           IconTile(
-                            icon: Icons.link_off_rounded,
+                            icon: PhosphorIconsDuotone.linkBreak,
                             color: p.accent,
                           ),
                           const SizedBox(width: 12),
@@ -189,7 +190,7 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     const _Label('Your data'),
                     _Tile(
-                      icon: Icons.ios_share_rounded,
+                      icon: PhosphorIconsDuotone.export,
                       color: p.primaryText,
                       title: 'Copy my data',
                       subtitle: 'Watchlists, trades, journal and progress',
@@ -213,7 +214,7 @@ class SettingsScreen extends ConsumerWidget {
                       },
                     ),
                     _Tile(
-                      icon: Icons.delete_forever_rounded,
+                      icon: PhosphorIconsDuotone.trash,
                       color: p.loss,
                       title: 'Delete all data',
                       subtitle: 'Start fresh. This cannot be undone.',
@@ -221,33 +222,33 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     const _Label('Legal'),
                     _Tile(
-                      icon: Icons.warning_amber_rounded,
+                      icon: PhosphorIconsDuotone.warning,
                       color: p.warn,
                       title: riskDisclosure.title,
                       onTap: () => push(const LegalScreen(doc: riskDisclosure)),
                     ),
                     _Tile(
-                      icon: Icons.privacy_tip_outlined,
+                      icon: PhosphorIconsRegular.lockKey,
                       color: p.accent,
                       title: privacyPolicy.title,
                       onTap: () => push(const LegalScreen(doc: privacyPolicy)),
                     ),
                     _Tile(
-                      icon: Icons.gavel_rounded,
+                      icon: PhosphorIconsDuotone.gavel,
                       color: p.primaryText,
                       title: termsOfUse.title,
                       onTap: () => push(const LegalScreen(doc: termsOfUse)),
                     ),
                     const _Label('About'),
                     _Tile(
-                      icon: Icons.bug_report_outlined,
+                      icon: PhosphorIconsRegular.bug,
                       color: p.textDim,
                       title: 'Crash log',
                       subtitle: 'Errors recorded on this phone',
                       onTap: () => push(const CrashLogScreen()),
                     ),
                     _Tile(
-                      icon: Icons.description_outlined,
+                      icon: PhosphorIconsRegular.fileText,
                       color: p.textDim,
                       title: 'Open-source licences',
                       onTap: () => showLicensePage(
@@ -371,7 +372,7 @@ class _Tile extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: p.textDim),
+            PhosphorIcon(PhosphorIconsBold.caretRight, color: p.textDim),
           ],
         ),
       ),
@@ -445,7 +446,7 @@ class _CrashLogScreenState extends ConsumerState<CrashLogScreen> {
                 trailing: entries.isEmpty
                     ? null
                     : CircleIconButton(
-                        icon: Icons.delete_sweep_rounded,
+                        icon: PhosphorIconsDuotone.broom,
                         tooltip: 'Clear log',
                         onPressed: () async {
                           await log.clear();
@@ -456,7 +457,8 @@ class _CrashLogScreenState extends ConsumerState<CrashLogScreen> {
               Expanded(
                 child: entries.isEmpty
                     ? const EmptyStateView(
-                        icon: Icons.verified_rounded,
+                        art: Art.success,
+                        icon: PhosphorIconsDuotone.sealCheck,
                         title: 'No crashes recorded',
                         message: 'Errors the app could not handle appear here.',
                       )

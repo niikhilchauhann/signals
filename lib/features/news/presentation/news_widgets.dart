@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -52,6 +53,11 @@ class NewsTile extends ConsumerWidget {
       NewsTone.negative => ('Negative tone', p.loss),
       NewsTone.neutral => ('Neutral', p.textDim),
     };
+    final toneIcon = switch (item.tone) {
+      NewsTone.positive => PhosphorIconsBold.trendUp,
+      NewsTone.negative => PhosphorIconsBold.trendDown,
+      NewsTone.neutral => PhosphorIconsBold.minus,
+    };
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: AppCard(
@@ -60,11 +66,20 @@ class NewsTile extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              item.title,
-              style: t.titleSmall.copyWith(height: 1.35),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    item.title,
+                    style: t.titleSmall.copyWith(height: 1.35),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                SourceLogo(item: item),
+              ],
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -76,7 +91,7 @@ class NewsTile extends ConsumerWidget {
                   '${item.source} · ${Fmt.relative(item.published.toLocal())}',
                   style: t.dim(t.caption),
                 ),
-                _Chip(toneLabel, toneColor),
+                _Chip(toneLabel, toneColor, icon: toneIcon),
                 if (followed.isNotEmpty)
                   _Chip('You follow ${followed.first}', p.primaryText),
               ],
@@ -91,8 +106,9 @@ class NewsTile extends ConsumerWidget {
 class _Chip extends StatelessWidget {
   final String text;
   final Color color;
+  final IconData? icon;
 
-  const _Chip(this.text, this.color);
+  const _Chip(this.text, this.color, {this.icon});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -101,14 +117,58 @@ class _Chip extends StatelessWidget {
       color: context.palette.tint(color),
       borderRadius: BorderRadius.circular(AppRadius.pill),
     ),
-    child: Text(
-      text,
-      style: context.type.caption.copyWith(
-        color: color,
-        fontWeight: FontWeight.w700,
-      ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[
+          PhosphorIcon(icon, size: 12, color: color),
+          const SizedBox(width: 4),
+        ],
+        Text(
+          text,
+          style: context.type.caption.copyWith(
+            color: color,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     ),
   );
+}
+
+/// The publisher's logo (its site icon), or its initials when offline.
+class SourceLogo extends StatelessWidget {
+  final NewsItem item;
+  final double size;
+
+  const SourceLogo({super.key, required this.item, this.size = 48});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final fallback = StockLogo(item.source, size: size);
+    final domain = item.sourceDomain;
+    if (domain == null) return fallback;
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        padding: EdgeInsets.all(size * 0.2),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(size * 0.3),
+          border: Border.all(color: p.border),
+        ),
+        child: Image.network(
+          'https://www.google.com/s2/favicons?domain=$domain&sz=64',
+          fit: BoxFit.contain,
+          // Keep the decoded image small; it is drawn at ~30 px.
+          cacheWidth: 64,
+          errorBuilder: (_, _, _) => FittedBox(child: fallback),
+        ),
+      ),
+    );
+  }
 }
 
 /// Top market headlines on Home.
@@ -124,6 +184,8 @@ class MarketNewsSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionHeader(
+            icon: PhosphorIconsDuotone.newspaper,
+            accent: Accent.red,
             title: 'Market news',
             subtitle: 'Latest Indian market headlines',
             actionLabel: 'See all',
@@ -167,7 +229,7 @@ class CompanyNewsSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader(title: 'Latest news'),
+        const SectionHeader(icon: PhosphorIconsDuotone.newspaper,accent: Accent.red,title: 'Latest news'),
         const SizedBox(height: 12),
         news.when(
           loading: () => const SkeletonList(count: 2, padding: EdgeInsets.zero),
@@ -250,7 +312,8 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
                       ];
                       if (shown.isEmpty) {
                         return EmptyStateView(
-                          icon: Icons.newspaper_rounded,
+                          art: Art.news,
+                          icon: PhosphorIconsDuotone.newspaper,
                           title: 'No headlines here',
                           message: _filter == _Filter.mine
                               ? 'Add stocks to your watchlist to see news '

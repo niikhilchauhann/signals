@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -569,121 +570,121 @@ class ArticleRepository {
       ArticleCategory(
         name: 'Beginner Guides',
         subtitle: 'Start your trading journey',
-        icon: Icons.school_rounded,
+        icon: PhosphorIconsDuotone.graduationCap,
         articleCount: 3,
       ),
       ArticleCategory(
         name: 'Technical Analysis',
         subtitle: 'Charts, indicators & setups',
-        icon: Icons.candlestick_chart_rounded,
+        icon: PhosphorIconsDuotone.chartBar,
         articleCount: 3,
       ),
       ArticleCategory(
         name: 'Risk Management',
         subtitle: 'Protect your capital',
-        icon: Icons.shield_rounded,
+        icon: PhosphorIconsDuotone.shieldCheck,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Trading Psychology',
         subtitle: 'Master your mindset',
-        icon: Icons.psychology_rounded,
+        icon: PhosphorIconsDuotone.brain,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Options Basics',
         subtitle: 'Calls, puts & strategies',
-        icon: Icons.call_split_rounded,
+        icon: PhosphorIconsDuotone.arrowsSplit,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Swing Trading',
         subtitle: 'Multi-day setups',
-        icon: Icons.swap_horiz_rounded,
+        icon: PhosphorIconsBold.arrowsLeftRight,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Intraday',
         subtitle: 'Day trading strategies',
-        icon: Icons.speed_rounded,
+        icon: PhosphorIconsDuotone.gauge,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Investing',
         subtitle: 'Long-term wealth building',
-        icon: Icons.savings_rounded,
+        icon: PhosphorIconsDuotone.piggyBank,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Moving Averages',
         subtitle: 'SMA, EMA & crossovers',
-        icon: Icons.show_chart_rounded,
+        icon: PhosphorIconsDuotone.chartLineUp,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'RSI & MACD',
         subtitle: 'Momentum indicators',
-        icon: Icons.trending_up_rounded,
+        icon: PhosphorIconsDuotone.trendUp,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Support & Resistance',
         subtitle: 'Key price levels',
-        icon: Icons.horizontal_rule_rounded,
+        icon: PhosphorIconsBold.minus,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Volume Analysis',
         subtitle: 'Confirm with volume',
-        icon: Icons.bar_chart_rounded,
+        icon: PhosphorIconsDuotone.chartBar,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Fibonacci',
         subtitle: 'Retracements & extensions',
-        icon: Icons.auto_graph_rounded,
+        icon: PhosphorIconsDuotone.chartLine,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Common Mistakes',
         subtitle: 'What to avoid',
-        icon: Icons.warning_amber_rounded,
+        icon: PhosphorIconsDuotone.warning,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Market Terminology',
         subtitle: 'Key terms explained',
-        icon: Icons.menu_book_rounded,
+        icon: PhosphorIconsDuotone.bookOpenText,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Portfolio Building',
         subtitle: 'Diversify wisely',
-        icon: Icons.pie_chart_rounded,
+        icon: PhosphorIconsDuotone.chartPie,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Trading Strategies',
         subtitle: 'Proven approaches',
-        icon: Icons.lightbulb_rounded,
+        icon: PhosphorIconsDuotone.lightbulb,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Market Indicators',
         subtitle: 'Breadth & sentiment',
-        icon: Icons.dashboard_rounded,
+        icon: PhosphorIconsDuotone.squaresFour,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'Chart Reading',
         subtitle: 'Timeframes & trends',
-        icon: Icons.timeline_rounded,
+        icon: PhosphorIconsDuotone.path,
         articleCount: 2,
       ),
       ArticleCategory(
         name: 'IPO Investing',
         subtitle: 'New listings guide',
-        icon: Icons.rocket_launch_rounded,
+        icon: PhosphorIconsDuotone.rocketLaunch,
         articleCount: 2,
       ),
     ];
@@ -734,7 +735,7 @@ class ArticleRepository {
             'Understanding how markets work, who participates, and why prices move.',
         readingTimeMinutes: 5,
         difficulty: Difficulty.beginner,
-        icon: Icons.school_rounded,
+        icon: PhosphorIconsDuotone.graduationCap,
         category: 'Beginner Guides',
         sections: [
           ArticleSection(
@@ -770,7 +771,7 @@ class ArticleRepository {
         subtitle: 'Market, limit, stop-loss, and more.',
         readingTimeMinutes: 4,
         difficulty: Difficulty.beginner,
-        icon: Icons.school_rounded,
+        icon: PhosphorIconsDuotone.graduationCap,
         category: 'Beginner Guides',
         sections: [
           ArticleSection(
@@ -796,7 +797,7 @@ class ArticleRepository {
         subtitle: 'Understanding price, volume, and key metrics.',
         readingTimeMinutes: 3,
         difficulty: Difficulty.beginner,
-        icon: Icons.school_rounded,
+        icon: PhosphorIconsDuotone.graduationCap,
         category: 'Beginner Guides',
         sections: [
           ArticleSection(
@@ -824,7 +825,7 @@ class ArticleRepository {
         subtitle: 'Why charts matter and how to read them.',
         readingTimeMinutes: 6,
         difficulty: Difficulty.beginner,
-        icon: Icons.candlestick_chart_rounded,
+        icon: PhosphorIconsDuotone.chartBar,
         category: 'Technical Analysis',
         sections: [
           ArticleSection(
@@ -855,7 +856,7 @@ class ArticleRepository {
         subtitle: 'Identifying and drawing trend lines.',
         readingTimeMinutes: 5,
         difficulty: Difficulty.intermediate,
-        icon: Icons.candlestick_chart_rounded,
+        icon: PhosphorIconsDuotone.chartBar,
         category: 'Technical Analysis',
         sections: [
           ArticleSection(
@@ -876,7 +877,7 @@ class ArticleRepository {
         subtitle: 'Understanding the language of candles.',
         readingTimeMinutes: 4,
         difficulty: Difficulty.beginner,
-        icon: Icons.candlestick_chart_rounded,
+        icon: PhosphorIconsDuotone.chartBar,
         category: 'Technical Analysis',
         sections: [
           ArticleSection(
@@ -904,7 +905,7 @@ class ArticleRepository {
         subtitle: 'How much to risk per trade.',
         readingTimeMinutes: 5,
         difficulty: Difficulty.intermediate,
-        icon: Icons.shield_rounded,
+        icon: PhosphorIconsDuotone.shieldCheck,
         category: 'Risk Management',
         sections: [
           ArticleSection(
@@ -925,7 +926,7 @@ class ArticleRepository {
         subtitle: 'Protecting profits and limiting losses.',
         readingTimeMinutes: 4,
         difficulty: Difficulty.intermediate,
-        icon: Icons.shield_rounded,
+        icon: PhosphorIconsDuotone.shieldCheck,
         category: 'Risk Management',
         sections: [
           ArticleSection(
@@ -958,7 +959,7 @@ class ArticleRepository {
         subtitle: 'Fear, greed, and how to manage them.',
         readingTimeMinutes: 5,
         difficulty: Difficulty.beginner,
-        icon: Icons.psychology_rounded,
+        icon: PhosphorIconsDuotone.brain,
         category: 'Trading Psychology',
         sections: [
           ArticleSection(
@@ -984,7 +985,7 @@ class ArticleRepository {
         subtitle: 'Track, review, and improve.',
         readingTimeMinutes: 3,
         difficulty: Difficulty.beginner,
-        icon: Icons.psychology_rounded,
+        icon: PhosphorIconsDuotone.brain,
         category: 'Trading Psychology',
         sections: [
           ArticleSection(
@@ -1006,7 +1007,7 @@ class ArticleRepository {
       ),
 
       // More categories with placeholder articles
-      ..._generateCategoryArticles('Options Basics', Icons.call_split_rounded, [
+      ..._generateCategoryArticles('Options Basics', PhosphorIconsDuotone.arrowsSplit, [
         (
           'Understanding Calls & Puts',
           'The building blocks of options trading.',
@@ -1020,7 +1021,7 @@ class ArticleRepository {
           Difficulty.advanced,
         ),
       ]),
-      ..._generateCategoryArticles('Swing Trading', Icons.swap_horiz_rounded, [
+      ..._generateCategoryArticles('Swing Trading', PhosphorIconsBold.arrowsLeftRight, [
         (
           'Swing Trading Fundamentals',
           'Multi-day momentum strategies.',
@@ -1034,7 +1035,7 @@ class ArticleRepository {
           Difficulty.intermediate,
         ),
       ]),
-      ..._generateCategoryArticles('Intraday', Icons.speed_rounded, [
+      ..._generateCategoryArticles('Intraday', PhosphorIconsDuotone.gauge, [
         (
           'Intraday Trading Basics',
           'Day trading rules and requirements.',
@@ -1048,7 +1049,7 @@ class ArticleRepository {
           Difficulty.intermediate,
         ),
       ]),
-      ..._generateCategoryArticles('Investing', Icons.savings_rounded, [
+      ..._generateCategoryArticles('Investing', PhosphorIconsDuotone.piggyBank, [
         (
           'Value vs Growth Investing',
           'Two fundamental approaches to stock picking.',
@@ -1064,7 +1065,7 @@ class ArticleRepository {
       ]),
       ..._generateCategoryArticles(
         'Moving Averages',
-        Icons.show_chart_rounded,
+        PhosphorIconsDuotone.chartLineUp,
         [
           (
             'SMA vs EMA',
@@ -1080,7 +1081,7 @@ class ArticleRepository {
           ),
         ],
       ),
-      ..._generateCategoryArticles('RSI & MACD', Icons.trending_up_rounded, [
+      ..._generateCategoryArticles('RSI & MACD', PhosphorIconsDuotone.trendUp, [
         (
           'RSI: Overbought & Oversold',
           'Using Relative Strength Index effectively.',
@@ -1096,7 +1097,7 @@ class ArticleRepository {
       ]),
       ..._generateCategoryArticles(
         'Support & Resistance',
-        Icons.horizontal_rule_rounded,
+        PhosphorIconsBold.minus,
         [
           (
             'Identifying Key Levels',
@@ -1112,7 +1113,7 @@ class ArticleRepository {
           ),
         ],
       ),
-      ..._generateCategoryArticles('Volume Analysis', Icons.bar_chart_rounded, [
+      ..._generateCategoryArticles('Volume Analysis', PhosphorIconsDuotone.chartBar, [
         (
           'Volume Price Analysis',
           'Reading what volume tells you about price.',
@@ -1126,7 +1127,7 @@ class ArticleRepository {
           Difficulty.advanced,
         ),
       ]),
-      ..._generateCategoryArticles('Fibonacci', Icons.auto_graph_rounded, [
+      ..._generateCategoryArticles('Fibonacci', PhosphorIconsDuotone.chartLine, [
         (
           'Fibonacci Retracements',
           'Key levels: 23.6%, 38.2%, 50%, 61.8%.',
@@ -1142,7 +1143,7 @@ class ArticleRepository {
       ]),
       ..._generateCategoryArticles(
         'Common Mistakes',
-        Icons.warning_amber_rounded,
+        PhosphorIconsDuotone.warning,
         [
           (
             'Top 10 Beginner Mistakes',
@@ -1160,7 +1161,7 @@ class ArticleRepository {
       ),
       ..._generateCategoryArticles(
         'Market Terminology',
-        Icons.menu_book_rounded,
+        PhosphorIconsDuotone.bookOpenText,
         [
           (
             'Essential Market Terms',
@@ -1178,7 +1179,7 @@ class ArticleRepository {
       ),
       ..._generateCategoryArticles(
         'Portfolio Building',
-        Icons.pie_chart_rounded,
+        PhosphorIconsDuotone.chartPie,
         [
           (
             'Diversification Basics',
@@ -1196,7 +1197,7 @@ class ArticleRepository {
       ),
       ..._generateCategoryArticles(
         'Trading Strategies',
-        Icons.lightbulb_rounded,
+        PhosphorIconsDuotone.lightbulb,
         [
           (
             'Breakout Trading',
@@ -1214,7 +1215,7 @@ class ArticleRepository {
       ),
       ..._generateCategoryArticles(
         'Market Indicators',
-        Icons.dashboard_rounded,
+        PhosphorIconsDuotone.squaresFour,
         [
           (
             'Market Breadth',
@@ -1230,7 +1231,7 @@ class ArticleRepository {
           ),
         ],
       ),
-      ..._generateCategoryArticles('Chart Reading', Icons.timeline_rounded, [
+      ..._generateCategoryArticles('Chart Reading', PhosphorIconsDuotone.path, [
         (
           'Timeframe Selection',
           'Daily, weekly, hourly — which to use.',
@@ -1246,7 +1247,7 @@ class ArticleRepository {
       ]),
       ..._generateCategoryArticles(
         'IPO Investing',
-        Icons.rocket_launch_rounded,
+        PhosphorIconsDuotone.rocketLaunch,
         [
           (
             'How IPOs Work',

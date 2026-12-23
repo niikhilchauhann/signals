@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -126,7 +127,7 @@ class _LensScreenState extends State<LensScreen> {
                         Expanded(
                           child: SoftButton(
                             label: _image == null ? 'Gallery' : 'Change',
-                            icon: Icons.photo_library_rounded,
+                            icon: PhosphorIconsDuotone.images,
                             onPressed: _loading ? null : _pickImage,
                           ),
                         ),
@@ -134,7 +135,7 @@ class _LensScreenState extends State<LensScreen> {
                         Expanded(
                           child: SoftButton(
                             label: 'Camera',
-                            icon: Icons.photo_camera_rounded,
+                            icon: PhosphorIconsDuotone.camera,
                             onPressed: _loading
                                 ? null
                                 : () => _pickImage(ImageSource.camera),
@@ -145,7 +146,7 @@ class _LensScreenState extends State<LensScreen> {
                     const SizedBox(height: 12),
                     GradientButton(
                       label: _loading ? 'Analysing' : 'Analyse chart',
-                      icon: Icons.auto_awesome_rounded,
+                      icon: PhosphorIconsDuotone.sparkle,
                       loading: _loading,
                       onPressed: _image == null ? null : _analyze,
                     ).entrance(context, index: 4),
@@ -224,8 +225,8 @@ class _ImageStage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: p.glow(p.primary),
               ),
-              child: const Icon(
-                Icons.add_photo_alternate_rounded,
+              child: const PhosphorIcon(
+                PhosphorIconsDuotone.imageSquare,
                 color: Colors.white,
                 size: 34,
               ),
@@ -360,8 +361,8 @@ class _Progress extends StatelessWidget {
                   SizedBox.square(
                     dimension: 22,
                     child: i < step
-                        ? Icon(
-                            Icons.check_circle_rounded,
+                        ? PhosphorIcon(
+                            PhosphorIconsDuotone.checkCircle,
                             color: p.gain,
                             size: 22,
                           )
@@ -370,8 +371,8 @@ class _Progress extends StatelessWidget {
                             strokeWidth: 2.4,
                             color: p.primaryText,
                           )
-                        : Icon(
-                            Icons.circle_outlined,
+                        : PhosphorIcon(
+                            PhosphorIconsRegular.circle,
                             color: p.border,
                             size: 22,
                           ),
@@ -462,7 +463,7 @@ class _ResultCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                IconTile(icon: Icons.flag_rounded, color: p.accent),
+                IconTile(icon: PhosphorIconsDuotone.flag, color: p.accent),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -486,7 +487,7 @@ class _ResultCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.warning_amber_rounded, color: p.warn, size: 20),
+                    PhosphorIcon(PhosphorIconsDuotone.warning, color: p.warn, size: 20),
                     const SizedBox(width: 8),
                     Text('Risks to watch', style: t.titleSmall),
                   ],
@@ -527,7 +528,7 @@ class _ResultCard extends StatelessWidget {
         const SizedBox(height: 12),
         SoftButton(
           label: 'Analyse another chart',
-          icon: Icons.refresh_rounded,
+          icon: PhosphorIconsBold.arrowsClockwise,
           onPressed: onReset,
         ),
       ],
@@ -598,16 +599,16 @@ class _HowItWorks extends StatelessWidget {
     final t = context.type;
     const steps = [
       (
-        Icons.screenshot_monitor_rounded,
+        PhosphorIconsDuotone.monitor,
         'Screenshot a chart',
         'Any timeframe, from any app',
       ),
       (
-        Icons.auto_awesome_rounded,
+        PhosphorIconsDuotone.sparkle,
         'Let the AI read it',
         'Trend, signal and confidence',
       ),
-      (Icons.school_rounded, 'Learn from it', 'Risks and a suggested approach'),
+      (PhosphorIconsDuotone.graduationCap, 'Learn from it', 'Risks and a suggested approach'),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

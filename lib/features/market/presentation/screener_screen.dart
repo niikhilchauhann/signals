@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -43,7 +44,7 @@ class _ScreenerScreenState extends ConsumerState<ScreenerScreen> {
                 selected: _selected,
                 onSelected: (id) => setState(() => _selected = id),
                 options: [
-                  const ChipOption(_custom, 'Custom', icon: Icons.tune_rounded),
+                  const ChipOption(_custom, 'Custom', icon: PhosphorIconsDuotone.slidersHorizontal),
                   for (final s in presetScans) ChipOption(s.id, s.title),
                 ],
               ),
@@ -87,7 +88,8 @@ class _ScreenerScreenState extends ConsumerState<ScreenerScreen> {
                         const SizedBox(height: 10),
                         if (results.isEmpty)
                           const EmptyStateView(
-                            icon: Icons.filter_alt_off_rounded,
+                            art: Art.searchEmpty,
+                            icon: PhosphorIconsDuotone.funnelX,
                             title: 'No matches today',
                             message:
                                 'Nothing passes this screen right now. Try another one.',

@@ -14,3 +14,5 @@ export 'feedback.dart';
 export 'market.dart';
 export 'motion.dart';
 export 'surfaces.dart';
+export 'visuals.dart';
+export 'phosphor_icons.dart';

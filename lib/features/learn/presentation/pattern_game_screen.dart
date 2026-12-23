@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -138,7 +139,7 @@ class _PatternGameScreenState extends ConsumerState<PatternGameScreen> {
                     duration: Motion.of(context, Motion.medium),
                   ),
             const SizedBox(width: 12),
-            Icon(Icons.star_rounded, size: 18, color: p.warn),
+            PhosphorIcon(PhosphorIconsFill.star, size: 18, color: p.warn),
             const SizedBox(width: 4),
             Text('$_hits', style: t.num),
           ],
@@ -215,7 +216,7 @@ class _PatternGameScreenState extends ConsumerState<PatternGameScreen> {
           const SizedBox(height: 16),
           GradientButton(
             label: _index < _game.length - 1 ? 'Next pattern' : 'See score',
-            icon: Icons.arrow_forward_rounded,
+            icon: PhosphorIconsBold.arrowRight,
             onPressed: _next,
           ),
         ],
@@ -265,13 +266,13 @@ class _PatternGameScreenState extends ConsumerState<PatternGameScreen> {
         const SizedBox(height: 32),
         GradientButton(
           label: 'Play again',
-          icon: Icons.replay_rounded,
+          icon: PhosphorIconsBold.arrowCounterClockwise,
           onPressed: () => setState(_newGame),
         ),
         const SizedBox(height: 10),
         SoftButton(
           label: 'Open the pattern library',
-          icon: Icons.auto_stories_rounded,
+          icon: PhosphorIconsDuotone.books,
           onPressed: () => Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (_) => const LearnChartsScreen()),
@@ -314,8 +315,8 @@ class _Choice extends StatelessWidget {
           children: [
             Expanded(child: Text(label, style: t.body)),
             if (accent != null)
-              Icon(
-                state! ? Icons.check_circle_rounded : Icons.cancel_rounded,
+              PhosphorIcon(
+                state! ? PhosphorIconsDuotone.checkCircle : PhosphorIconsDuotone.xCircle,
                 color: accent,
               ),
           ],

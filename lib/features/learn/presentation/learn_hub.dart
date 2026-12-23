@@ -1,3 +1,4 @@
+import '/core/ui/phosphor_icons.dart';
 import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +34,8 @@ class LearnHub extends ConsumerWidget {
         ).entrance(context, index: 3),
         const SizedBox(height: AppSpacing.sectionGap),
         const SectionHeader(
+          icon: PhosphorIconsDuotone.path,
+          accent: Accent.indigo,
           title: 'Learning paths',
           subtitle: 'Read, then pass a short quiz to unlock the next lesson',
         ),
@@ -59,18 +62,19 @@ class LearnHub extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sectionGap - AppSpacing.itemGap),
-        const SectionHeader(title: 'Practice', subtitle: 'Learn by doing'),
+        const SectionHeader(icon: PhosphorIconsDuotone.puzzlePiece,accent: Accent.pink,title: 'Practice', subtitle: 'Learn by doing'),
         const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: _PracticeCard(
-                icon: Icons.extension_rounded,
+                art: Art.candles,
+                icon: PhosphorIconsDuotone.puzzlePiece,
                 title: 'Spot the pattern',
                 detail: progress.gamesPlayed == 0
                     ? '10 quick rounds'
                     : 'Best ${progress.bestGameScore}/10',
-                color: context.palette.accent,
+                color: context.palette.pink,
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const PatternGameScreen()),
@@ -80,13 +84,14 @@ class LearnHub extends ConsumerWidget {
             const SizedBox(width: AppSpacing.itemGap),
             Expanded(
               child: _PracticeCard(
-                icon: Icons.history_rounded,
+                art: Art.growth,
+                icon: PhosphorIconsDuotone.clockCounterClockwise,
                 title: 'Market replay',
                 detail: progress.replaysFinished == 0
                     ? 'Trade a past day'
                     : '${progress.replaysFinished} day'
                           '${progress.replaysFinished == 1 ? '' : 's'} replayed',
-                color: context.palette.warn,
+                color: context.palette.teal,
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const ReplayScreen()),
@@ -152,79 +157,116 @@ class _ProgressCard extends StatelessWidget {
     final streak = progress.streakOn(now);
     final activeToday = progress.activeOn(now);
 
-    return AppCard(
-      gradientBorder: true,
-      glow: p.primary,
-      radius: AppRadius.cardLarge,
-      padding: const EdgeInsets.all(16),
+    const white = Colors.white;
+    final dim = Colors.white.withValues(alpha: 0.85);
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.cardLarge),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF312E81), Color(0xFF6D28D9), Color(0xFFBE185D)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: p.glow(const Color(0xFF6D28D9)),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  gradient: p.buttonGradient,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  '${progress.level}',
-                  style: t.title.copyWith(color: p.onPrimary),
-                ),
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Level ${progress.level}', style: t.titleSmall),
-                    Text('${progress.xp} XP', style: t.dim(t.caption)),
+                    Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.5),
+                              width: 2,
+                            ),
+                          ),
+                          child: Text(
+                            '${progress.level}',
+                            style: t.title.copyWith(color: white),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Level ${progress.level}',
+                                style: t.titleSmall.copyWith(color: white),
+                              ),
+                              Text(
+                                '${progress.xp} XP earned',
+                                style: t.caption.copyWith(color: dim),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Semantics(
+                          label: '$streak day streak',
+                          excludeSemantics: true,
+                          child: _HeroPill(
+                            icon: PhosphorIconsFill.fire,
+                            text: '$streak day${streak == 1 ? '' : 's'}',
+                            iconColor: activeToday
+                                ? const Color(0xFFFBBF24)
+                                : white,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Semantics(
+                          button: true,
+                          label: 'Badges',
+                          excludeSemantics: true,
+                          child: PressableScale(
+                            onTap: onBadges,
+                            child: const _HeroPill(
+                              icon: PhosphorIconsFill.medalMilitary,
+                              text: 'Badges',
+                              iconColor: Color(0xFFFDE68A),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
-              Semantics(
-                label: '$streak day streak',
-                excludeSemantics: true,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: p.tint(activeToday ? p.warn : p.textDim),
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.local_fire_department_rounded,
-                        size: 18,
-                        color: activeToday ? p.warn : p.textDim,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '$streak',
-                        style: t.num.copyWith(
-                          color: activeToday ? p.warn : p.textDim,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              CircleIconButton(
-                icon: Icons.military_tech_rounded,
-                tooltip: 'Badges',
-                onPressed: onBadges,
-              ),
+              AppLottie(progress.xp == 0 ? Art.books : Art.trophy, size: 96),
             ],
           ),
-          const SizedBox(height: 14),
-          LearnProgressBar(value: progress.levelXp / Xp.perLevel),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: progress.levelXp / Xp.perLevel,
+                minHeight: 8,
+                color: const Color(0xFFFBBF24),
+                backgroundColor: Colors.white.withValues(alpha: 0.2),
+              ),
+            ),
+          ),
           const SizedBox(height: 8),
           Text(
             activeToday
@@ -233,12 +275,47 @@ class _ProgressCard extends StatelessWidget {
                 : streak > 0
                 ? 'Do one lesson or game today to keep your $streak-day streak.'
                 : 'Pass a lesson or play a game to start a streak.',
-            style: t.dim(t.caption),
+            style: t.caption.copyWith(color: dim),
           ),
         ],
       ),
     );
   }
+}
+
+class _HeroPill extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final Color iconColor;
+
+  const _HeroPill({
+    required this.icon,
+    required this.text,
+    required this.iconColor,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.16),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PhosphorIcon(icon, size: 16, color: iconColor),
+        const SizedBox(width: 6),
+        Text(
+          text,
+          style: context.type.label.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _PathCard extends StatelessWidget {
@@ -255,9 +332,9 @@ class _PathCard extends StatelessWidget {
   });
 
   static const _icons = [
-    Icons.school_rounded,
-    Icons.insights_rounded,
-    Icons.psychology_rounded,
+    PhosphorIconsDuotone.graduationCap,
+    PhosphorIconsDuotone.presentationChart,
+    PhosphorIconsDuotone.brain,
   ];
 
   @override
@@ -267,14 +344,19 @@ class _PathCard extends StatelessWidget {
     final done = progress.passedIn(path);
     final total = path.lessons.length;
     final complete = done == total;
-    final colors = [p.gain, p.accent, p.primary];
+    final colors = [p.green, p.blue, p.violet];
     final color = colors[index % colors.length];
 
     return AppCard(
       onTap: onOpen,
       child: Row(
         children: [
-          IconTile(icon: _icons[index % _icons.length], color: color, size: 48),
+          IconTile(
+            icon: _icons[index % _icons.length],
+            color: color,
+            size: 52,
+            filled: true,
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -299,7 +381,7 @@ class _PathCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          Icon(Icons.chevron_right_rounded, color: p.textDim),
+          PhosphorIcon(PhosphorIconsBold.caretRight, color: p.textDim),
         ],
       ),
     );
@@ -308,6 +390,7 @@ class _PathCard extends StatelessWidget {
 
 class _PracticeCard extends StatelessWidget {
   final IconData icon;
+  final Art art;
   final String title;
   final String detail;
   final Color color;
@@ -315,6 +398,7 @@ class _PracticeCard extends StatelessWidget {
 
   const _PracticeCard({
     required this.icon,
+    required this.art,
     required this.title,
     required this.detail,
     required this.color,
@@ -327,11 +411,19 @@ class _PracticeCard extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       glow: color,
+      color: Color.alphaBlend(context.palette.tint(color), context.palette.surface),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconTile(icon: icon, color: color),
-          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IconTile(icon: icon, color: color, filled: true),
+              const Spacer(),
+              AppLottie(art, size: 64),
+            ],
+          ),
+          const SizedBox(height: 8),
           Text(title, style: t.titleSmall),
           const SizedBox(height: 2),
           Text(detail, style: t.dim(t.caption)),
@@ -371,7 +463,7 @@ class _PatternOfTheDay extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.wb_sunny_rounded, size: 14, color: p.warn),
+                    PhosphorIcon(PhosphorIconsDuotone.sun, size: 14, color: p.warn),
                     const SizedBox(width: 6),
                     Text(
                       'PATTERN OF THE DAY',
@@ -422,16 +514,16 @@ class _BadgeRow extends StatelessWidget {
   const _BadgeRow({required this.badge});
 
   static const _icons = {
-    'first': Icons.flag_rounded,
-    'perfect': Icons.workspace_premium_rounded,
-    'streak3': Icons.local_fire_department_rounded,
-    'streak7': Icons.whatshot_rounded,
-    'beginner': Icons.school_rounded,
-    'intermediate': Icons.insights_rounded,
-    'advanced': Icons.psychology_rounded,
-    'spotter': Icons.extension_rounded,
-    'replay': Icons.trending_up_rounded,
-    'xp500': Icons.bolt_rounded,
+    'first': PhosphorIconsDuotone.flag,
+    'perfect': PhosphorIconsDuotone.medal,
+    'streak3': PhosphorIconsDuotone.fire,
+    'streak7': PhosphorIconsDuotone.flame,
+    'beginner': PhosphorIconsDuotone.graduationCap,
+    'intermediate': PhosphorIconsDuotone.presentationChart,
+    'advanced': PhosphorIconsDuotone.brain,
+    'spotter': PhosphorIconsDuotone.puzzlePiece,
+    'replay': PhosphorIconsDuotone.trendUp,
+    'xp500': PhosphorIconsDuotone.lightning,
   };
 
   @override
@@ -455,8 +547,8 @@ class _BadgeRow extends StatelessWidget {
               ]
             : null,
       ),
-      child: Icon(
-        _icons[badge.id] ?? Icons.star_rounded,
+      child: PhosphorIcon(
+        _icons[badge.id] ?? PhosphorIconsFill.star,
         color: earned ? p.onPrimary : p.textDim,
       ),
     );
@@ -494,7 +586,7 @@ class _BadgeRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (earned) Icon(Icons.check_circle_rounded, color: p.gain),
+            if (earned) PhosphorIcon(PhosphorIconsDuotone.checkCircle, color: p.gain),
           ],
         ),
       ),
